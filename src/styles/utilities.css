@@ -1,0 +1,16 @@
+@utility duration-state-change {
+  transition-duration: 120ms;
+}
+
+@utility duration-surface-enter {
+  transition-duration: 220ms;
+}
+
+@utility duration-surface-exit {
+  transition-duration: 150ms;
+}
+
+@utility container-kicklab {
+  max-width: 1360px;
+  margin-inline: auto;
+}

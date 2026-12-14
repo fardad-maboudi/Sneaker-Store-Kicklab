@@ -1,0 +1,57 @@
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-light-outline-variant);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-light-surface);
+  color: var(--color-light-on-surface);
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: var(--color-light-surface);
+  color: var(--color-light-on-surface);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-light-on-surface);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-light-primary) 22%, transparent);
+}
+
+input,
+textarea,
+select {
+  text-align: inherit;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

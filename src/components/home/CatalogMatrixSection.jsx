@@ -1,0 +1,206 @@
+import { useMemo } from 'react';
+import { CATALOG_PRODUCTS, CATEGORY_CHIPS, SIZE_CHIPS } from '@/data/kicklab';
+import { useCart } from '@/hooks/useCart';
+
+export default function CatalogMatrixSection({
+  activeCategory,
+  onCategoryChange,
+  activeSize,
+  onSizeChange,
+}) {
+  const { addToCart } = useCart();
+
+  const filteredProducts = useMemo(
+    () =>
+      CATALOG_PRODUCTS.filter((product) => {
+        const matchCat =
+          activeCategory === 'all' || product.categories.includes(activeCategory);
+        const matchSize =
+          activeSize === 'all' || product.sizes.includes(activeSize);
+        return matchCat && matchSize;
+      }),
+    [activeCategory, activeSize],
+  );
+
+  return (
+    <section
+      id="catalog-matrix"
+      className="py-gutter-xl lg:py-section border-b border-light-outline-variant"
+    >
+      <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-lg lg:gap-gutter-xl">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md lg:gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+              04 // SIZE &amp; STYLE FINDER
+            </span>
+            <h2 className="font-headline text-headline-lg text-light-on-surface">
+              فیلتر هوشمند سایز و دسته‌بندی
+            </h2>
+          </div>
+
+          {/* Category Chips */}
+          <div className="flex flex-wrap items-center gap-gutter-xs lg:gap-gutter-sm" id="category-chips">
+            {CATEGORY_CHIPS.map((chip) => {
+              const isSelected = activeCategory === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onCategoryChange(chip.id)}
+                  className={
+                    isSelected
+                      ? 'inline-flex items-center justify-center px-3 lg:px-gutter-md py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm lg:text-label-md transition-colors duration-state-change ease-state-change'
+                      : 'inline-flex items-center justify-center px-3 lg:px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm lg:text-label-md transition-colors duration-state-change ease-state-change'
+                  }
+                >
+                  <span className="lg:hidden">{chip.mobileLabel}</span>
+                  <span className="hidden lg:inline">{chip.desktopLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Size Bar */}
+        <div
+          className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3 lg:p-gutter-md flex flex-wrap items-center gap-1.5 lg:gap-gutter-sm"
+          id="size-chips"
+        >
+          <span className="hidden lg:inline font-label text-label-md text-light-on-surface ml-2">
+            سایز (EU):
+          </span>
+
+          <button
+            type="button"
+            aria-pressed={activeSize === 'all'}
+            onClick={() => onSizeChange('all')}
+            className={
+              activeSize === 'all'
+                ? 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm lg:text-label-md'
+                : 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm lg:text-label-md'
+            }
+          >
+            <span>همه</span>
+          </button>
+
+          {SIZE_CHIPS.map((sz) => {
+            const isSelected = activeSize === sz.id;
+            const visClass = sz.mobileVisible ? 'inline-flex' : 'hidden sm:inline-flex';
+            return (
+              <button
+                key={sz.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onSizeChange(sz.id)}
+                className={`${visClass} items-center justify-center min-w-[40px] lg:min-w-[44px] h-9 lg:h-10 px-2 lg:px-2.5 rounded font-mono text-mono-sm lg:text-mono-md tabular-nums transition-colors duration-state-change ease-state-change ${
+                  isSelected
+                    ? 'bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface'
+                    : 'bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface'
+                }`}
+              >
+                <span>{sz.id}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Filtered Product Grid: 2-Col on Mobile, 4-Col on Desktop */}
+        {filteredProducts.length === 0 ? (
+          <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+            <p className="font-title text-title-md text-light-on-surface">
+              مدلی با این ترکیب دسته‌بندی و سایز موجود نیست
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onCategoryChange('all');
+                onSizeChange('all');
+              }}
+              className="bg-light-primary text-light-on-primary px-gutter-md py-2 rounded font-label text-label-md"
+            >
+              نمایش همه مدل‌ها
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm lg:gap-gutter-lg items-stretch">
+            {filteredProducts.map((product) => (
+              <article
+                key={product.id}
+                className="group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change"
+              >
+                <div className="bg-light-surface-container-low aspect-[4/3] overflow-hidden">
+                  <img
+                    src={product.img}
+                    alt={product.alt}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
+                  />
+                </div>
+                <div className="p-3 lg:p-gutter-md flex flex-col flex-1 justify-between gap-2 lg:gap-gutter-sm">
+                  <div>
+                    <span className="lg:hidden font-mono text-mono-sm text-light-secondary">
+                      {product.brand}
+                    </span>
+                    <span className="hidden lg:inline font-mono text-mono-sm text-light-secondary">
+                      {product.brandRange}
+                    </span>
+                    <h3 className="font-title text-title-md text-light-on-surface">
+                      {product.title}
+                    </h3>
+                  </div>
+
+                  {/* Mobile Price Row + Tap Action */}
+                  <div className="lg:hidden flex items-center justify-between pt-2 border-t border-light-outline-variant">
+                    <span className="font-label text-label-md text-light-on-surface tabular-nums">
+                      {product.price}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addToCart({
+                          id: product.id,
+                          title: product.title,
+                          price: product.price,
+                          priceNumeric: product.priceNumeric,
+                          img: product.img,
+                          size: activeSize !== 'all' ? activeSize : product.sizes[0],
+                        })
+                      }
+                      aria-label={`افزودن ${product.title} به سبد خرید`}
+                      className="font-label text-label-sm text-light-primary"
+                    >
+                      خرید
+                    </button>
+                  </div>
+
+                  {/* Desktop Price + Buy Row */}
+                  <div className="hidden lg:flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
+                    <span className="font-label text-label-lg text-light-on-surface tabular-nums">
+                      {product.price}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addToCart({
+                          id: product.id,
+                          title: product.title,
+                          price: product.price,
+                          priceNumeric: product.priceNumeric,
+                          img: product.img,
+                          size: activeSize !== 'all' ? activeSize : product.sizes[0],
+                        })
+                      }
+                      className="font-label text-label-md text-light-primary hover:text-light-primary-container"
+                    >
+                      <span>خرید</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,30 @@
+/* ----------------------------------------------------------------------------
+   KICKLAB — Component Semantic Bridges & Architectural Controls
+   ---------------------------------------------------------------------------- */
+
+:root {
+  --background: var(--color-light-surface);
+  --foreground: var(--color-light-on-surface);
+  --primary: var(--color-light-primary);
+  --primary-foreground: var(--color-light-on-primary);
+  --border: var(--color-light-outline-variant);
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}

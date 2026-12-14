@@ -1,0 +1,39 @@
+/**
+ * Single source of truth for KICKLAB storefront identity and navigation.
+ */
+export const siteConfig = {
+  name: 'KICKLAB',
+  persianName: 'کیکزلب',
+  mobileName: 'کیک‌لب',
+  logoUrl: '/images/kicklab-logo.png',
+  taglineDesktop: 'آرشیو و بوتیک کتونی',
+  taglineMobile: 'بوتیک کتونی',
+  description:
+    'بوتیک تخصصی کتونی‌های اورجینال خیابانی، روزمره و ورزشی با ضمانت اصالت.',
+  navLinks: [
+    { href: '#bento-drops', label: 'دراپ‌های ویژه', active: true },
+    { href: '#anatomy', label: 'متریال و ساخت' },
+    { href: '#vault', label: 'کمیاب‌ها' },
+    { href: '#catalog-matrix', label: 'کاتالوگ و سایز' },
+    { href: '#lookbook', label: 'استایل خیابانی' },
+  ],
+  footerColumns: {
+    categories: [
+      { href: '#catalog-matrix', label: 'کتونی روزمره' },
+      { href: '#catalog-matrix', label: 'رانینگ و پیاده‌روی', mobileLabel: 'رانینگ' },
+      { href: '#catalog-matrix', label: 'بسکتبال و ورزشی' },
+    ],
+    brands: [
+      { href: '#bento-drops', label: 'Nike & Air Jordan' },
+      { href: '#bento-drops', label: 'Adidas Originals' },
+      { href: '#bento-drops', label: 'New Balance & Asics' },
+    ],
+    support: [
+      { href: '#anatomy', label: 'تضمین اصالت کالا', mobileLabel: 'تضمین اصالت' },
+      { href: '#catalog-matrix', label: 'راهنمای انتخاب سایز', mobileHref: '#faq', mobileLabel: 'سوالات متداول' },
+      { href: '#top', label: '۷۲ ساعت مهلت تعویض', mobileLabel: '۷۲ ساعت تعویض' },
+    ],
+  },
+};
+
+export default siteConfig;

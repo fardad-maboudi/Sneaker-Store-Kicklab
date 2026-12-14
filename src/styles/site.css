@@ -1,0 +1,13 @@
+/* KICKLAB — Storefront Layout & Motion Details */
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] > summary .kl-faq-chevron {
+  transform: rotate(180deg);
+}
+
+.kl-faq-chevron {
+  transition: transform 150ms ease-out;
+}

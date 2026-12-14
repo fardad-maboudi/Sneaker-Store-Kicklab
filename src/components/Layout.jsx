@@ -1,0 +1,519 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { siteConfig } from '@/config/site';
+import { CATALOG_PRODUCTS, HERO_MODELS } from '@/data/kicklab';
+import { useCart } from '@/hooks/useCart';
+
+function formatToman(amount) {
+  return `${new Intl.NumberFormat('fa-IR').format(amount)} تومان`;
+}
+
+function CartDrawer() {
+  const {
+    items,
+    totalCount,
+    totalPrice,
+    drawerOpen,
+    setDrawerOpen,
+    updateQty,
+    removeFromCart,
+    clearCart,
+  } = useCart();
+  const [checkedOut, setCheckedOut] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawerOpen, setDrawerOpen]);
+
+  if (!drawerOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-light-inverse-surface/50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="سبد خرید"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setDrawerOpen(false);
+      }}
+    >
+      <div className="w-full max-w-md bg-light-surface h-full border-r border-light-outline-variant flex flex-col justify-between">
+        <div className="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between bg-light-surface-container-lowest">
+          <div className="flex items-center gap-gutter-sm">
+            <span className="font-title text-title-lg text-light-on-surface">سبد خرید</span>
+            <span className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-2 py-0.5 rounded-sm tabular-nums">
+              {totalCount}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="بستن سبد خرید"
+            className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant hover:border-light-on-surface text-light-on-surface"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              close
+            </span>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+          {checkedOut ? (
+            <div className="border border-light-outline-variant bg-light-surface-container-lowest rounded-md p-gutter-lg flex flex-col gap-gutter-sm text-center">
+              <span className="material-symbols-outlined text-success text-display-md mx-auto" aria-hidden="true">
+                verified
+              </span>
+              <h3 className="font-headline text-headline-sm text-light-on-surface">
+                سفارش شما ثبت اولیه شد
+              </h3>
+              <p className="font-body text-body-sm text-light-secondary">
+                کارشناسان کیکزلب پیش از ارسال، کد SKU و سایز انتخابی شما را تایید و ارسال فوری تهران را هماهنگ می‌کنند.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setCheckedOut(false);
+                  setDrawerOpen(false);
+                }}
+                className="mt-gutter-sm bg-light-inverse-surface text-light-inverse-on-surface py-2.5 px-gutter-md rounded font-label text-label-md"
+              >
+                بازگشت به ویترین
+              </button>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center gap-gutter-sm py-12">
+              <span className="material-symbols-outlined text-light-secondary text-display-md" aria-hidden="true">
+                shopping_bag
+              </span>
+              <p className="font-title text-title-md text-light-on-surface">سبد خرید شما خالی است</p>
+              <p className="font-body text-body-sm text-light-secondary max-w-xs">
+                از ویترین دراپ‌های ویژه یا کاتالوگ فیلتر سایز، مدل موردنظر خود را انتخاب کنید.
+              </p>
+            </div>
+          ) : (
+            items.map((item) => (
+              <div
+                key={item.key}
+                className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3 flex items-center gap-gutter-md"
+              >
+                <img
+                  src={item.img || '/images/hero_jordan_bred.jpg'}
+                  alt={item.title}
+                  className="w-16 h-16 rounded-sm object-cover bg-light-surface-container-low shrink-0"
+                />
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                  <h4 className="font-title text-title-md text-light-on-surface truncate">{item.title}</h4>
+                  <div className="flex items-center gap-gutter-sm">
+                    {item.size ? (
+                      <span className="font-mono text-mono-sm text-light-secondary">EU {item.size}</span>
+                    ) : null}
+                    <span className="font-label text-label-md text-light-primary tabular-nums">
+                      {item.price}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="inline-flex items-center border border-light-outline-variant rounded-sm">
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.key, -1)}
+                        aria-label="کاهش تعداد"
+                        className="w-7 h-7 flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low"
+                      >
+                        −
+                      </button>
+                      <span className="px-2 font-mono text-mono-sm tabular-nums">{item.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateQty(item.key, 1)}
+                        aria-label="افزایش تعداد"
+                        className="w-7 h-7 flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(item.key)}
+                      className="font-label text-label-sm text-light-secondary hover:text-light-error"
+                    >
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {items.length > 0 && !checkedOut ? (
+          <div className="p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-md">
+            <div className="flex items-center justify-between">
+              <span className="font-label text-label-lg text-light-secondary">جمع کل قابل پرداخت</span>
+              <span className="font-title text-title-lg text-light-on-surface tabular-nums">
+                {formatToman(totalPrice)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                clearCart();
+                setCheckedOut(true);
+              }}
+              className="w-full bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+            >
+              تکمیل و ثبت سفارش فوری
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function SearchModal() {
+  const { searchOpen, setSearchOpen, addToCart, setDrawerOpen } = useCart();
+  const [query, setQuery] = useState('');
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const t = setTimeout(() => inputRef.current?.focus(), 40);
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [searchOpen, setSearchOpen]);
+
+  if (!searchOpen) return null;
+
+  const allModels = [
+    ...HERO_MODELS.map((m) => ({
+      id: m.id,
+      title: m.title,
+      brand: m.brand,
+      price: m.price,
+      priceNumeric: m.priceNumeric,
+      img: m.img,
+      size: m.sizes[0],
+    })),
+    ...CATALOG_PRODUCTS.map((p) => ({
+      id: p.id,
+      title: p.title,
+      brand: p.brandRange,
+      price: p.price,
+      priceNumeric: p.priceNumeric,
+      img: p.img,
+      size: p.sizes[0],
+    })),
+  ];
+
+  const uniqueModels = allModels.filter(
+    (item, idx, arr) => arr.findIndex((x) => x.title === item.title) === idx,
+  );
+  const q = query.trim().toLowerCase();
+  const matches = q
+    ? uniqueModels.filter(
+        (m) => m.title.toLowerCase().includes(q) || m.brand.toLowerCase().includes(q),
+      )
+    : uniqueModels;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-gutter-md bg-light-inverse-surface/50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="جستجوی کتونی"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setSearchOpen(false);
+      }}
+    >
+      <div className="w-full max-w-2xl bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+        <div className="p-gutter-md border-b border-light-outline-variant bg-light-surface-container-lowest flex items-center gap-gutter-sm">
+          <span className="material-symbols-outlined text-light-secondary" aria-hidden="true">
+            search
+          </span>
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="جستجوی مدل، برند یا کد (مثلاً Jordan, Samba, 9060)..."
+            aria-label="جستجوی مدل کتونی"
+            className="flex-1 bg-transparent border-0 text-light-on-surface placeholder:text-light-secondary font-body text-body-md focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setSearchOpen(false)}
+            aria-label="بستن جستجو"
+            className="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant text-light-on-surface"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              close
+            </span>
+          </button>
+        </div>
+
+        <div className="max-h-96 overflow-y-auto divide-y divide-light-outline-variant">
+          {matches.length === 0 ? (
+            <p className="p-gutter-lg text-center font-body text-body-sm text-light-secondary">
+              مدلی با این عبارت در انبار فعلی یافت نشد.
+            </p>
+          ) : (
+            matches.map((item) => (
+              <div
+                key={item.id}
+                className="p-gutter-md flex items-center justify-between gap-gutter-md bg-light-surface hover:bg-light-surface-container-low"
+              >
+                <div className="flex items-center gap-gutter-md min-w-0">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-14 h-12 rounded-sm object-cover bg-light-surface-container shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <span className="font-mono text-mono-sm text-light-secondary block truncate">
+                      {item.brand}
+                    </span>
+                    <h4 className="font-title text-title-md text-light-on-surface truncate">
+                      {item.title}
+                    </h4>
+                  </div>
+                </div>
+                <div className="flex items-center gap-gutter-md shrink-0">
+                  <span className="hidden sm:inline font-label text-label-md text-light-on-surface tabular-nums">
+                    {item.price}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToCart(item);
+                      setSearchOpen(false);
+                      setDrawerOpen(true);
+                    }}
+                    className="bg-light-primary text-light-on-primary hover:bg-light-primary-container px-3 py-1.5 rounded font-label text-label-md"
+                  >
+                    افزودن
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Layout({ children }) {
+  const { totalCount, setDrawerOpen, setSearchOpen, lastAdded } = useCart();
+
+  return (
+    <div
+      className="min-h-screen flex flex-col bg-light-surface text-light-on-surface"
+      dir="rtl"
+      lang="fa"
+    >
+      {/* Sticky Architectural Header — adapts seamlessly between desktop & mobile specs */}
+      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+        <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-16 lg:h-20 flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
+          <Link to="/" className="flex items-center gap-gutter-sm shrink-0">
+            <img
+              src={siteConfig.logoUrl}
+              alt={siteConfig.name}
+              className="w-9 h-9 lg:w-10 lg:h-10 rounded object-cover border border-light-outline-variant bg-light-surface-container-lowest shrink-0"
+            />
+            <div className="flex flex-col">
+              <span className="font-title text-title-md lg:text-title-lg text-light-on-surface leading-none">
+                {siteConfig.name}
+              </span>
+              <span className="lg:hidden font-label text-label-sm text-light-secondary">
+                {siteConfig.taglineMobile}
+              </span>
+              <span className="hidden lg:inline font-label text-label-sm text-light-secondary">
+                {siteConfig.taglineDesktop}
+              </span>
+            </div>
+          </Link>
+
+          <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-gutter-lg">
+            {siteConfig.navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={
+                  link.active
+                    ? 'font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1'
+                    : 'font-label text-label-lg text-light-on-surface hover:text-light-primary py-1 transition-colors duration-state-change ease-state-change'
+                }
+              >
+                <span>{link.label}</span>
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-gutter-xs lg:gap-gutter-sm shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="جستجوی کتونی"
+              className="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high border border-light-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface transition-colors duration-state-change ease-state-change"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                search
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="سبد خرید"
+              className="inline-flex items-center justify-center gap-gutter-xs lg:gap-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface px-3 lg:px-gutter-md h-10 lg:h-auto lg:py-2 rounded font-label text-label-md lg:text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface transition-colors duration-state-change ease-state-change"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                shopping_bag
+              </span>
+              <span className="hidden lg:inline">سبد خرید</span>
+              <span
+                id="cart-count"
+                className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-1.5 py-0.5 rounded-sm tabular-nums"
+              >
+                {totalCount}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="flex-1">
+        {children}
+      </main>
+
+      {/* FOOTER: Desktop 4-col & Mobile 2-col */}
+      <footer className="bg-light-surface border-t border-light-outline-variant py-gutter-lg lg:py-gutter-xl">
+        {/* Desktop Footer */}
+        <div className="hidden md:grid max-w-[1360px] mx-auto px-gutter-xl grid-cols-4 gap-gutter-xl">
+          <div className="flex flex-col gap-gutter-sm">
+            <span className="font-title text-title-lg text-light-on-surface">
+              {siteConfig.name} — {siteConfig.persianName}
+            </span>
+            <p className="font-body text-body-sm text-light-secondary text-balance">
+              {siteConfig.description}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-gutter-sm">
+            <h4 className="font-label text-label-lg text-light-on-surface">دسته‌بندی‌ها</h4>
+            {siteConfig.footerColumns.categories.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="font-body text-body-sm text-light-secondary hover:text-light-on-surface"
+              >
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-gutter-sm">
+            <h4 className="font-label text-label-lg text-light-on-surface">برندهای محبوب</h4>
+            {siteConfig.footerColumns.brands.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="font-body text-body-sm text-light-secondary hover:text-light-on-surface"
+              >
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+
+          <div className="flex flex-col gap-gutter-sm">
+            <h4 className="font-label text-label-lg text-light-on-surface">خدمات مشتریان</h4>
+            {siteConfig.footerColumns.support.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="font-body text-body-sm text-light-secondary hover:text-light-on-surface"
+              >
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Mobile Footer */}
+        <div className="md:hidden px-gutter-md flex flex-col gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-title text-title-md text-light-on-surface">
+              {siteConfig.name} — {siteConfig.mobileName}
+            </span>
+            <p className="font-body text-body-sm text-light-secondary">{siteConfig.description}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <div className="flex flex-col gap-gutter-xs">
+              <h4 className="font-label text-label-md text-light-on-surface">دسته‌بندی‌ها</h4>
+              {siteConfig.footerColumns.categories.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="font-body text-body-sm text-light-secondary"
+                >
+                  <span>{item.mobileLabel || item.label}</span>
+                </a>
+              ))}
+            </div>
+            <div className="flex flex-col gap-gutter-xs">
+              <h4 className="font-label text-label-md text-light-on-surface">خدمات مشتریان</h4>
+              {siteConfig.footerColumns.support.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.mobileHref || item.href}
+                  className="font-body text-body-sm text-light-secondary"
+                >
+                  <span>{item.mobileLabel || item.label}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Quick Added Feedback Toast */}
+      {lastAdded ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-50 bg-light-inverse-surface text-light-inverse-on-surface border border-dark-outline-variant rounded-md px-gutter-md py-3 flex items-center justify-between gap-gutter-sm"
+        >
+          <div className="flex items-center gap-gutter-sm min-w-0">
+            <span className="material-symbols-outlined text-light-inverse-primary text-title-md shrink-0" aria-hidden="true">
+              check_circle
+            </span>
+            <span className="font-body text-body-sm truncate">
+              «{lastAdded}» به سبد خرید اضافه شد
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="font-label text-label-sm text-light-inverse-primary shrink-0"
+          >
+            مشاهده سبد
+          </button>
+        </div>
+      ) : null}
+
+      <CartDrawer />
+      <SearchModal />
+    </div>
+  );
+}
