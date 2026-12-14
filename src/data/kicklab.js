@@ -732,3 +732,111 @@ export function getProductDetail(productId) {
     ],
   };
 }
+
+export const VAULT_MATERIALS = [
+  {
+    code: '01 // NUBUCK & SUEDE',
+    icon: 'texture',
+    title: 'جیر برس‌خورده و چرم تمام‌دانه',
+    descDesktop:
+      'استفاده از نوبوک سنگین، چرم ترک‌خورده (Cracked Leather) و تکستچرهای برجسته اختصاصی که در مدل‌های معمولی بازار یافت نمی‌شوند.',
+    descMobile: 'تکستچرهای اختصاصی نوبوک و چرم ضخیم کلکسیونی.',
+  },
+  {
+    code: '02 // CARBON & ZOOM',
+    icon: 'bolt',
+    title: 'شاسی فیبرکربن و کپسول Zoom Air',
+    titleMobile: 'شاسی فیبرکربن و Air Zoom',
+    descDesktop:
+      'صفحات ضدپیچش فیبرکربن در میانه زیره به همراه کپسول‌های دوگانه Zoom برای بازگشت انرژی انفجاری در زمین بسکتبال و دوام طولانی.',
+    descMobile: 'صفحات ضدپیچش کربنی و جذب ضربه حرفه‌ای سالن.',
+  },
+  {
+    code: '03 // DEADSTOCK CERT',
+    icon: 'verified',
+    title: 'گواهی اصالت و وضعیت آکبند',
+    titleMobile: 'پلمب Deadstock و چک UV',
+    descDesktop:
+      'ارائه به همراه جعبه کلکسیونی بدون آسیب، بندها و اکسسوری‌های اضافه کارخانه و تگ پلمب تایید اصالت کیک‌لب.',
+    descMobile: 'جعبه آکبند کارخانه‌ای به همراه بند و اکسسوری اصلی.',
+  },
+];
+
+export const VAULT_ITEMS = [
+  {
+    id: 'vault-aj1-olive',
+    cat: 'collab',
+    img: IMAGES.bentoJordanBredToe,
+    alt: 'Air Jordan 1 Low Olive Vault',
+    stockBadge: 'فقط ۱ جفت موجود',
+    stockBadgeMobile: 'فقط ۱ جفت',
+    codeBadge: 'KL-V01 • DS',
+    metaDesktop: 'JORDAN BRAND × COLLAB • EU 42.5',
+    metaMobile: 'KL-V01 • EU 42.5',
+    title: "Air Jordan 1 Low 'Olive Vault'",
+    descDesktop:
+      'رویه جیر نوبوک زیتونی برس‌خورده، سوش معکوس چرم مات و زیره وینتج کرم با پک کامل بندهای وکس‌دار.',
+    descMobile: 'جیر نوبوک زیتونی برس‌خورده و سوش معکوس چرم مات.',
+    price: '۵۸,۹۰۰,۰۰۰ تومان',
+    priceNumeric: 58900000,
+    size: '42.5',
+    mobileVisible: true,
+  },
+  {
+    id: 'vault-kobe-6-crimson',
+    cat: 'performance',
+    img: IMAGES.aj4Bred,
+    alt: 'Kobe 6 Protro Reverse Crimson',
+    stockBadge: 'فقط ۲ جفت موجود',
+    stockBadgeMobile: 'فقط ۲ جفت',
+    codeBadge: 'KL-V02 • PROTRO',
+    metaDesktop: 'NIKE BASKETBALL • EU 43',
+    metaMobile: 'KL-V02 • EU 43',
+    title: "Nike Kobe 6 Protro 'Reverse Crimson'",
+    descDesktop:
+      'رویه پلی‌اورتان پوست‌ماری مقاوم در برابر سایش، شاسی فیبرکربن پاشنه و کپسول Air Zoom Turbo.',
+    descMobile: 'رویه پوست‌ماری برجسته، شاسی فیبرکربن و Air Zoom Turbo.',
+    price: '۶۴,۵۰۰,۰۰۰ تومان',
+    priceNumeric: 64500000,
+    size: '43',
+    mobileVisible: true,
+  },
+  {
+    id: 'vault-sb-dunk-lobster',
+    cat: 'collab',
+    img: IMAGES.pumaMb03,
+    alt: 'SB Dunk Low Deep Lobster',
+    stockBadge: 'فقط ۲ جفت موجود',
+    stockBadgeMobile: 'فقط ۲ جفت',
+    codeBadge: 'KL-V03 • SB QS',
+    metaDesktop: 'NIKE SB × CONCEPTS • EU 41–42',
+    metaMobile: 'KL-V03 • EU 41–42',
+    title: "Nike SB Dunk Low 'Deep Lobster'",
+    descDesktop:
+      'جیر خال‌دار زرشکی تیره با زبانه ضخیم اسکیت‌بردینگ، آستر شطرنجی اختصاصی و بندهای متالیک کلکسیونی.',
+    descMobile: 'جیر خال‌دار زرشکی تیره، زبانه ضخیم و بندهای متالیک.',
+    price: '۴۹,۸۰۰,۰۰۰ تومان',
+    priceNumeric: 49800000,
+    size: '42',
+    mobileVisible: true,
+  },
+  {
+    id: 'vault-basketball-pro',
+    cat: 'performance',
+    img: IMAGES.vaultBasketballPro,
+    alt: 'Nike Vault Basketball Pro',
+    stockBadge: 'فقط ۲ جفت موجود',
+    stockBadgeMobile: 'فقط ۲ جفت',
+    codeBadge: 'KL-V04 • PE',
+    metaDesktop: 'NIKE VAULT • EU 41–44',
+    metaMobile: 'KL-V04 • EU 41–44',
+    title: "Nike Vault Basketball Pro 'Midnight Bred'",
+    descDesktop:
+      'رویه مش تقویت‌شده با الیاف مقاوم، محافظ مچ سه‌بعدی و زیره چندجهته سالن برای تغییر مسیرهای انفجاری.',
+    descMobile: 'رویه مش تقویت‌شده و زیره چندجهته سالن.',
+    price: '۳۴,۹۹۰,۰۰۰ تومان',
+    priceNumeric: 34990000,
+    size: '42',
+    mobileVisible: false,
+  },
+];

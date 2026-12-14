@@ -317,6 +317,7 @@ export default function Layout({ children }) {
   const { totalCount, setDrawerOpen, setSearchOpen, lastAdded } = useCart();
   const { pathname, hash } = useLocation();
   const isCategoryRoute = pathname === '/category' || pathname === '/categories';
+  const isVaultRoute = pathname === '/rare-collections' || pathname === '/vault';
 
   useEffect(() => {
     if (hash) {
@@ -331,12 +332,99 @@ export default function Layout({ children }) {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-light-surface text-light-on-surface"
+      className={
+        isVaultRoute
+          ? 'min-h-screen flex flex-col bg-dark-background text-dark-on-surface'
+          : 'min-h-screen flex flex-col bg-light-surface text-light-on-surface'
+      }
       dir="rtl"
       lang="fa"
     >
-      {/* Sticky Architectural Header — adapts seamlessly between desktop & mobile specs */}
-      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      {isVaultRoute ? (
+        <header className="sticky top-0 z-40 bg-dark-surface border-b border-dark-outline-variant">
+          <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-16 lg:h-20 flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
+            <Link to="/" className="flex items-center gap-gutter-sm shrink-0">
+              <img
+                src={siteConfig.logoUrl}
+                alt={siteConfig.name}
+                className="w-9 h-9 lg:w-10 lg:h-10 rounded object-cover border border-dark-outline-variant bg-dark-surface-container-lowest shrink-0"
+              />
+              <div className="flex flex-col">
+                <span className="font-title text-title-md lg:text-title-lg text-dark-on-surface leading-none">
+                  KICKLAB VAULT
+                </span>
+                <span className="lg:hidden font-label text-label-sm text-dark-secondary">
+                  کلکسیون کمیاب
+                </span>
+                <span className="hidden lg:inline font-label text-label-sm text-dark-secondary">
+                  آرشیو نسخه‌های کمیاب و کلکسیونی
+                </span>
+              </div>
+            </Link>
+
+            <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-gutter-lg">
+              <Link
+                to="/"
+                className="font-label text-label-lg text-dark-secondary hover:text-dark-on-surface py-1 transition-colors duration-state-change ease-state-change"
+              >
+                صفحه اصلی
+              </Link>
+              <a
+                href="#vault-materials"
+                className="font-label text-label-lg text-dark-secondary hover:text-dark-on-surface py-1 transition-colors duration-state-change ease-state-change"
+              >
+                متریال و اصالت
+              </a>
+              <a
+                href="#vault-archive"
+                className="font-label text-label-lg text-dark-primary border-b-2 border-dark-primary py-1"
+              >
+                کلکسیون کمیاب
+              </a>
+              <Link
+                to="/category"
+                className="font-label text-label-lg text-dark-secondary hover:text-dark-on-surface py-1 transition-colors duration-state-change ease-state-change"
+              >
+                کاتالوگ کامل
+              </Link>
+            </nav>
+
+            <div className="flex items-center gap-gutter-sm shrink-0">
+              <a
+                href="#vault-sourcing"
+                className="hidden lg:inline-flex items-center justify-center gap-gutter-xs bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary px-gutter-md py-2 rounded font-label text-label-md transition-colors duration-state-change ease-state-change"
+              >
+                <span
+                  className="material-symbols-outlined text-title-md text-dark-primary"
+                  aria-hidden="true"
+                >
+                  diamond
+                </span>
+                <span>سفارش تامین خاص</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="سبد رزرو"
+                className="inline-flex items-center justify-center gap-gutter-xs lg:gap-gutter-sm bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:border-dark-on-surface px-3 lg:px-gutter-md h-10 lg:h-auto lg:py-2 rounded font-label text-label-md lg:text-label-lg transition-colors duration-state-change ease-state-change"
+              >
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  shopping_bag
+                </span>
+                <span className="hidden lg:inline">سبد رزرو</span>
+                <span
+                  id="cart-count"
+                  className="font-mono text-mono-sm bg-dark-primary-container text-dark-on-primary-container px-1.5 py-0.5 rounded-sm tabular-nums"
+                >
+                  {totalCount}
+                </span>
+              </button>
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-16 lg:h-20 flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
           <Link to="/" className="flex items-center gap-gutter-sm shrink-0">
             <img
@@ -360,10 +448,17 @@ export default function Layout({ children }) {
           <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-gutter-lg">
             {siteConfig.navLinks.map((link) => {
               const isCatalogLink = link.href === '#catalog-matrix';
-              const targetTo = isCatalogLink ? '/category' : `/${link.href}`;
+              const isVaultLink = link.href === '#vault';
+              const targetTo = isCatalogLink
+                ? '/category'
+                : isVaultLink
+                  ? '/rare-collections'
+                  : `/${link.href}`;
               const isActive = isCatalogLink
                 ? isCategoryRoute
-                : !isCategoryRoute && link.active;
+                : isVaultLink
+                  ? isVaultRoute
+                  : !isCategoryRoute && !isVaultRoute && link.active;
               return (
                 <Link
                   key={link.href}
@@ -412,13 +507,38 @@ export default function Layout({ children }) {
           </div>
         </div>
       </header>
+      )}
 
       <main id="top" className="flex-1">
         {children}
       </main>
 
-      {/* FOOTER: Desktop 4-col & Mobile 2-col */}
-      <footer className="bg-light-surface border-t border-light-outline-variant py-gutter-lg lg:py-gutter-xl">
+      {/* FOOTER: Dark Vault on /rare-collections, otherwise Desktop 4-col & Mobile 2-col */}
+      {isVaultRoute ? (
+        <footer className="bg-dark-surface border-t border-dark-outline-variant py-gutter-lg lg:py-gutter-xl">
+          <div className="hidden md:flex max-w-[1360px] mx-auto px-gutter-xl items-center justify-between gap-gutter-md">
+            <div className="flex flex-col gap-1">
+              <span className="font-title text-title-md text-dark-on-surface">
+                KICKLAB VAULT — بخش نسخه‌های کلکسیونی
+              </span>
+              <span className="font-body text-body-sm text-dark-secondary">
+                تمامی آیتم‌های والْت همراه با گواهی اصالت و پلمب کارشناسی ارسال می‌شوند.
+              </span>
+            </div>
+            <Link to="/" className="font-label text-label-md text-dark-primary hover:underline">
+              بازگشت به فروشگاه اصلی
+            </Link>
+          </div>
+
+          <div className="md:hidden px-gutter-md flex flex-col gap-gutter-xs">
+            <span className="font-title text-title-md text-dark-on-surface">KICKLAB VAULT</span>
+            <p className="font-body text-body-sm text-dark-secondary">
+              آرشیو نسخه‌های کمیاب و کلکسیونی با گواهی اصالت و پلمب کارشناسی.
+            </p>
+          </div>
+        </footer>
+      ) : (
+        <footer className="bg-light-surface border-t border-light-outline-variant py-gutter-lg lg:py-gutter-xl">
         {/* Desktop Footer */}
         <div className="hidden md:grid max-w-[1360px] mx-auto px-gutter-xl grid-cols-4 gap-gutter-xl">
           <div className="flex flex-col gap-gutter-sm">
@@ -506,6 +626,7 @@ export default function Layout({ children }) {
           </div>
         </div>
       </footer>
+      )}
 
       {/* Quick Added Feedback Toast */}
       {lastAdded ? (

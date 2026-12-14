@@ -4,6 +4,7 @@ import { CartProvider } from '@/lib/cart-context';
 import Category from '@/pages/Category';
 import Home from '@/pages/Home';
 import Product from '@/pages/Product';
+import RareCollections from '@/pages/RareCollections';
 
 export default function App() {
   return (
@@ -16,6 +17,8 @@ export default function App() {
             <Route path="/categories" element={<Category />} />
             <Route path="/product" element={<Product />} />
             <Route path="/product/:id" element={<Product />} />
+            <Route path="/rare-collections" element={<RareCollections />} />
+            <Route path="/vault" element={<RareCollections />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Layout>
