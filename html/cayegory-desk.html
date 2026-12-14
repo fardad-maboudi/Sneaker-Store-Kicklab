@@ -1,0 +1,671 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KICKLAB — دسته‌بندی‌ها و کاتالوگ کتونی</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#CC1236',
+        'neutral-90': '#E2E2E3',
+        'neutral-95': '#F1F0F2',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#A20026',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC1236',
+        'light-on-primary-container': '#FFDFDE',
+        'light-secondary': '#5D5E60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DFDFE0',
+        'light-on-secondary-container': '#1A1C1D',
+        'light-tertiary': '#00585E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FA',
+        'light-on-background': '#1A1C1D',
+        'light-surface': '#F9F9FA',
+        'light-surface-dim': '#DADADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F4',
+        'light-surface-container': '#EEEEEF',
+        'light-surface-container-high': '#E8E8E9',
+        'light-surface-container-highest': '#E2E2E3',
+        'light-on-surface': '#1A1C1D',
+        'light-surface-variant': '#FFDAD9',
+        'light-on-surface-variant': '#5C3F3F',
+        'light-outline': '#767778',
+        'light-outline-variant': '#E2E2E3',
+        'light-inverse-surface': '#1A1C1D',
+        'light-inverse-on-surface': '#F9F9FA',
+        'light-inverse-primary': '#FFB3B3',
+        'dark-primary': '#FFB3B3',
+        'dark-on-primary': '#680015',
+        'dark-primary-container': '#CC1236',
+        'dark-on-primary-container': '#FFDFDE',
+        'dark-secondary': '#C6C6C7',
+        'dark-on-secondary': '#2F3132',
+        'dark-secondary-container': '#454748',
+        'dark-on-secondary-container': '#E2E2E3',
+        'dark-tertiary': '#7FD4DC',
+        'dark-on-tertiary': '#00363B',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121415',
+        'dark-on-background': '#E2E2E3',
+        'dark-surface': '#121415',
+        'dark-surface-dim': '#0C0E0F',
+        'dark-surface-bright': '#38393A',
+        'dark-surface-container-lowest': '#0C0E0F',
+        'dark-surface-container-low': '#1A1C1D',
+        'dark-surface-container': '#1E2021',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333536',
+        'dark-on-surface': '#E2E2E3',
+        'dark-surface-variant': '#5C3F3F',
+        'dark-on-surface-variant': '#E5BDBC',
+        'dark-outline': '#909192',
+        'dark-outline-variant': '#2F3132',
+        'dark-inverse-surface': '#F9F9FA',
+        'dark-inverse-on-surface': '#1A1C1D',
+        'dark-inverse-primary': '#BF002F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Vazirmatn"', 'sans-serif'],
+        'headline': ['"Vazirmatn"', 'sans-serif'],
+        'title': ['"Vazirmatn"', 'sans-serif'],
+        'body': ['"Vazirmatn"', 'sans-serif'],
+        'label': ['"Vazirmatn"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '900' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '900' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sticky Architectural Header (Shell Parity with StorefrontHomeEditorial) -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../storefront-home-editorial/StorefrontHomeEditorial.html" class="flex items-center gap-gutter-sm shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmK8eF8IXxgRuXLR4UgmIYRtH1TcLowBAO6xxCHSg3BIHviNRoA4dQFekwqmB7pOn5tqA0pao9goH0r4qqaYOFJ0BLNo0vQlnzvjENd-24l__IAj-jMp4RnA0fbGWd9RkY-z120l3NZYFRFJ1mj6Yvkx6rpzL8g1NJPBAyg4WpKLxGu9TbuFndGAMignZXpJB0CL_KjLKn12P_HNyX7AOI_bkSXQtw2HClXFUbTP5VPGQbeE4" alt="KICKLAB" class="w-10 h-10 rounded object-cover border border-light-outline-variant bg-light-surface-container-lowest shrink-0">
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface leading-none">KICKLAB</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">آرشیو و بوتیک کتونی</span>
+          </div>
+        </a>
+
+        <nav aria-label="منوی اصلی" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="../storefront-home-editorial/StorefrontHomeEditorial.html#bento-drops" class="font-label text-label-lg text-light-on-surface hover:text-light-primary py-1">
+            <span data-design-text-token="label-lg">دراپ‌های ویژه</span>
+          </a>
+          <a href="../storefront-home-editorial/StorefrontHomeEditorial.html#anatomy" class="font-label text-label-lg text-light-on-surface hover:text-light-primary py-1">
+            <span data-design-text-token="label-lg">متریال و ساخت</span>
+          </a>
+          <a href="../storefront-home-editorial/StorefrontHomeEditorial.html#vault" class="font-label text-label-lg text-light-on-surface hover:text-light-primary py-1">
+            <span data-design-text-token="label-lg">کمیاب‌ها</span>
+          </a>
+          <a href="#catalog-main" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1">
+            <span data-design-text-token="label-lg">کاتالوگ و سایز</span>
+          </a>
+          <a href="../storefront-home-editorial/StorefrontHomeEditorial.html#lookbook" class="font-label text-label-lg text-light-on-surface hover:text-light-primary py-1">
+            <span data-design-text-token="label-lg">استایل خیابانی</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="تمرکز روی جستجو" onclick="document.getElementById(&#39;search-input&#39;).focus()" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high border border-light-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+
+          <!-- COMPONENT: button-tertiary -->
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface px-gutter-md py-2 rounded font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+            <span data-design-text-token="label-lg">سبد خرید</span>
+            <span data-design-text-token="mono-sm" id="cart-count" class="font-mono text-mono-sm bg-light-primary text-light-on-primary px-1.5 py-0.5 rounded-sm tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="catalog-main" class="flex-1">
+      <!-- Page Title & Breadcrumb Band -->
+      <section class="bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl">
+        <div class="max-w-[1360px] mx-auto px-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <nav aria-label="مسیر صفحه" class="flex items-center gap-gutter-xs text-light-secondary">
+              <a href="../storefront-home-editorial/StorefrontHomeEditorial.html" class="font-body text-body-sm hover:text-light-on-surface"><span data-design-text-token="body-sm">صفحه اصلی</span></a>
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_left</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">دسته‌بندی‌ها و کاتالوگ</span>
+            </nav>
+            <h1 data-design-text-token="display-md" class="font-display text-display-md text-light-on-surface">آرشیو و دسته‌بندی کتونی‌ها</h1>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <span id="results-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 rounded text-light-on-surface tabular-nums">نمایش ۶ از ۶ مدل موجود</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search Bar + Dynamic Sort Toolbar -->
+      <section class="bg-light-surface border-b border-light-outline-variant py-gutter-lg">
+        <div class="max-w-[1360px] mx-auto px-gutter-xl flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-center">
+            <!-- Search Input (7 cols) -->
+            <div class="lg:col-span-7 relative flex items-center">
+              <span class="material-symbols-outlined text-light-secondary absolute right-3.5 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-input" type="search" placeholder="جستجوی نام مدل، برند یا کد SKU (مثلاً: Jordan، Samba، 9060)..." aria-label="جستجوی کتونی" class="w-full bg-light-surface-container-low border border-light-outline-variant rounded pr-11 pl-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary">
+            </div>
+
+            <!-- Sort Controls (5 cols) -->
+            <div class="lg:col-span-5 flex flex-wrap items-center justify-end gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">مرتب‌سازی:</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs" id="sort-buttons">
+                <button type="button" data-sort="newest" aria-pressed="true" class="sort-btn px-3 py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-md"><span data-design-text-token="label-md">جدیدترین</span></button>
+                <button type="button" data-sort="popular" aria-pressed="false" class="sort-btn px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-md"><span data-design-text-token="label-md">پرفروش‌ترین</span></button>
+                <button type="button" data-sort="price-asc" aria-pressed="false" class="sort-btn px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-md"><span data-design-text-token="label-md">ارزان‌ترین</span></button>
+                <button type="button" data-sort="price-desc" aria-pressed="false" class="sort-btn px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-md"><span data-design-text-token="label-md">گران‌ترین</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Filters Row -->
+          <div id="active-filters-bar" class="flex flex-wrap items-center gap-gutter-sm" hidden>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">فیلترهای فعال:</span>
+            <div id="active-chips" class="flex flex-wrap items-center gap-gutter-xs"></div>
+            <button type="button" onclick="resetAllFilters()" class="font-label text-label-sm text-light-primary hover:text-light-primary-container mr-2">
+              <span data-design-text-token="label-sm">پاک کردن همه</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Catalog Split: Filter Sidebar (3 cols) + Product Grid (9 cols) -->
+      <section class="py-gutter-xl">
+        <div class="max-w-[1360px] mx-auto px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Dynamic Filter Sidebar (3 cols) -->
+          <aside aria-label="فیلترهای کاتالوگ" class="lg:col-span-3 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">tune</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">فیلترهای پیشرفته</h2>
+              </div>
+              <button type="button" onclick="resetAllFilters()" class="font-label text-label-sm text-light-secondary hover:text-light-on-surface">
+                <span data-design-text-token="label-sm">بازنشانی</span>
+              </button>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">دسته‌بندی</h3>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" data-filter-cat="all" aria-pressed="true" class="filter-cat-btn px-3 py-1.5 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm"><span data-design-text-token="label-sm">همه</span></button>
+                <button type="button" data-filter-cat="casual" aria-pressed="false" class="filter-cat-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm"><span data-design-text-token="label-sm">روزمره</span></button>
+                <button type="button" data-filter-cat="running" aria-pressed="false" class="filter-cat-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm"><span data-design-text-token="label-sm">رانینگ</span></button>
+                <button type="button" data-filter-cat="basketball" aria-pressed="false" class="filter-cat-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm"><span data-design-text-token="label-sm">بسکتبال</span></button>
+                <button type="button" data-filter-cat="sports" aria-pressed="false" class="filter-cat-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm"><span data-design-text-token="label-sm">ورزشی</span></button>
+              </div>
+            </div>
+
+            <!-- Gender Filter -->
+            <div class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">جنسیت</h3>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" data-filter-gender="all" aria-pressed="true" class="filter-gender-btn px-3 py-1.5 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm"><span data-design-text-token="label-sm">همه</span></button>
+                <button type="button" data-filter-gender="men" aria-pressed="false" class="filter-gender-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm"><span data-design-text-token="label-sm">مردانه</span></button>
+                <button type="button" data-filter-gender="women" aria-pressed="false" class="filter-gender-btn px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm"><span data-design-text-token="label-sm">زنانه</span></button>
+              </div>
+            </div>
+
+            <!-- Brand Filter -->
+            <div class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">برند</h3>
+              <div class="flex flex-col gap-2">
+                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" value="Nike" class="brand-checkbox rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">NIKE</span>
+                </label>
+                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" value="Jordan" class="brand-checkbox rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">JORDAN</span>
+                </label>
+                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" value="Adidas" class="brand-checkbox rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">ADIDAS</span>
+                </label>
+                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" value="New Balance" class="brand-checkbox rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">NEW BALANCE</span>
+                </label>
+                <label class="flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" value="Asics" class="brand-checkbox rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">ASICS</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- EU Size Filter -->
+            <div class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">سایز (EU)</h3>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-filter-size="all" aria-pressed="true" class="filter-size-btn col-span-4 py-1.5 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm"><span data-design-text-token="label-sm">همه سایزها</span></button>
+                <button type="button" data-filter-size="36" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">36</span></button>
+                <button type="button" data-filter-size="38" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">38</span></button>
+                <button type="button" data-filter-size="39" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">39</span></button>
+                <button type="button" data-filter-size="40" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">40</span></button>
+                <button type="button" data-filter-size="41" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">41</span></button>
+                <button type="button" data-filter-size="42" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">42</span></button>
+                <button type="button" data-filter-size="43" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">43</span></button>
+                <button type="button" data-filter-size="44" aria-pressed="false" class="filter-size-btn py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">44</span></button>
+              </div>
+            </div>
+
+            <!-- In Stock Toggle -->
+            <label class="flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">فقط موجود در انبار تهران</span>
+              <input id="stock-only" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+            </label>
+          </aside>
+
+          <!-- Product Results Grid (9 cols) -->
+          <div class="lg:col-span-9 flex flex-col gap-gutter-lg">
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch">
+
+              <!-- Item 1 -->
+              <article data-title="Air Jordan 1 Low Reversed Bred" data-brand="Jordan" data-sku="553558-606" data-category="casual basketball" data-gender="men" data-sizes="40,41,42,43,44" data-price="29990000" data-newest="6" data-popular="98" data-stock="true" class="catalog-card group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
+                <div class="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEYTygjj-vU0nTAAVI-KmY49tcCdDLb4_6mpRh9kqpa-P2ynKAVnlwDoj8-IQwpYavoVL_O_9OrxQFCGZj4ityFfwPYtU3kMHEk_sqJo7BK0xDYQps0ZVDSaPlvnUUOh6Sv8kXrUwm-KQyqxIDESORgBIksG6O9TQXT3mZ3P5hDdPy_zZIgQYeL4QBAEa73iC_GOfP3QFa_0c75gkkprgONJEKILZEwpLLeACUuVQYi9lvIr7R6J_Q9A" alt="Air Jordan 1 Low Reversed Bred" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+                  <span data-design-text-token="label-sm" class="absolute top-3 right-3 font-label text-label-sm bg-light-primary-container text-light-on-primary-container px-2 py-0.5 rounded-sm">دراپ جدید</span>
+                </div>
+                <div class="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">JORDAN</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">EU 40–44</span>
+                    </div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Air Jordan 1 Low &#39;Reversed Bred&#39;</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">چرم طبیعی • مشکی و قرمز • موجودی: ۶ جفت</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">۲۹,۹۹۰,۰۰۰ تومان</span>
+                    <button type="button" onclick="addToCart()" class="font-label text-label-md text-light-primary hover:text-light-primary-container"><span data-design-text-token="label-md">افزودن</span></button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Item 2 -->
+              <article data-title="New Balance 9060 Grey Matter" data-brand="New Balance" data-sku="U9060ZGD" data-category="casual" data-gender="men women" data-sizes="40,41,42,43,44" data-price="28990000" data-newest="5" data-popular="95" data-stock="true" class="catalog-card group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
+                <div class="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCQnIQLggjUvgLtZAMYIX5XirK36988nUM71O9BCWUh6ajL4m5tkRCJSLKEYtThH_iwBxIZGt3Ynp_YACDY-8sl97pzxr4mpVzK9KkgYJbGizyXCUvKsH0VMJrxqpZGSNOSAV2FOR2KxOP_4HVTXH_eq6N2OVOMFqas8F56GjTQjmDIogMmWLP2BnLLoOLSMNWRdCbrlsAldOaUo-rldL_3HL7g2NpJCkBlpsTt-PcDv3QYhoz0Izbf2g" alt="New Balance 9060 Grey Matter" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+                  <span data-design-text-token="label-sm" class="absolute top-3 right-3 font-label text-label-sm bg-light-surface-container text-light-on-surface px-2 py-0.5 rounded-sm">موجود</span>
+                </div>
+                <div class="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">NEW BALANCE</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">EU 40–44</span>
+                    </div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">New Balance 9060 — Grey Matter</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">جیر و مش • طوسی کرم • موجودی: ۴ جفت</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">۲۸,۹۹۰,۰۰۰ تومان</span>
+                    <button type="button" onclick="addToCart()" class="font-label text-label-md text-light-primary hover:text-light-primary-container"><span data-design-text-token="label-md">افزودن</span></button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Item 3 -->
+              <article data-title="Adidas Samba OG Cloud White" data-brand="Adidas" data-sku="B75806" data-category="casual" data-gender="men women" data-sizes="36,38,39,40,41,42,43,44" data-price="19990000" data-newest="4" data-popular="99" data-stock="true" class="catalog-card group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
+                <div class="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCz-LS151cUwSH_TY_xyJsCzVaH0piM11O9yP1VPoEIrq6uTOO0QfOULQxNJP0MrkKrhT4EYYN0mlsBOFVLyvD1O7iRKHqJqQ-c9_rTnW_yFkApNRD3oYzUuMG2CgUOw9HIuDNkfex2xMOcH50eUCGNFjCbd4J1BqSgq551yv1vmaSMcMrt29wvNDR_pDe_7wAU3sP2MCipvniyYGuQkkOF7ODm-4R-nMr2w_ynw1SpkO4F-txT26tDy6UMxg" alt="Adidas Samba OG Cloud White" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+                  <span data-design-text-token="label-sm" class="absolute top-3 right-3 font-label text-label-sm bg-light-inverse-surface text-light-inverse-on-surface px-2 py-0.5 rounded-sm">پرفروش</span>
+                </div>
+                <div class="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">ADIDAS</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">EU 36–44</span>
+                    </div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Adidas Samba OG — Cloud White</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">چرم کامل • سفید مشکی • موجودی: ۹ جفت</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">۱۹,۹۹۰,۰۰۰ تومان</span>
+                    <button type="button" onclick="addToCart()" class="font-label text-label-md text-light-primary hover:text-light-primary-container"><span data-design-text-token="label-md">افزودن</span></button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Item 4 -->
+              <article data-title="Asics GEL-NYC Pure Silver" data-brand="Asics" data-sku="1201A789" data-category="running sports" data-gender="men women" data-sizes="39,40,41,42,43,44" data-price="26590000" data-newest="3" data-popular="90" data-stock="true" class="catalog-card group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
+                <div class="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBK-6x_xftilF4BPSE_hSmo8KteejA-mTPqJACs0KhPvj7Z8ZoTI2ybdmOgBa1OEIhFCMdBn6n_WKwbtXVXaGntjlM5MzRzGM9DQdW5uNy5nt3Mqb2Y1T4UNUrOS3qmDqTQsOEFjhAkMF4_6n-G5GIT5NQWHb7FQok2hF140pf_B-D1WOqsiTR78jx9BzJAsMGYwrgziQtZaUHyVfgBG3dhwWExrBP9Ymt1GiSz9R1dpmXhKeX4DX6Lk_mH" alt="Asics GEL-NYC Pure Silver" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+                  <span data-design-text-token="label-sm" class="absolute top-3 right-3 font-label text-label-sm bg-light-surface-container text-light-on-surface px-2 py-0.5 rounded-sm">رانینگ</span>
+                </div>
+                <div class="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">ASICS</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">EU 39–44</span>
+                    </div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Asics GEL-NYC — Pure Silver</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">مش و نقره‌ای متالیک • موجودی: ۵ جفت</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">۲۶,۵۹۰,۰۰۰ تومان</span>
+                    <button type="button" onclick="addToCart()" class="font-label text-label-md text-light-primary hover:text-light-primary-container"><span data-design-text-token="label-md">افزودن</span></button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Item 5 -->
+              <article data-title="Nike Killshot 2 Sail Navy" data-brand="Nike" data-sku="IB4525-100" data-category="casual" data-gender="men" data-sizes="38,39,40,41,42,43,44" data-price="16990000" data-newest="2" data-popular="88" data-stock="true" class="catalog-card group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
+                <div class="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRnfUKSLhNNlwJI3T5fmojxMEORqTqg1Jeub_uXCaOSq2Qch1ckzMfoyz6b0Fta92qV25hmd17u67_EJ13KtpQ8NYZyO5OAacqz5ltbSaeCJiGSlQzAJ-5trgY2k-YW5oDERFxWQJ3BiczBl8ThZOsr0Wl3_c3FycD4NK7un5tSbk0w1k6U78rfAut8eqZsO4A7moSL89r8RJH2x41vrWxAazEY5xXAm6CnSai58By2QQhR7cO2m3eVuSB2LNe" alt="Nike Killshot 2 Sail Navy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+                  <span data-design-text-token="label-sm" class="absolute top-3 right-3 font-label text-label-sm bg-light-surface-container text-light-on-surface px-2 py-0.5 rounded-sm">کلاسیک</span>
+                </div>
+                <div class="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">NIKE</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">EU 38–44</span>
+                    </div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Nike Killshot 2 — Sail Navy</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">چرم و جیر • سفید سرمه‌ای • موجودی: ۷ جفت</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">۱۶,۹۹۰,۰۰۰ تومان</span>
+                    <button type="button" onclick="addToCart()" class="font-label text-label-md text-light-primary hover:text-light-primary-container"><span data-design-text-token="label-md">افزودن</span></button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Item 6 -->
+              <article data-title="Nike Vault Basketball Pro Black Crimson" data-brand="Nike" data-sku="HJ1875-301" data-category="basketball sports" data-gender="men" data-sizes="41,42,43,44" data-price="34990000" data-newest="1" data-popular="92" data-stock="false" class="catalog-card group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
+                <div class="bg-light-inverse-surface aspect-[4/3] overflow-hidden relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBFIBdwYKbM5rGE1JE-5zYyNQkyp1fr-Mfjuab0P3fodvMoDxSv8nii3MXhW5sCf301WworGQBIShYwJ2Xkpx6IERHDQUmpTNyhwtJ-EoSXRh9m1-bKxk3Wt9hIPs8qqMRxqMnwcNsgkRojmw5YZLHUukPjZRUnhn4j0v9ynt2UcAHkHXTuY7ASWrsdHHCmeqMC2sDnLIGBzcwRTSjMwCfqSRdz0mvBYAVcXa-WZeSn-TKSugxWfSlbC9eNUO67Cg4" alt="Nike Vault Basketball Pro" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter">
+                  <span data-design-text-token="label-sm" class="absolute top-3 right-3 font-label text-label-sm bg-light-primary-container text-light-on-primary-container px-2 py-0.5 rounded-sm">نسخه محدود</span>
+                </div>
+                <div class="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">NIKE BASKETBALL</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary">EU 41–44</span>
+                    </div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Vault Basketball Pro — Crimson</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">مشکی قرمز • سالن و بسکتبال • اتمام موقت</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">۳۴,۹۹۰,۰۰۰ تومان</span>
+                    <button type="button" onclick="addToCart()" class="font-label text-label-md text-light-primary hover:text-light-primary-container"><span data-design-text-token="label-md">اطلاع‌رسانی</span></button>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" hidden class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-12 text-center flex flex-col items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-display-md text-light-secondary" aria-hidden="true">search_off</span>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">هیچ کتونی با این فیلترها پیدا نشد</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-secondary">فیلترهای سایز، برند یا عبارت جستجو را تغییر دهید.</p>
+              <button type="button" onclick="resetAllFilters()" class="bg-light-primary text-light-on-primary px-gutter-lg py-2.5 rounded font-label text-label-md">
+                <span data-design-text-token="label-md">بازنشانی همه فیلترها</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER (Shell Parity with StorefrontHomeEditorial) -->
+    <footer class="bg-light-surface border-t border-light-outline-variant py-gutter-xl">
+      <div class="max-w-[1360px] mx-auto px-gutter-xl grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">KICKLAB — کیک‌لب</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary text-balance">بوتیک تخصصی کتونی‌های اورجینال خیابانی، روزمره و ورزشی با ضمانت اصالت.</p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h4 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">دسته‌بندی‌ها</h4>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">کتونی روزمره</span></a>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">رانینگ و پیاده‌روی</span></a>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">بسکتبال و ورزشی</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h4 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">برندهای محبوب</h4>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">Nike &amp; Air Jordan</span></a>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">Adidas Originals</span></a>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">New Balance &amp; Asics</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h4 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">خدمات مشتریان</h4>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">تضمین اصالت کالا</span></a>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">راهنمای انتخاب سایز</span></a>
+          <a href="#catalog-main" class="font-body text-body-sm text-light-secondary hover:text-light-on-surface"><span data-design-text-token="body-sm">۷۲ ساعت مهلت تعویض</span></a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let cartCount = 0;
+    function addToCart() {
+      cartCount += 1;
+      document.getElementById('cart-count').textContent = String(cartCount);
+    }
+
+    const state = {
+      search: '',
+      cat: 'all',
+      gender: 'all',
+      size: 'all',
+      brands: [],
+      stockOnly: false,
+      sort: 'newest'
+    };
+
+    function updateCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const cards = Array.from(document.querySelectorAll('.catalog-card'));
+
+      // Sort
+      cards.sort((a, b) => {
+        if (state.sort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+        if (state.sort === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+        if (state.sort === 'popular') return Number(b.dataset.popular) - Number(a.dataset.popular);
+        return Number(b.dataset.newest) - Number(a.dataset.newest);
+      });
+      cards.forEach(c => grid.appendChild(c));
+
+      // Filter
+      let visible = 0;
+      cards.forEach(card => {
+        const q = state.search.trim().toLowerCase();
+        const hay = (card.dataset.title + ' ' + card.dataset.brand + ' ' + card.dataset.sku).toLowerCase();
+        const matchSearch = !q || hay.includes(q);
+        const matchCat = state.cat === 'all' || card.dataset.category.split(' ').includes(state.cat);
+        const matchGender = state.gender === 'all' || card.dataset.gender.split(' ').includes(state.gender);
+        const matchSize = state.size === 'all' || card.dataset.sizes.split(',').includes(state.size);
+        const matchBrand = state.brands.length === 0 || state.brands.includes(card.dataset.brand);
+        const matchStock = !state.stockOnly || card.dataset.stock === 'true';
+
+        const show = matchSearch && matchCat && matchGender && matchSize && matchBrand && matchStock;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      document.getElementById('results-count').textContent = `نمایش ${visible} از ${cards.length} مدل موجود`;
+      document.getElementById('empty-state').hidden = visible > 0;
+      renderActiveChips();
+    }
+
+    function renderActiveChips() {
+      const bar = document.getElementById('active-filters-bar');
+      const container = document.getElementById('active-chips');
+      const items = [];
+      if (state.cat !== 'all') items.push(`دسته: ${state.cat}`);
+      if (state.gender !== 'all') items.push(`جنسیت: ${state.gender === 'men' ? 'مردانه' : 'زنانه'}`);
+      if (state.size !== 'all') items.push(`سایز: ${state.size}`);
+      state.brands.forEach(b => items.push(`برند: ${b}`));
+      if (state.stockOnly) items.push('فقط موجود');
+
+      container.innerHTML = items.map(txt =>
+        `<span class="inline-flex items-center px-2.5 py-1 rounded bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface">${txt}</span>`
+      ).join('');
+      bar.hidden = items.length === 0;
+    }
+
+    function resetAllFilters() {
+      state.search = '';
+      state.cat = 'all';
+      state.gender = 'all';
+      state.size = 'all';
+      state.brands = [];
+      state.stockOnly = false;
+      document.getElementById('search-input').value = '';
+      document.getElementById('stock-only').checked = false;
+      document.querySelectorAll('.brand-checkbox').forEach(cb => { cb.checked = false; });
+      document.querySelectorAll('[data-filter-cat]').forEach(b => setBtnState(b, b.dataset.filterCat === 'all'));
+      document.querySelectorAll('[data-filter-gender]').forEach(b => setBtnState(b, b.dataset.filterGender === 'all'));
+      document.querySelectorAll('[data-filter-size]').forEach(b => setBtnState(b, b.dataset.filterSize === 'all'));
+      updateCatalog();
+    }
+
+    function setBtnState(btn, active) {
+      btn.setAttribute('aria-pressed', String(active));
+      const base = btn.className.replace(/bg-light-\S+|text-light-\S+|border-light-\S+/g, '').trim();
+      btn.className = active
+        ? `${base} bg-light-inverse-surface text-light-inverse-on-surface border-light-inverse-surface`
+        : `${base} bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:border-light-on-surface`;
+    }
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      updateCatalog();
+    });
+
+    document.getElementById('stock-only').addEventListener('change', e => {
+      state.stockOnly = e.target.checked;
+      updateCatalog();
+    });
+
+    document.querySelectorAll('.brand-checkbox').forEach(cb => {
+      cb.addEventListener('change', () => {
+        state.brands = Array.from(document.querySelectorAll('.brand-checkbox:checked')).map(el => el.value);
+        updateCatalog();
+      });
+    });
+
+    document.querySelectorAll('[data-filter-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cat = btn.dataset.filterCat;
+        document.querySelectorAll('[data-filter-cat]').forEach(b => setBtnState(b, b === btn));
+        updateCatalog();
+      });
+    });
+
+    document.querySelectorAll('[data-filter-gender]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.gender = btn.dataset.filterGender;
+        document.querySelectorAll('[data-filter-gender]').forEach(b => setBtnState(b, b === btn));
+        updateCatalog();
+      });
+    });
+
+    document.querySelectorAll('[data-filter-size]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.size = btn.dataset.filterSize;
+        document.querySelectorAll('[data-filter-size]').forEach(b => setBtnState(b, b === btn));
+        updateCatalog();
+      });
+    });
+
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sort = btn.dataset.sort;
+        document.querySelectorAll('.sort-btn').forEach(b => setBtnState(b, b === btn));
+        updateCatalog();
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -13,6 +13,7 @@ import TickerStrip from '@/components/home/TickerStrip';
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [activeBrand, setActiveBrand] = useState('all');
   const [activeSize, setActiveSize] = useState('all');
 
   return (
@@ -26,6 +27,8 @@ export default function Home() {
       <CatalogMatrixSection
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
+        activeBrand={activeBrand}
+        onBrandChange={setActiveBrand}
         activeSize={activeSize}
         onSizeChange={setActiveSize}
       />

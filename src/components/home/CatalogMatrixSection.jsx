@@ -1,10 +1,17 @@
 import { useMemo } from 'react';
-import { CATALOG_PRODUCTS, CATEGORY_CHIPS, SIZE_CHIPS } from '@/data/kicklab';
+import {
+  BRANDS_ROSTER,
+  CATALOG_PRODUCTS,
+  CATEGORY_CHIPS,
+  SIZE_CHIPS,
+} from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
 
 export default function CatalogMatrixSection({
   activeCategory,
   onCategoryChange,
+  activeBrand,
+  onBrandChange,
   activeSize,
   onSizeChange,
 }) {
@@ -15,11 +22,13 @@ export default function CatalogMatrixSection({
       CATALOG_PRODUCTS.filter((product) => {
         const matchCat =
           activeCategory === 'all' || product.categories.includes(activeCategory);
+        const matchBrand =
+          activeBrand === 'all' || product.brand === activeBrand;
         const matchSize =
           activeSize === 'all' || product.sizes.includes(activeSize);
-        return matchCat && matchSize;
+        return matchCat && matchBrand && matchSize;
       }),
-    [activeCategory, activeSize],
+    [activeCategory, activeBrand, activeSize],
   );
 
   return (
@@ -34,7 +43,7 @@ export default function CatalogMatrixSection({
               04 // SIZE &amp; STYLE FINDER
             </span>
             <h2 className="font-headline text-headline-lg text-light-on-surface">
-              فیلتر هوشمند سایز و دسته‌بندی
+              فیلتر هوشمند سایز، برند و دسته‌بندی
             </h2>
           </div>
 
@@ -62,59 +71,103 @@ export default function CatalogMatrixSection({
           </div>
         </div>
 
-        {/* Size Bar */}
-        <div
-          className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3 lg:p-gutter-md flex flex-wrap items-center gap-1.5 lg:gap-gutter-sm"
-          id="size-chips"
-        >
-          <span className="hidden lg:inline font-label text-label-md text-light-on-surface ml-2">
-            سایز (EU):
-          </span>
-
-          <button
-            type="button"
-            aria-pressed={activeSize === 'all'}
-            onClick={() => onSizeChange('all')}
-            className={
-              activeSize === 'all'
-                ? 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm lg:text-label-md'
-                : 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm lg:text-label-md'
-            }
+        {/* Brand & Size Filter Bars */}
+        <div className="flex flex-col gap-gutter-sm">
+          {/* Brand Bar */}
+          <div
+            className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3 lg:p-gutter-md flex flex-wrap items-center gap-1.5 lg:gap-gutter-sm"
+            id="brand-chips"
           >
-            <span>همه</span>
-          </button>
+            <span className="hidden lg:inline font-label text-label-md text-light-on-surface ml-2">
+              برند:
+            </span>
+            <button
+              type="button"
+              aria-pressed={activeBrand === 'all'}
+              onClick={() => onBrandChange('all')}
+              className={
+                activeBrand === 'all'
+                  ? 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-primary text-light-on-primary border border-light-primary font-label text-label-sm lg:text-label-md'
+                  : 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm lg:text-label-md'
+              }
+            >
+              <span>همه برندها</span>
+            </button>
+            {BRANDS_ROSTER.map((brand) => {
+              const isSelected = activeBrand === brand;
+              return (
+                <button
+                  key={brand}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onBrandChange(brand)}
+                  className={`inline-flex items-center justify-center h-9 lg:h-10 px-3 rounded font-mono text-mono-sm transition-colors duration-state-change ease-state-change ${
+                    isSelected
+                      ? 'bg-light-primary text-light-on-primary border border-light-primary'
+                      : 'bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface'
+                  }`}
+                >
+                  <span>{brand}</span>
+                </button>
+              );
+            })}
+          </div>
 
-          {SIZE_CHIPS.map((sz) => {
-            const isSelected = activeSize === sz.id;
-            const visClass = sz.mobileVisible ? 'inline-flex' : 'hidden sm:inline-flex';
-            return (
-              <button
-                key={sz.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => onSizeChange(sz.id)}
-                className={`${visClass} items-center justify-center min-w-[40px] lg:min-w-[44px] h-9 lg:h-10 px-2 lg:px-2.5 rounded font-mono text-mono-sm lg:text-mono-md tabular-nums transition-colors duration-state-change ease-state-change ${
-                  isSelected
-                    ? 'bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface'
-                    : 'bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface'
-                }`}
-              >
-                <span>{sz.id}</span>
-              </button>
-            );
-          })}
+          {/* Size Bar */}
+          <div
+            className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3 lg:p-gutter-md flex flex-wrap items-center gap-1.5 lg:gap-gutter-sm"
+            id="size-chips"
+          >
+            <span className="hidden lg:inline font-label text-label-md text-light-on-surface ml-2">
+              سایز (EU):
+            </span>
+
+            <button
+              type="button"
+              aria-pressed={activeSize === 'all'}
+              onClick={() => onSizeChange('all')}
+              className={
+                activeSize === 'all'
+                  ? 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface font-label text-label-sm lg:text-label-md'
+                  : 'inline-flex items-center justify-center px-3 lg:px-gutter-md h-9 lg:h-10 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface font-label text-label-sm lg:text-label-md'
+              }
+            >
+              <span>همه</span>
+            </button>
+
+            {SIZE_CHIPS.map((sz) => {
+              const isSelected = activeSize === sz.id;
+              const visClass = sz.mobileVisible ? 'inline-flex' : 'hidden sm:inline-flex';
+              return (
+                <button
+                  key={sz.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSizeChange(sz.id)}
+                  className={`${visClass} items-center justify-center min-w-[40px] lg:min-w-[44px] h-9 lg:h-10 px-2 lg:px-2.5 rounded font-mono text-mono-sm lg:text-mono-md tabular-nums transition-colors duration-state-change ease-state-change ${
+                    isSelected
+                      ? 'bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface'
+                      : 'bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface'
+                  }`}
+                >
+                  <span>{sz.id}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Filtered Product Grid: 2-Col on Mobile, 4-Col on Desktop */}
         {filteredProducts.length === 0 ? (
           <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
             <p className="font-title text-title-md text-light-on-surface">
-              مدلی با این ترکیب دسته‌بندی و سایز موجود نیست
+              مدلی با این ترکیب دسته‌بندی، برند و سایز موجود نیست
             </p>
             <button
               type="button"
               onClick={() => {
                 onCategoryChange('all');
+                onBrandChange('all');
                 onSizeChange('all');
               }}
               className="bg-light-primary text-light-on-primary px-gutter-md py-2 rounded font-label text-label-md"
@@ -145,7 +198,7 @@ export default function CatalogMatrixSection({
                       {product.brandRange}
                     </span>
                     <h3 className="font-title text-title-md text-light-on-surface">
-                      {product.title}
+                      <bdi dir="ltr">{product.title}</bdi>
                     </h3>
                   </div>
 
