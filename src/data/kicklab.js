@@ -556,3 +556,179 @@ export const FAQ_ITEMS = [
     defaultOpen: false,
   },
 ];
+
+export const EU_CM_MAP = {
+  '36': { cm: '22.5', stock: 'موجود • ۳ جفت' },
+  '37': { cm: '23.5', stock: 'موجود • ۲ جفت' },
+  '38': { cm: '24.0', stock: 'موجود • ۴ جفت' },
+  '39': { cm: '24.5', stock: 'موجود • ۲ جفت' },
+  '40': { cm: '25.0', stock: 'موجود • ۵ جفت' },
+  '41': { cm: '26.0', stock: 'فقط ۱ جفت باقی‌مانده' },
+  '42': { cm: '26.5', stock: 'موجود در انبار تهران • ۳ جفت' },
+  '43': { cm: '27.5', stock: 'موجود • ۲ جفت' },
+  '44': { cm: '28.0', stock: 'فقط ۱ جفت باقی‌مانده' },
+  '45': { cm: '29.0', stock: 'موجود • ۲ جفت' },
+};
+
+const PRODUCT_DETAILS_BY_ID = {
+  'aj1-reversed-bred': {
+    breadcrumbCat: 'بسکتبال و روزمره',
+    breadcrumbCatMobile: 'بسکتبال',
+    shortBreadcrumbTitle: 'AJ1 Low',
+    heroCategoryTag: 'AIR JORDAN • BASKETBALL / LIFESTYLE',
+    heroCategoryTagMobile: 'AIR JORDAN • LIFESTYLE',
+    heading: "کتونی مردانه و بسکتبال Air Jordan 1 Low 'Reversed Bred'",
+    headingMobile: "کتونی Air Jordan 1 Low 'Reversed Bred'",
+    subtitle: 'ترکیب چرم طبیعی تمام‌دانه و کپسول Air-Sole برای استفاده روزمره شهری و استایل خیابانی.',
+    subtitleMobile: 'چرم طبیعی تمام‌دانه و کپسول Air-Sole برای استفاده روزمره شهری و استایل خیابانی.',
+    badgeDesktop: 'دراپ محدود • اورجینال',
+    badgeMobile: 'دراپ محدود',
+    rating: '۴.۸',
+    reviewCount: '۳۴',
+    gallery: [
+      { img: IMAGES.heroJordanBred, alt: 'نمای پروفیل جانبی', altMobile: 'نمای پروفیل' },
+      { img: IMAGES.bentoJordanBredToe, alt: 'نمای بالا و بندها', altMobile: 'نمای بالا' },
+      { img: IMAGES.anatomyMacro, alt: 'نمای زیره لاستیکی', altMobile: 'نمای زیره' },
+      { img: IMAGES.vaultBasketballPro, alt: 'نمای پاشنه و لوگوی Wings', altMobile: 'نمای پاشنه' },
+    ],
+    colorways: [
+      { id: 'bred', label: 'قرمز و مشکی (Reversed Bred)', shortLabel: 'قرمز / مشکی', swatchClass: 'bg-light-primary border border-light-outline-variant' },
+      { id: 'shadow', label: 'طوسی و مشکی (Shadow)', shortLabel: 'طوسی / مشکی', swatchClass: 'bg-light-secondary border border-light-outline-variant' },
+      { id: 'panda', label: 'سفید و مشکی (Panda)', shortLabel: 'سفید / مشکی', swatchClass: 'bg-light-surface border border-light-outline' },
+    ],
+    sizes: ['38', '39', '40', '41', '42', '43', '44', '45'],
+    defaultSize: '42',
+    highlights: [
+      { label: 'جنس رویه', value: 'چرم طبیعی و مش تنفس‌پذیر' },
+      { label: 'جنس زیره', value: 'لاستیک مقاوم + Air-Sole' },
+      { label: 'نحوه بسته شدن', value: 'بندی (تنظیم دقیق قوس پا)' },
+      { label: 'ویژگی تخصصی', value: 'کاهش فشار و انعطاف‌پذیری' },
+    ],
+    overviewLead:
+      "کتونی Air Jordan 1 Low 'Reversed Bred' یکی از اصیل‌ترین و کاربردی‌ترین مدل‌های خیابانی و بسکتبال است که با ترکیب رنگ قرمز زرشکی و مشکی مات، هویت کلاسیک سال ۱۹۸۵ را در قالبی سبک‌تر و روزمره‌تر بازآفرینی می‌کند.",
+    overviewBody:
+      'رویه این کفش از چرم طبیعی تمام‌دانه با منافذ تهویه روی پنجه ساخته شده که علاوه بر دوام بالا، جریان هوا را در استفاده طولانی‌مدت حفظ می‌کند. در بخش میانی، کپسول هوای Air-Sole فشارهای وارده به پاشنه را جذب کرده و زیره لاستیکی با الگوی دایره‌ای، چسبندگی و ثبات مطمئنی روی سطوح شهری و سالن فراهم می‌آورد.',
+    overviewMobile:
+      "کتونی Air Jordan 1 Low 'Reversed Bred' با ترکیب چرم طبیعی تمام‌دانه و منافذ تهویه روی پنجه، دوام بالا و گردش هوا را در استفاده روزمره تضمین می‌کند. کپسول Air-Sole در پاشنه فشارهای وارده را جذب کرده و زیره لاستیکی ثبات کامل روی سطوح شهری ایجاد می‌کند.",
+    featureCards: [
+      {
+        icon: 'air',
+        title: 'کپسول ضربه‌گیر Air-Sole',
+        desc: 'کاهش فشار وارده به پاشنه و زانو در پیاده‌روی‌های طولانی و حرکات سریع.',
+      },
+      {
+        icon: 'layers',
+        title: 'رویه چرم طبیعی با دوخت دوبل',
+        desc: 'فرم‌گیری دقیق روی پا بدون افتادگی ساختار در برابر استفاده روزمره.',
+      },
+    ],
+    specs: [
+      { label: 'برند و مدل', value: 'Jordan Brand — Air Jordan 1 Low (Reversed Bred)' },
+      { label: 'کد محصول (SKU)', value: '553558-606', isMono: true },
+      { label: 'نوع کاربری', value: 'روزمره، استایل خیابانی و بسکتبال' },
+      { label: 'جنس رویه', value: 'چرم طبیعی تمام‌دانه (Full-Grain Leather) و زبانه مش تنفس‌پذیر' },
+      { label: 'جنس زیره و میانی', value: 'زیره لاستیک مقاوم در برابر سایش + فوم سبک EVA و کپسول Air-Sole' },
+      { label: 'نحوه بسته شدن', value: 'بندی (همراه با بند زاپاس قرمز)' },
+      { label: 'ویژگی‌های تخصصی', value: 'کاهش فشارهای وارده، انعطاف‌پذیر، کفی قابل تعویض، تهویه پنجه' },
+      { label: 'اقلام همراه', value: 'جعبه اورجینال برند، فاکتور رسمی اصالت، بند اضافه' },
+    ],
+    specsMobile: [
+      { label: 'جنس رویه', value: 'چرم طبیعی و مش تنفس‌پذیر' },
+      { label: 'جنس زیره', value: 'لاستیک مقاوم + Air-Sole' },
+      { label: 'نحوه بسته شدن', value: 'بندی (همراه بند اضافه)' },
+      { label: 'ویژگی تخصصی', value: 'کاهش فشار وارده و انعطاف‌پذیری' },
+    ],
+    ratingBreakdown: [
+      { label: 'کیفیت ساخت و چرم', score: '۴.۹ / ۵' },
+      { label: 'راحتی در پیاده‌روی', score: '۴.۷ / ۵' },
+      { label: 'تطابق سایز (True to Size)', score: '۴.۸ / ۵' },
+    ],
+    reviews: [
+      {
+        author: 'امیرحسین مرادی',
+        verified: true,
+        meta: 'سایز EU 42 • قرمز/مشکی',
+        metaMobile: 'EU 42',
+        body: 'کیفیت چرم و دوخت فوق‌العاده تمیزه، کد SKU روی زبانه و جعبه دقیقاً هم‌خوانی داشت و با پک کامل کیک‌لب همان روز در تهران به دستم رسید. قالبش کاملاً استاندارد (True to Size) هست.',
+        bodyMobile:
+          'کیفیت چرم و دوخت فوق‌العاده تمیزه، کد SKU روی زبانه و جعبه دقیقاً هم‌خوانی داشت و قالبش کاملاً استاندارد هست.',
+      },
+      {
+        author: 'کیانوش رضایی',
+        verified: true,
+        meta: 'سایز EU 43 • قرمز/مشکی',
+        metaMobile: 'EU 43',
+        body: 'برای استفاده روزمره و ست با شلوار کارگو مشکی خریدم. کفی نسبت به مدل‌های کلاسیک قبلی خیلی نرم‌تره و بعد از چند ساعت پیاده‌روی اصلاً پا رو خسته نمی‌کنه.',
+        bodyMobile: 'کفی خیلی نرم‌تر از مدل‌های قبلیه و برای استفاده روزمره و ست با شلوار کارگو عالیه.',
+      },
+    ],
+    qa: [
+      {
+        question: 'آیا قالب این مدل باریک است یا باید نیم سایز بزرگ‌تر انتخاب کنیم؟',
+        answer:
+          'قالب Air Jordan 1 Low استاندارد است؛ اگر پای پهنی دارید می‌توانید نیم سایز بزرگ‌تر (مثلاً ۴۲.۵ یا ۴۳) بردارید، در غیر این صورت همان سایز همیشگی خودتان کاملاً فیت می‌شود.',
+        defaultOpen: true,
+      },
+      {
+        question: 'بند اضافه همراه جعبه ارسال می‌شود؟',
+        answer:
+          'بله، داخل جعبه اورجینال علاوه بر بند مشکی نصب‌شده روی کفش، یک جفت بند قرمز زرشکی اورجینال نیز قرار دارد.',
+        defaultOpen: false,
+      },
+    ],
+  },
+};
+
+export function getProductDetail(productId) {
+  const base =
+    CATALOG_PRODUCTS.find((p) => p.id === productId) || CATALOG_PRODUCTS[0];
+  const custom = PRODUCT_DETAILS_BY_ID[base.id];
+  if (custom) {
+    return {
+      ...base,
+      ...custom,
+      priceValue: base.price.replace(' تومان', ''),
+    };
+  }
+
+  const defaultDetail = PRODUCT_DETAILS_BY_ID['aj1-reversed-bred'];
+  return {
+    ...base,
+    ...defaultDetail,
+    id: base.id,
+    title: base.title,
+    sku: base.sku,
+    brand: base.brand,
+    price: base.price,
+    priceNumeric: base.priceNumeric,
+    priceValue: base.price.replace(' تومان', ''),
+    breadcrumbCat: base.categories.includes('running')
+      ? 'رانینگ و پیاده‌روی'
+      : base.categories.includes('basketball')
+        ? 'بسکتبال و روزمره'
+        : 'کتونی روزمره',
+    breadcrumbCatMobile: base.categories.includes('running') ? 'رانینگ' : 'کتونی',
+    shortBreadcrumbTitle: base.title.split('—')[0].trim(),
+    heroCategoryTag: `${base.brand} • ORIGINAL EDITION`,
+    heroCategoryTagMobile: `${base.brand} • LIFESTYLE`,
+    heading: `کتونی ${base.title}`,
+    headingMobile: base.title,
+    subtitle: `${base.description} — تضمین ۱۰۰٪ اصالت و ارسال سریع از انبار تهران.`,
+    subtitleMobile: base.description,
+    badgeDesktop: base.badge ? `${base.badge} • اورجینال` : 'اورجینال',
+    badgeMobile: base.badgeMobile || base.badge || 'اورجینال',
+    gallery: [
+      { img: base.img, alt: `${base.title} — نمای پروفیل`, altMobile: 'نمای پروفیل' },
+      { img: IMAGES.anatomyMacro, alt: 'نمای جزئیات رویه و دوخت', altMobile: 'نمای رویه' },
+      { img: IMAGES.lookbookNb9060, alt: 'نمای استایل خیابانی', altMobile: 'استایل' },
+      { img: IMAGES.vaultBasketballPro, alt: 'نمای پاشنه و زیره', altMobile: 'نمای پاشنه' },
+    ],
+    sizes: base.sizes,
+    defaultSize: base.sizes.includes('42') ? '42' : base.sizes[0],
+    specs: [
+      { label: 'برند و مدل', value: `${base.brand} — ${base.title}` },
+      { label: 'کد محصول (SKU)', value: base.sku, isMono: true },
+      ...defaultDetail.specs.slice(2),
+    ],
+  };
+}

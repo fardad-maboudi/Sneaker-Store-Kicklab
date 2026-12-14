@@ -3,6 +3,7 @@ import Layout from '@/components/Layout';
 import { CartProvider } from '@/lib/cart-context';
 import Category from '@/pages/Category';
 import Home from '@/pages/Home';
+import Product from '@/pages/Product';
 
 export default function App() {
   return (
@@ -13,6 +14,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/category" element={<Category />} />
             <Route path="/categories" element={<Category />} />
+            <Route path="/product" element={<Product />} />
+            <Route path="/product/:id" element={<Product />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Layout>

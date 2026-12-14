@@ -582,8 +582,9 @@ export default function Category() {
                       key={product.id}
                       className="group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change"
                     >
-                      <div
-                        className={`aspect-[4/3] overflow-hidden relative ${
+                      <Link
+                        to={`/product/${product.id}`}
+                        className={`block aspect-[4/3] overflow-hidden relative ${
                           product.inStock ? 'bg-light-surface-container-low' : 'bg-light-inverse-surface'
                         }`}
                       >
@@ -601,7 +602,7 @@ export default function Category() {
                             {product.badge}
                           </span>
                         ) : null}
-                      </div>
+                      </Link>
 
                       <div className="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-md">
                         <div className="flex flex-col gap-gutter-xs">
@@ -613,9 +614,11 @@ export default function Category() {
                               EU {product.sizes[0]}–{product.sizes[product.sizes.length - 1]}
                             </span>
                           </div>
-                          <h3 className="font-title text-title-md text-light-on-surface">
-                            <bdi dir="ltr">{product.title}</bdi>
-                          </h3>
+                          <Link to={`/product/${product.id}`} className="hover:text-light-primary transition-colors duration-state-change">
+                            <h3 className="font-title text-title-md text-light-on-surface hover:text-light-primary">
+                              <bdi dir="ltr">{product.title}</bdi>
+                            </h3>
+                          </Link>
                           <p className="font-body text-body-sm text-light-secondary">
                             {product.description}
                           </p>
@@ -654,8 +657,9 @@ export default function Category() {
                       key={product.id}
                       className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-2.5 flex items-center gap-gutter-sm"
                     >
-                      <div
-                        className={`w-24 h-24 shrink-0 rounded overflow-hidden relative ${
+                      <Link
+                        to={`/product/${product.id}`}
+                        className={`w-24 h-24 shrink-0 rounded overflow-hidden relative block ${
                           product.inStock ? 'bg-light-surface-container-low' : 'bg-light-inverse-surface'
                         }`}
                       >
@@ -664,7 +668,7 @@ export default function Category() {
                           alt={product.alt}
                           className="w-full h-full object-cover"
                         />
-                      </div>
+                      </Link>
 
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
                         <div className="flex items-center justify-between gap-1">
@@ -682,9 +686,11 @@ export default function Category() {
                           ) : null}
                         </div>
 
-                        <h3 className="font-title text-title-md text-light-on-surface leading-snug truncate">
-                          <bdi dir="ltr">{product.title}</bdi>
-                        </h3>
+                        <Link to={`/product/${product.id}`}>
+                          <h3 className="font-title text-title-md text-light-on-surface leading-snug truncate">
+                            <bdi dir="ltr">{product.title}</bdi>
+                          </h3>
+                        </Link>
 
                         <div className="flex items-center justify-between pt-1 border-t border-light-outline-variant">
                           <span className="font-label text-label-md text-light-on-surface tabular-nums">

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BRANDS_ROSTER,
   CATALOG_PRODUCTS,
@@ -182,13 +183,13 @@ export default function CatalogMatrixSection({
                 key={product.id}
                 className="group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change"
               >
-                <div className="bg-light-surface-container-low aspect-[4/3] overflow-hidden">
+                <Link to={`/product/${product.id}`} className="bg-light-surface-container-low aspect-[4/3] overflow-hidden block">
                   <img
                     src={product.img}
                     alt={product.alt}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
                   />
-                </div>
+                </Link>
                 <div className="p-3 lg:p-gutter-md flex flex-col flex-1 justify-between gap-2 lg:gap-gutter-sm">
                   <div>
                     <span className="lg:hidden font-mono text-mono-sm text-light-secondary">
@@ -197,9 +198,11 @@ export default function CatalogMatrixSection({
                     <span className="hidden lg:inline font-mono text-mono-sm text-light-secondary">
                       {product.brandRange}
                     </span>
-                    <h3 className="font-title text-title-md text-light-on-surface">
-                      <bdi dir="ltr">{product.title}</bdi>
-                    </h3>
+                    <Link to={`/product/${product.id}`}>
+                      <h3 className="font-title text-title-md text-light-on-surface hover:text-light-primary transition-colors duration-state-change">
+                        <bdi dir="ltr">{product.title}</bdi>
+                      </h3>
+                    </Link>
                   </div>
 
                   {/* Mobile Price Row + Tap Action */}
