@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { siteConfig } from '@/config/site';
 import { CATALOG_PRODUCTS, HERO_MODELS } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
@@ -315,6 +315,19 @@ function SearchModal() {
 
 export default function Layout({ children }) {
   const { totalCount, setDrawerOpen, setSearchOpen, lastAdded } = useCart();
+  const { pathname, hash } = useLocation();
+  const isCategoryRoute = pathname === '/category' || pathname === '/categories';
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0 });
+  }, [pathname, hash]);
 
   return (
     <div
@@ -345,19 +358,26 @@ export default function Layout({ children }) {
           </Link>
 
           <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-gutter-lg">
-            {siteConfig.navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className={
-                  link.active
-                    ? 'font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1'
-                    : 'font-label text-label-lg text-light-on-surface hover:text-light-primary py-1 transition-colors duration-state-change ease-state-change'
-                }
-              >
-                <span>{link.label}</span>
-              </a>
-            ))}
+            {siteConfig.navLinks.map((link) => {
+              const isCatalogLink = link.href === '#catalog-matrix';
+              const targetTo = isCatalogLink ? '/category' : `/${link.href}`;
+              const isActive = isCatalogLink
+                ? isCategoryRoute
+                : !isCategoryRoute && link.active;
+              return (
+                <Link
+                  key={link.href}
+                  to={targetTo}
+                  className={
+                    isActive
+                      ? 'font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1'
+                      : 'font-label text-label-lg text-light-on-surface hover:text-light-primary py-1 transition-colors duration-state-change ease-state-change'
+                  }
+                >
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-gutter-xs lg:gap-gutter-sm shrink-0">
