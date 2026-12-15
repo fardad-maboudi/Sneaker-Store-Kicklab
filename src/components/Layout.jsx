@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import UIkit from 'uikit';
 import { siteConfig } from '@/config/site';
 import { CATALOG_PRODUCTS, HERO_MODELS } from '@/data/kicklab';
+import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 
 function formatToman(amount) {
@@ -20,6 +22,27 @@ function CartDrawer() {
     clearCart,
   } = useCart();
   const [checkedOut, setCheckedOut] = useState(false);
+
+  useEffect(() => {
+    const el = userDropdownRef.current;
+    if (!isAuthenticated || !el) return undefined;
+    const instance = UIkit.dropdown(el, {
+      mode: 'click',
+      pos: 'bottom-left',
+      offset: 10,
+      animation: 'uk-animation-slide-top-small',
+      duration: 150,
+    });
+    return () => {
+      instance?.$destroy?.();
+    };
+  }, [isAuthenticated]);
+
+  const closeUserDropdown = () => {
+    if (userDropdownRef.current) {
+      UIkit.dropdown(userDropdownRef.current)?.hide(false);
+    }
+  };
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -181,6 +204,27 @@ function SearchModal() {
   const inputRef = useRef(null);
 
   useEffect(() => {
+    const el = userDropdownRef.current;
+    if (!isAuthenticated || !el) return undefined;
+    const instance = UIkit.dropdown(el, {
+      mode: 'click',
+      pos: 'bottom-left',
+      offset: 10,
+      animation: 'uk-animation-slide-top-small',
+      duration: 150,
+    });
+    return () => {
+      instance?.$destroy?.();
+    };
+  }, [isAuthenticated]);
+
+  const closeUserDropdown = () => {
+    if (userDropdownRef.current) {
+      UIkit.dropdown(userDropdownRef.current)?.hide(false);
+    }
+  };
+
+  useEffect(() => {
     if (!searchOpen) return undefined;
     const t = setTimeout(() => inputRef.current?.focus(), 40);
     const onKey = (e) => {
@@ -315,6 +359,9 @@ function SearchModal() {
 
 export default function Layout({ children }) {
   const { totalCount, setDrawerOpen, setSearchOpen, lastAdded } = useCart();
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const userDropdownRef = useRef(null);
   const { pathname, hash } = useLocation();
   const isCategoryRoute = pathname === '/category' || pathname === '/categories';
   const isVaultRoute = pathname === '/rare-collections' || pathname === '/vault';
@@ -322,6 +369,27 @@ export default function Layout({ children }) {
   const isJournalRoute = pathname === '/journal' || pathname.startsWith('/journal/');
   const isDropsRoute = pathname === '/drops' || pathname === '/drop';
   const isContactRoute = pathname === '/contact' || pathname === '/about';
+
+  useEffect(() => {
+    const el = userDropdownRef.current;
+    if (!isAuthenticated || !el) return undefined;
+    const instance = UIkit.dropdown(el, {
+      mode: 'click',
+      pos: 'bottom-left',
+      offset: 10,
+      animation: 'uk-animation-slide-top-small',
+      duration: 150,
+    });
+    return () => {
+      instance?.$destroy?.();
+    };
+  }, [isAuthenticated]);
+
+  const closeUserDropdown = () => {
+    if (userDropdownRef.current) {
+      UIkit.dropdown(userDropdownRef.current)?.hide(false);
+    }
+  };
 
   useEffect(() => {
     if (hash) {
@@ -432,6 +500,87 @@ export default function Layout({ children }) {
                 search
               </span>
             </button>
+
+            {isAuthenticated && user ? (
+              <div className="uk-inline relative">
+                <button
+                  type="button"
+                  aria-label="منوی حساب کاربری"
+                  className="relative inline-flex items-center justify-center w-10 h-10 rounded bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface hover:bg-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change"
+                >
+                  <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                    person
+                  </span>
+                  <span
+                    className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-primary ring-2 ring-light-inverse-surface"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <div
+                  ref={userDropdownRef}
+                  className="uk-dropdown min-w-[220px] bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-2 shadow-lg z-50"
+                >
+                  <div className="px-3 py-2 border-b border-light-outline-variant mb-1">
+                    <span className="font-title text-title-sm text-light-on-surface block truncate">
+                      سلام، {user.name}
+                    </span>
+                  </div>
+                  <ul className="uk-nav uk-dropdown-nav flex flex-col gap-0.5">
+                    <li>
+                      <Link
+                        to="/profile"
+                        onClick={closeUserDropdown}
+                        className="flex items-center gap-2 px-3 py-2 rounded-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                          person
+                        </span>
+                        <span>مشاهده پروفایل</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/profile?tab=orders"
+                        onClick={closeUserDropdown}
+                        className="flex items-center gap-2 px-3 py-2 rounded-sm font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                          receipt_long
+                        </span>
+                        <span>مشاهده سفارشات</span>
+                      </Link>
+                    </li>
+                    <li className="border-t border-light-outline-variant mt-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeUserDropdown();
+                          logout();
+                          navigate('/');
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-sm font-label text-label-md text-light-error hover:bg-light-surface-container-low transition-colors text-right"
+                      >
+                        <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                          logout
+                        </span>
+                        <span>خروج</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                aria-label="ورود به حساب کاربری"
+                className="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high border border-light-outline-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface transition-colors duration-state-change ease-state-change"
+              >
+                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                  person_outline
+                </span>
+              </Link>
+            )}
 
             <button
               type="button"

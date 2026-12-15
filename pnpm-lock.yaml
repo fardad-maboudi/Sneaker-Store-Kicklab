@@ -127,6 +127,9 @@ importers:
       tailwind-merge:
         specifier: ^3.3.1
         version: 3.7.3
+      uikit:
+        specifier: ^3.25.33
+        version: 3.25.33
     devDependencies:
       '@eslint/js':
         specifier: ^9.39.1
@@ -1304,6 +1307,9 @@ packages:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
     engines: {node: '>= 0.8.0'}
 
+  uikit@3.25.33:
+    resolution: {integrity: sha512-bzUMUGJMYB/9wnfK6BRHtP1TVJO5aalX63RiR6tUjHYtFwJK+2idEymAbj3YyTAS1dMHtBsf+aP15DyJOFw6Gg==}
+
   update-browserslist-db@1.4.0:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
     hasBin: true
@@ -2365,6 +2371,8 @@ snapshots:
   type-check@0.4.0:
     dependencies:
       prelude-ls: 1.2.1
+
+  uikit@3.25.33: {}
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
