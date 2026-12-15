@@ -28,3 +28,37 @@
 [hidden] {
   display: none !important;
 }
+
+/* Scoped UIkit dropdown primitives (avoids global UIkit reset overrides) */
+.uk-inline {
+  display: inline-block;
+  position: relative;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.uk-dropdown {
+  display: none;
+  position: absolute;
+  z-index: 1020;
+  box-sizing: border-box;
+}
+
+.uk-dropdown.uk-open {
+  display: block;
+}
+
+@keyframes uk-slide-top-small {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uk-animation-slide-top-small {
+  animation: uk-slide-top-small 0.15s ease-out both;
+}

@@ -508,7 +508,7 @@ export const JOURNAL_ARTICLES = [
     readTime: '۵ دقیقه مطالعه',
     date: '۱۴۰۵/۰۹/۲۰',
     author: 'تیم کارشناسی کیکزلب',
-    coverImg: IMAGES.anatomyMacro,
+    coverImg: IMAGES.heroJordanBred,
     featured: true,
     metaDesktop: 'AUTHENTICITY GUIDE • ۵ دقیقه مطالعه',
     metaMobile: 'AUTHENTICITY • ۵ دقیقه',

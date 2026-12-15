@@ -24,27 +24,6 @@ function CartDrawer() {
   const [checkedOut, setCheckedOut] = useState(false);
 
   useEffect(() => {
-    const el = userDropdownRef.current;
-    if (!isAuthenticated || !el) return undefined;
-    const instance = UIkit.dropdown(el, {
-      mode: 'click',
-      pos: 'bottom-left',
-      offset: 10,
-      animation: 'uk-animation-slide-top-small',
-      duration: 150,
-    });
-    return () => {
-      instance?.$destroy?.();
-    };
-  }, [isAuthenticated]);
-
-  const closeUserDropdown = () => {
-    if (userDropdownRef.current) {
-      UIkit.dropdown(userDropdownRef.current)?.hide(false);
-    }
-  };
-
-  useEffect(() => {
     if (!drawerOpen) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') setDrawerOpen(false);
@@ -202,27 +181,6 @@ function SearchModal() {
   const { searchOpen, setSearchOpen, addToCart, setDrawerOpen } = useCart();
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
-
-  useEffect(() => {
-    const el = userDropdownRef.current;
-    if (!isAuthenticated || !el) return undefined;
-    const instance = UIkit.dropdown(el, {
-      mode: 'click',
-      pos: 'bottom-left',
-      offset: 10,
-      animation: 'uk-animation-slide-top-small',
-      duration: 150,
-    });
-    return () => {
-      instance?.$destroy?.();
-    };
-  }, [isAuthenticated]);
-
-  const closeUserDropdown = () => {
-    if (userDropdownRef.current) {
-      UIkit.dropdown(userDropdownRef.current)?.hide(false);
-    }
-  };
 
   useEffect(() => {
     if (!searchOpen) return undefined;
