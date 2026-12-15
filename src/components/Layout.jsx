@@ -321,6 +321,7 @@ export default function Layout({ children }) {
   const isMaterialRoute = pathname === '/material' || pathname === '/materials';
   const isJournalRoute = pathname === '/journal' || pathname.startsWith('/journal/');
   const isDropsRoute = pathname === '/drops' || pathname === '/drop';
+  const isContactRoute = pathname === '/contact' || pathname === '/about';
 
   useEffect(() => {
     if (hash) {
@@ -371,6 +372,7 @@ export default function Layout({ children }) {
               const isMaterialLink = link.href === '#anatomy';
               const isJournalLink = link.href === '#journal';
               const isDropsLink = link.href === '#bento-drops';
+              const isContactLink = link.href === '#contact';
               const targetTo = isCatalogLink
                 ? '/category'
                 : isVaultLink
@@ -381,7 +383,9 @@ export default function Layout({ children }) {
                       ? '/journal'
                       : isDropsLink
                         ? '/drops'
-                        : `/${link.href}`;
+                        : isContactLink
+                          ? '/contact'
+                          : `/${link.href}`;
               const isActive = isCatalogLink
                 ? isCategoryRoute
                 : isVaultLink
@@ -392,12 +396,15 @@ export default function Layout({ children }) {
                       ? isJournalRoute
                       : isDropsLink
                         ? isDropsRoute
-                        : !isCategoryRoute &&
-                          !isVaultRoute &&
-                          !isMaterialRoute &&
-                          !isJournalRoute &&
-                          !isDropsRoute &&
-                          link.active;
+                        : isContactLink
+                          ? isContactRoute
+                          : !isCategoryRoute &&
+                            !isVaultRoute &&
+                            !isMaterialRoute &&
+                            !isJournalRoute &&
+                            !isDropsRoute &&
+                            !isContactRoute &&
+                            link.active;
               return (
                 <Link
                   key={link.href}

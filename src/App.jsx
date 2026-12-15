@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { CartProvider } from '@/lib/cart-context';
 import Category from '@/pages/Category';
+import Contact from '@/pages/Contact';
 import Drops from '@/pages/Drops';
 import Home from '@/pages/Home';
 import Journal from '@/pages/Journal';
@@ -28,6 +29,8 @@ export default function App() {
             <Route path="/materials" element={<Material />} />
             <Route path="/journal" element={<Journal />} />
             <Route path="/journal/:slug" element={<Journal />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<Contact />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Layout>
