@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FAQ_ITEMS, JOURNAL_ARTICLES } from '@/data/kicklab';
 
 export default function JournalFaqSection() {
@@ -23,16 +24,15 @@ export default function JournalFaqSection() {
                   مجله تخصصی و راهنمای خرید
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedArticle(JOURNAL_ARTICLES[0])}
+              <Link
+                to="/journal"
                 className="font-label text-label-md text-light-on-surface hover:text-light-primary flex items-center gap-gutter-xs shrink-0"
               >
                 <span>همه مقالات</span>
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                   arrow_back
                 </span>
-              </button>
+              </Link>
             </div>
 
             <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">

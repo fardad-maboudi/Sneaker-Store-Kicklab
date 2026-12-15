@@ -16,6 +16,7 @@ export const siteConfig = {
     { href: '#vault', label: 'کمیاب‌ها' },
     { href: '#catalog-matrix', label: 'کاتالوگ و سایز' },
     { href: '#lookbook', label: 'استایل خیابانی' },
+    { href: '#journal', label: 'مجله کتونی' },
   ],
   footerColumns: {
     categories: [

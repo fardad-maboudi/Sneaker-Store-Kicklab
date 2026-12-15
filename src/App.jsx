@@ -2,7 +2,9 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { CartProvider } from '@/lib/cart-context';
 import Category from '@/pages/Category';
+import Drops from '@/pages/Drops';
 import Home from '@/pages/Home';
+import Journal from '@/pages/Journal';
 import Material from '@/pages/Material';
 import Product from '@/pages/Product';
 import RareCollections from '@/pages/RareCollections';
@@ -16,12 +18,16 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/category" element={<Category />} />
             <Route path="/categories" element={<Category />} />
+            <Route path="/drops" element={<Drops />} />
+            <Route path="/drop" element={<Drops />} />
             <Route path="/product" element={<Product />} />
             <Route path="/product/:id" element={<Product />} />
             <Route path="/rare-collections" element={<RareCollections />} />
             <Route path="/vault" element={<RareCollections />} />
             <Route path="/material" element={<Material />} />
             <Route path="/materials" element={<Material />} />
+            <Route path="/journal" element={<Journal />} />
+            <Route path="/journal/:slug" element={<Journal />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Layout>

@@ -319,6 +319,8 @@ export default function Layout({ children }) {
   const isCategoryRoute = pathname === '/category' || pathname === '/categories';
   const isVaultRoute = pathname === '/rare-collections' || pathname === '/vault';
   const isMaterialRoute = pathname === '/material' || pathname === '/materials';
+  const isJournalRoute = pathname === '/journal' || pathname.startsWith('/journal/');
+  const isDropsRoute = pathname === '/drops' || pathname === '/drop';
 
   useEffect(() => {
     if (hash) {
@@ -341,91 +343,7 @@ export default function Layout({ children }) {
       dir="rtl"
       lang="fa"
     >
-      {isVaultRoute ? (
-        <header className="sticky top-0 z-40 bg-dark-surface border-b border-dark-outline-variant">
-          <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-16 lg:h-20 flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
-            <Link to="/" className="flex items-center gap-gutter-sm shrink-0">
-              <img
-                src={siteConfig.logoUrl}
-                alt={siteConfig.name}
-                className="w-9 h-9 lg:w-10 lg:h-10 rounded object-cover border border-dark-outline-variant bg-dark-surface-container-lowest shrink-0"
-              />
-              <div className="flex flex-col">
-                <span className="font-title text-title-md lg:text-title-lg text-dark-on-surface leading-none">
-                  KICKLAB VAULT
-                </span>
-                <span className="lg:hidden font-label text-label-sm text-dark-secondary">
-                  کلکسیون کمیاب
-                </span>
-                <span className="hidden lg:inline font-label text-label-sm text-dark-secondary">
-                  آرشیو نسخه‌های کمیاب و کلکسیونی
-                </span>
-              </div>
-            </Link>
-
-            <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-gutter-lg">
-              <Link
-                to="/"
-                className="font-label text-label-lg text-dark-secondary hover:text-dark-on-surface py-1 transition-colors duration-state-change ease-state-change"
-              >
-                صفحه اصلی
-              </Link>
-              <a
-                href="#vault-materials"
-                className="font-label text-label-lg text-dark-secondary hover:text-dark-on-surface py-1 transition-colors duration-state-change ease-state-change"
-              >
-                متریال و اصالت
-              </a>
-              <a
-                href="#vault-archive"
-                className="font-label text-label-lg text-dark-primary border-b-2 border-dark-primary py-1"
-              >
-                کلکسیون کمیاب
-              </a>
-              <Link
-                to="/category"
-                className="font-label text-label-lg text-dark-secondary hover:text-dark-on-surface py-1 transition-colors duration-state-change ease-state-change"
-              >
-                کاتالوگ کامل
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-gutter-sm shrink-0">
-              <a
-                href="#vault-sourcing"
-                className="hidden lg:inline-flex items-center justify-center gap-gutter-xs bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary px-gutter-md py-2 rounded font-label text-label-md transition-colors duration-state-change ease-state-change"
-              >
-                <span
-                  className="material-symbols-outlined text-title-md text-dark-primary"
-                  aria-hidden="true"
-                >
-                  diamond
-                </span>
-                <span>سفارش تامین خاص</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="سبد رزرو"
-                className="inline-flex items-center justify-center gap-gutter-xs lg:gap-gutter-sm bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:border-dark-on-surface px-3 lg:px-gutter-md h-10 lg:h-auto lg:py-2 rounded font-label text-label-md lg:text-label-lg transition-colors duration-state-change ease-state-change"
-              >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  shopping_bag
-                </span>
-                <span className="hidden lg:inline">سبد رزرو</span>
-                <span
-                  id="cart-count"
-                  className="font-mono text-mono-sm bg-dark-primary-container text-dark-on-primary-container px-1.5 py-0.5 rounded-sm tabular-nums"
-                >
-                  {totalCount}
-                </span>
-              </button>
-            </div>
-          </div>
-        </header>
-      ) : (
-        <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+      <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-16 lg:h-20 flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
           <Link to="/" className="flex items-center gap-gutter-sm shrink-0">
             <img
@@ -451,20 +369,35 @@ export default function Layout({ children }) {
               const isCatalogLink = link.href === '#catalog-matrix';
               const isVaultLink = link.href === '#vault';
               const isMaterialLink = link.href === '#anatomy';
+              const isJournalLink = link.href === '#journal';
+              const isDropsLink = link.href === '#bento-drops';
               const targetTo = isCatalogLink
                 ? '/category'
                 : isVaultLink
                   ? '/rare-collections'
                   : isMaterialLink
                     ? '/material'
-                    : `/${link.href}`;
+                    : isJournalLink
+                      ? '/journal'
+                      : isDropsLink
+                        ? '/drops'
+                        : `/${link.href}`;
               const isActive = isCatalogLink
                 ? isCategoryRoute
                 : isVaultLink
                   ? isVaultRoute
                   : isMaterialLink
                     ? isMaterialRoute
-                    : !isCategoryRoute && !isVaultRoute && !isMaterialRoute && link.active;
+                    : isJournalLink
+                      ? isJournalRoute
+                      : isDropsLink
+                        ? isDropsRoute
+                        : !isCategoryRoute &&
+                          !isVaultRoute &&
+                          !isMaterialRoute &&
+                          !isJournalRoute &&
+                          !isDropsRoute &&
+                          link.active;
               return (
                 <Link
                   key={link.href}
@@ -513,7 +446,6 @@ export default function Layout({ children }) {
           </div>
         </div>
       </header>
-      )}
 
       <main id="top" className="flex-1">
         {children}
