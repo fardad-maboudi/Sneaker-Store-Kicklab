@@ -318,6 +318,7 @@ export default function Layout({ children }) {
   const { pathname, hash } = useLocation();
   const isCategoryRoute = pathname === '/category' || pathname === '/categories';
   const isVaultRoute = pathname === '/rare-collections' || pathname === '/vault';
+  const isMaterialRoute = pathname === '/material' || pathname === '/materials';
 
   useEffect(() => {
     if (hash) {
@@ -449,16 +450,21 @@ export default function Layout({ children }) {
             {siteConfig.navLinks.map((link) => {
               const isCatalogLink = link.href === '#catalog-matrix';
               const isVaultLink = link.href === '#vault';
+              const isMaterialLink = link.href === '#anatomy';
               const targetTo = isCatalogLink
                 ? '/category'
                 : isVaultLink
                   ? '/rare-collections'
-                  : `/${link.href}`;
+                  : isMaterialLink
+                    ? '/material'
+                    : `/${link.href}`;
               const isActive = isCatalogLink
                 ? isCategoryRoute
                 : isVaultLink
                   ? isVaultRoute
-                  : !isCategoryRoute && !isVaultRoute && link.active;
+                  : isMaterialLink
+                    ? isMaterialRoute
+                    : !isCategoryRoute && !isVaultRoute && !isMaterialRoute && link.active;
               return (
                 <Link
                   key={link.href}

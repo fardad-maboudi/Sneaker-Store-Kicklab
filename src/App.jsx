@@ -3,6 +3,7 @@ import Layout from '@/components/Layout';
 import { CartProvider } from '@/lib/cart-context';
 import Category from '@/pages/Category';
 import Home from '@/pages/Home';
+import Material from '@/pages/Material';
 import Product from '@/pages/Product';
 import RareCollections from '@/pages/RareCollections';
 
@@ -19,6 +20,8 @@ export default function App() {
             <Route path="/product/:id" element={<Product />} />
             <Route path="/rare-collections" element={<RareCollections />} />
             <Route path="/vault" element={<RareCollections />} />
+            <Route path="/material" element={<Material />} />
+            <Route path="/materials" element={<Material />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Layout>
