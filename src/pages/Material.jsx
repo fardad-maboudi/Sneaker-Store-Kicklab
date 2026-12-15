@@ -1,6 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { IMAGES } from '@/data/kicklab';
+import {
+  animateNumericCounter,
+  gsap,
+  isReducedMotion,
+  REDUCED_MOTION_QUERY,
+  scrambleMonoElement,
+} from '@/lib/motion';
 
 const MOBILE_LAYERS = [
   {
@@ -145,8 +153,148 @@ export default function Material() {
   const [activeLayerIdx, setActiveLayerIdx] = useState(0);
   const activeLayer = MOBILE_LAYERS[activeLayerIdx] || MOBILE_LAYERS[0];
 
+  const pageRef = useRef(null);
+  const heroTagRef = useRef(null);
+  const kpiPartsDesktopRef = useRef(null);
+  const kpiStepsDesktopRef = useRef(null);
+  const kpiUvDesktopRef = useRef(null);
+  const kpiPartsMobileRef = useRef(null);
+  const kpiStepsMobileRef = useRef(null);
+  const kpiUvMobileRef = useRef(null);
+  const mobileLayerCardRef = useRef(null);
+  const hasSwitchedMobileLayerRef = useRef(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        heroTl
+          .from('.mat-hero-copy', {
+            opacity: 0,
+            y: 18,
+            duration: 0.5,
+            stagger: 0.07,
+            clearProps: 'transform,opacity',
+          })
+          .from(
+            '.mat-hero-media',
+            {
+              opacity: 0,
+              scale: 0.97,
+              y: 18,
+              duration: 0.6,
+              clearProps: 'transform,opacity',
+            },
+            0.08,
+          )
+          .from(
+            '.mat-hero-img',
+            {
+              scale: 1.08,
+              duration: 0.85,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0.08,
+          );
+
+        const stopTag = scrambleMonoElement(heroTagRef.current, '02 // MATERIAL & CRAFT ARCHIVE', {
+          duration: 0.5,
+        });
+
+        animateNumericCounter(kpiPartsDesktopRef.current, { end: 32, suffix: '+', useGrouping: false });
+        animateNumericCounter(kpiStepsDesktopRef.current, { end: 140, useGrouping: false, delay: 0.08 });
+        animateNumericCounter(kpiUvDesktopRef.current, { end: 100, suffix: '%', useGrouping: false, delay: 0.16 });
+        animateNumericCounter(kpiPartsMobileRef.current, { end: 32, suffix: '+', useGrouping: false });
+        animateNumericCounter(kpiStepsMobileRef.current, { end: 140, useGrouping: false, delay: 0.08 });
+        animateNumericCounter(kpiUvMobileRef.current, { end: 100, suffix: '%', useGrouping: false, delay: 0.16 });
+
+        gsap.from('.mat-layer-1', {
+          opacity: 0,
+          x: 26,
+          duration: 0.58,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.mat-layer-1', start: 'top 84%', once: true },
+        });
+
+        gsap.from('.mat-layer-2', {
+          opacity: 0,
+          x: -26,
+          duration: 0.58,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.mat-layer-2', start: 'top 84%', once: true },
+        });
+
+        const workflowTl = gsap.timeline({
+          scrollTrigger: { trigger: '.mat-workflow-desktop', start: 'top 90%', once: true },
+        });
+        workflowTl
+          .from('.mat-workflow-rail', {
+            scaleX: 0,
+            transformOrigin: 'right center',
+            duration: 0.55,
+            ease: 'expo.out',
+          })
+          .from(
+            '.mat-workflow-step',
+            {
+              opacity: 0,
+              y: 16,
+              duration: 0.36,
+              stagger: 0.055,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            },
+            0.06,
+          );
+
+        gsap.from('.mat-matrix-row', {
+          opacity: 0,
+          y: 10,
+          duration: 0.3,
+          stagger: 0.04,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.mat-matrix-table', start: 'top 90%', once: true },
+        });
+
+        return () => stopTag();
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.mat-hero-copy, .mat-hero-media, .mat-layer-1, .mat-layer-2, .mat-workflow-step, .mat-matrix-row', {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+        });
+      });
+    },
+    { scope: pageRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasSwitchedMobileLayerRef.current) {
+        hasSwitchedMobileLayerRef.current = true;
+        return;
+      }
+      if (isReducedMotion() || !mobileLayerCardRef.current) return;
+      gsap.fromTo(
+        mobileLayerCardRef.current,
+        { opacity: 0.4, y: 8 },
+        { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' },
+      );
+    },
+    { scope: pageRef, dependencies: [activeLayerIdx] },
+  );
+
   return (
-    <>
+    <div ref={pageRef}>
       {/* SECTION 1: EDITORIAL HERO SPLIT (DESKTOP) & HERO + KPI STRIP (MOBILE) */}
       <section id="craft-hero" className="lg:py-section bg-light-surface border-b border-light-outline-variant">
         {/* Mobile Hero */}
@@ -181,19 +329,31 @@ export default function Material() {
 
           <div className="grid grid-cols-3 divide-x divide-x-reverse divide-light-outline-variant border-t border-light-outline-variant text-center">
             <div className="py-3 px-2 flex flex-col items-center">
-              <span dir="ltr" className="font-mono text-headline-sm text-light-primary tabular-nums">
+              <span
+                ref={kpiPartsMobileRef}
+                dir="ltr"
+                className="font-mono text-headline-sm text-light-primary tabular-nums"
+              >
                 32+
               </span>
               <span className="font-label text-label-sm text-light-secondary">قطعه مجزا</span>
             </div>
             <div className="py-3 px-2 flex flex-col items-center">
-              <span dir="ltr" className="font-mono text-headline-sm text-light-primary tabular-nums">
+              <span
+                ref={kpiStepsMobileRef}
+                dir="ltr"
+                className="font-mono text-headline-sm text-light-primary tabular-nums"
+              >
                 140
               </span>
               <span className="font-label text-label-sm text-light-secondary">مرحله مونتاژ</span>
             </div>
             <div className="py-3 px-2 flex flex-col items-center">
-              <span dir="ltr" className="font-mono text-headline-sm text-light-primary tabular-nums">
+              <span
+                ref={kpiUvMobileRef}
+                dir="ltr"
+                className="font-mono text-headline-sm text-light-primary tabular-nums"
+              >
                 100%
               </span>
               <span className="font-label text-label-sm text-light-secondary">تست UV</span>
@@ -204,30 +364,42 @@ export default function Material() {
         {/* Desktop Hero */}
         <div className="hidden lg:grid max-w-[1360px] mx-auto px-gutter-xl grid-cols-12 gap-gutter-xl items-center">
           <div className="col-span-5 flex flex-col gap-gutter-md">
-            <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+            <span ref={heroTagRef} dir="ltr" className="mat-hero-copy font-mono text-mono-sm text-light-primary">
               02 // MATERIAL &amp; CRAFT ARCHIVE
             </span>
-            <h1 className="font-display text-display-lg text-light-on-surface text-balance">
+            <h1 className="mat-hero-copy font-display text-display-lg text-light-on-surface text-balance">
               کالبدشکافی کیفیت و متریال
             </h1>
-            <p className="font-body text-body-lg text-light-secondary text-pretty">
+            <p className="mat-hero-copy font-body text-body-lg text-light-secondary text-pretty">
               هر کتونی در کیک‌لب بر اساس اصالت دوخت، مهندسی کفی میانی و کیفیت چرم و الیاف فنی انتخاب می‌شود. اینجا لایه‌به‌لایه ساختار یک کتونی استاندارد و فرآیند ساخت آن را بررسی می‌کنیم.
             </p>
-            <div className="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <div className="mat-hero-copy grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
               <div className="flex flex-col">
-                <span dir="ltr" className="font-mono text-headline-md text-light-primary tabular-nums">
+                <span
+                  ref={kpiPartsDesktopRef}
+                  dir="ltr"
+                  className="font-mono text-headline-md text-light-primary tabular-nums"
+                >
                   32+
                 </span>
                 <span className="font-body text-body-sm text-light-secondary">قطعه مجزا در هر لنگه</span>
               </div>
               <div className="flex flex-col">
-                <span dir="ltr" className="font-mono text-headline-md text-light-primary tabular-nums">
+                <span
+                  ref={kpiStepsDesktopRef}
+                  dir="ltr"
+                  className="font-mono text-headline-md text-light-primary tabular-nums"
+                >
                   140
                 </span>
                 <span className="font-body text-body-sm text-light-secondary">مرحله دوخت و مونتاژ</span>
               </div>
               <div className="flex flex-col">
-                <span dir="ltr" className="font-mono text-headline-md text-light-primary tabular-nums">
+                <span
+                  ref={kpiUvDesktopRef}
+                  dir="ltr"
+                  className="font-mono text-headline-md text-light-primary tabular-nums"
+                >
                   100%
                 </span>
                 <span className="font-body text-body-sm text-light-secondary">تست UV و اصالت</span>
@@ -235,12 +407,12 @@ export default function Material() {
             </div>
           </div>
 
-          <div className="col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <div className="mat-hero-media col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
             <div className="aspect-[16/10] w-full overflow-hidden bg-light-surface-container-low">
               <img
                 src={IMAGES.anatomyMacro}
                 alt="نمای ماکرو از دوخت، چرم و جیر کتونی"
-                className="w-full h-full object-cover"
+                className="mat-hero-img w-full h-full object-cover will-change-transform"
               />
             </div>
             <div className="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
@@ -290,7 +462,10 @@ export default function Material() {
             })}
           </div>
 
-          <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <div
+            ref={mobileLayerCardRef}
+            className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden"
+          >
             <div className="aspect-[16/10] w-full overflow-hidden bg-light-surface-container">
               <img
                 src={activeLayer.img}
@@ -340,7 +515,7 @@ export default function Material() {
           </div>
 
           {/* Layer 01: Upper Leather & Suede */}
-          <div className="grid grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+          <div className="mat-layer-1 grid grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
             <div className="col-span-6 flex flex-col gap-gutter-md">
               <div className="flex items-center gap-gutter-sm">
                 <span dir="ltr" className="font-mono text-display-md text-light-primary">
@@ -387,7 +562,7 @@ export default function Material() {
           </div>
 
           {/* Layer 02: Midsole Cushioning & Rubber */}
-          <div className="grid grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+          <div className="mat-layer-2 grid grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
             <div className="col-span-6 aspect-[4/3] rounded overflow-hidden bg-light-surface-container-low border border-light-outline-variant">
               <img
                 src={IMAGES.asicsGelNyc}
@@ -484,9 +659,13 @@ export default function Material() {
           </div>
 
           {/* Desktop 4-Step Hairline Timeline */}
-          <div className="hidden lg:grid grid-cols-4 divide-x divide-x-reverse divide-light-outline-variant border-y border-light-outline-variant">
+          <div className="mat-workflow-desktop relative hidden lg:grid grid-cols-4 divide-x divide-x-reverse divide-light-outline-variant border-y border-light-outline-variant">
+            <div
+              aria-hidden="true"
+              className="mat-workflow-rail pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-light-primary"
+            />
             {PRODUCTION_STEPS.map((step) => (
-              <div key={step.num} className="py-gutter-lg px-gutter-lg flex flex-col gap-gutter-sm">
+              <div key={step.num} className="mat-workflow-step py-gutter-lg px-gutter-lg flex flex-col gap-gutter-sm">
                 <span dir="ltr" className="font-mono text-display-md text-light-primary">
                   {step.num}
                 </span>
@@ -537,7 +716,7 @@ export default function Material() {
           </div>
 
           {/* Desktop 12-Col Matrix Table */}
-          <div className="hidden lg:block bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden divide-y divide-light-outline-variant">
+          <div className="mat-matrix-table hidden lg:block bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden divide-y divide-light-outline-variant">
             <div className="grid grid-cols-12 p-gutter-md bg-light-surface-container-low font-label text-label-md text-light-on-surface">
               <span className="col-span-3">نام متریال</span>
               <span className="col-span-2">تنفس‌پذیری</span>
@@ -545,7 +724,7 @@ export default function Material() {
               <span className="col-span-5">کاربرد اصلی در کتونی‌ها</span>
             </div>
             {MATERIAL_MATRIX.map((row) => (
-              <div key={row.name} className="grid grid-cols-12 p-gutter-md items-center">
+              <div key={row.name} className="mat-matrix-row grid grid-cols-12 p-gutter-md items-center">
                 <span className="col-span-3 font-title text-title-md text-light-on-surface">
                   {row.name}
                 </span>
@@ -604,6 +783,6 @@ export default function Material() {
           </Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }

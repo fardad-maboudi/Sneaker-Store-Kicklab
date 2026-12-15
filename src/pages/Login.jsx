@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { useAuth } from '@/hooks/useAuth';
+import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function Login() {
   const { isAuthenticated, login } = useAuth();
@@ -12,6 +14,43 @@ export default function Login() {
   const [phoneOrEmail, setPhoneOrEmail] = useState('09124802210');
   const [password, setPassword] = useState('••••••••');
   const [error, setError] = useState('');
+  const pageRef = useRef(null);
+  const tagRef = useRef(null);
+  const cardRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(cardRef.current, {
+          opacity: 0,
+          y: 22,
+          scale: 0.97,
+          duration: 0.54,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+        });
+        gsap.from('.login-field', {
+          opacity: 0,
+          y: 12,
+          duration: 0.4,
+          stagger: 0.06,
+          delay: 0.1,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        });
+        return scrambleMonoElement(tagRef.current, 'MEMBER ACCESS // KICKLAB ID', {
+          duration: 0.5,
+        });
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set([cardRef.current, '.login-field'], { opacity: 1, y: 0, scale: 1 });
+      });
+    },
+    { scope: pageRef },
+  );
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -35,11 +74,17 @@ export default function Login() {
   };
 
   return (
-    <section className="py-gutter-xl lg:py-section bg-light-surface-container-low min-h-[calc(100vh-16rem)] flex items-center">
+    <section
+      ref={pageRef}
+      className="py-gutter-xl lg:py-section bg-light-surface-container-low min-h-[calc(100vh-16rem)] flex items-center"
+    >
       <div className="max-w-[1360px] w-full mx-auto px-gutter-md lg:px-gutter-xl">
-        <div className="max-w-md mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+        <div
+          ref={cardRef}
+          className="max-w-md mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg"
+        >
           <div className="flex flex-col gap-gutter-xs border-b border-light-outline-variant pb-gutter-md">
-            <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+            <span ref={tagRef} dir="ltr" className="font-mono text-mono-sm text-light-primary">
               MEMBER ACCESS // KICKLAB ID
             </span>
             <h1 className="font-display text-display-md-mobile lg:text-headline-lg text-light-on-surface">
@@ -51,7 +96,7 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="login-field flex flex-col gap-gutter-xs">
               <label htmlFor="login-name" className="font-label text-label-md text-light-on-surface">
                 نام و نام خانوادگی
               </label>
@@ -65,7 +110,7 @@ export default function Login() {
               />
             </div>
 
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="login-field flex flex-col gap-gutter-xs">
               <label htmlFor="login-phone" className="font-label text-label-md text-light-on-surface">
                 شماره موبایل یا ایمیل
               </label>
@@ -84,7 +129,7 @@ export default function Login() {
               />
             </div>
 
-            <div className="flex flex-col gap-gutter-xs">
+            <div className="login-field flex flex-col gap-gutter-xs">
               <label htmlFor="login-password" className="font-label text-label-md text-light-on-surface">
                 رمز عبور
               </label>
@@ -100,14 +145,14 @@ export default function Login() {
             </div>
 
             {error ? (
-              <p role="alert" className="font-label text-label-sm text-light-error">
+              <p role="alert" className="kl-shake font-label text-label-sm text-light-error">
                 {error}
               </p>
             ) : null}
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              className="login-field kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg"
             >
               <span>ورود به کیک‌لب</span>
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">

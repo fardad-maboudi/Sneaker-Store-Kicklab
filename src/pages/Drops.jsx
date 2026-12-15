@@ -1,7 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import {
+  DESKTOP_QUERY,
+  gsap,
+  isReducedMotion,
+  REDUCED_MOTION_QUERY,
+  scrambleMonoElement,
+  ScrollTrigger,
+} from '@/lib/motion';
 
 const DROP_FILTERS = [
   { id: 'all', labelDesktop: 'همه دراپ‌ها (۵)', labelMobile: 'همه (۵)' },
@@ -170,6 +179,11 @@ export default function Drops() {
   const [vipInput, setVipInput] = useState('');
   const [vipSubmitted, setVipSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(2 * 86400 + 14 * 3600 + 38 * 60);
+  const pageRef = useRef(null);
+  const weeklyTagRef = useRef(null);
+  const activeTagRef = useRef(null);
+  const upcomingTagRef = useRef(null);
+  const hasBrandFilteredRef = useRef(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -177,6 +191,158 @@ export default function Drops() {
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        heroTl
+          .from('.drops-banner-card', {
+            opacity: 0,
+            y: 20,
+            scale: 0.98,
+            duration: 0.58,
+            clearProps: 'transform,opacity',
+          })
+          .from(
+            '.drops-banner-img',
+            {
+              scale: 1.09,
+              duration: 0.8,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0,
+          )
+          .from(
+            '.drops-banner-copy',
+            {
+              opacity: 0,
+              y: 14,
+              duration: 0.45,
+              stagger: 0.07,
+              clearProps: 'transform,opacity',
+            },
+            0.12,
+          );
+
+        const stopWeekly = scrambleMonoElement(weeklyTagRef.current, 'WEEKLY DROP // 04', {
+          duration: 0.48,
+        });
+
+        gsap.from('.drops-bento-card', {
+          opacity: 0,
+          y: 24,
+          scale: 0.97,
+          duration: 0.5,
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '#drops-grid',
+            start: 'top 84%',
+            once: true,
+            onEnter: () =>
+              scrambleMonoElement(activeTagRef.current, '01 // ACTIVE BENTO DROPS', {
+                duration: 0.48,
+              }),
+          },
+        });
+
+        gsap.from('.drops-upcoming-row', {
+          opacity: 0,
+          x: 22,
+          duration: 0.42,
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.drops-upcoming-list',
+            start: 'top 90%',
+            once: true,
+            onEnter: () =>
+              scrambleMonoElement(upcomingTagRef.current, '02 // UPCOMING SCHEDULE', {
+                duration: 0.45,
+              }),
+          },
+        });
+
+        gsap.from('.drops-rule-card', {
+          opacity: 0,
+          y: 16,
+          duration: 0.42,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.drops-rules-grid',
+            start: 'top 90%',
+            once: true,
+          },
+        });
+
+        return () => stopWeekly();
+      });
+
+      mm.add(`(prefers-reduced-motion: no-preference) and ${DESKTOP_QUERY}`, () => {
+        gsap.fromTo(
+          '.drops-banner-img',
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.drops-banner-card',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          },
+        );
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.drops-banner-card, .drops-banner-copy, .drops-bento-card, .drops-upcoming-row, .drops-rule-card', {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+        });
+      });
+    },
+    { scope: pageRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasBrandFilteredRef.current) {
+        hasBrandFilteredRef.current = true;
+        return undefined;
+      }
+      const rafId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+      if (isReducedMotion()) return () => window.cancelAnimationFrame(rafId);
+      const cards = pageRef.current?.querySelectorAll('.drops-bento-card');
+      if (cards?.length) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 14, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.3,
+            stagger: 0.04,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+      return () => window.cancelAnimationFrame(rafId);
+    },
+    { scope: pageRef, dependencies: [activeBrand] },
+  );
 
   const filteredDrops = useMemo(() => {
     if (activeBrand === 'all') return ACTIVE_DROPS;
@@ -216,7 +382,7 @@ export default function Drops() {
   const timerText = formatDropCountdown(secondsLeft);
 
   return (
-    <>
+    <div ref={pageRef}>
       {/* SECTION 1: COMPACT SPECIAL DROPS PROMOTIONAL BANNER + EDITORIAL INTRO */}
       <section className="bg-light-surface border-b border-light-outline-variant py-gutter-lg lg:py-gutter-xl">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-lg">
@@ -235,7 +401,11 @@ export default function Drops() {
             </div>
 
             <div className="flex items-center gap-gutter-sm">
-              <span dir="ltr" className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm">
+              <span
+                ref={weeklyTagRef}
+                dir="ltr"
+                className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm"
+              >
                 WEEKLY DROP // 04
               </span>
               <span className="font-label text-label-md text-light-secondary">
@@ -255,13 +425,13 @@ export default function Drops() {
           </div>
 
           {/* Compact Special Drops Banner */}
-          <div className="bg-light-inverse-surface text-light-inverse-on-surface rounded-md overflow-hidden border border-dark-outline-variant grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="drops-banner-card bg-light-inverse-surface text-light-inverse-on-surface rounded-md overflow-hidden border border-dark-outline-variant grid grid-cols-1 lg:grid-cols-12 items-stretch">
             {/* Banner Image (Top on mobile, Left/End on desktop) */}
             <div className="lg:order-2 lg:col-span-5 relative h-32 lg:h-auto lg:min-h-[220px] bg-dark-surface-container-low overflow-hidden">
               <img
                 src={IMAGES.bentoJordanBredToe}
                 alt="بنر اختصاصی دراپ‌های ویژه کیک‌لب"
-                className="w-full h-full object-cover object-center"
+                className="drops-banner-img w-full h-[110%] -mt-[5%] object-cover object-center will-change-transform"
               />
               <span
                 dir="ltr"
@@ -272,8 +442,15 @@ export default function Drops() {
             </div>
 
             <div className="lg:order-1 lg:col-span-7 p-gutter-md lg:p-gutter-lg lg:px-gutter-xl flex flex-col justify-between gap-gutter-sm lg:gap-gutter-md">
-              <div className="hidden lg:flex items-center gap-gutter-sm">
-                <span dir="ltr" className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm">
+              <div className="drops-banner-copy hidden lg:flex items-center gap-gutter-sm">
+                <span
+                  dir="ltr"
+                  className="inline-flex items-center gap-1.5 font-mono text-mono-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm"
+                >
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="kl-beacon-ring absolute inline-flex h-full w-full rounded-full bg-light-on-primary" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-light-on-primary" />
+                  </span>
                   LIVE NOW
                 </span>
                 <span dir="ltr" className="font-mono text-mono-sm text-light-inverse-primary">
@@ -281,7 +458,7 @@ export default function Drops() {
                 </span>
               </div>
 
-              <div className="flex flex-col gap-gutter-xs">
+              <div className="drops-banner-copy flex flex-col gap-gutter-xs">
                 <h1 className="lg:hidden font-display text-display-md-mobile text-light-inverse-on-surface text-balance">
                   دراپ‌های کلکسیونی هفته
                 </h1>
@@ -330,7 +507,7 @@ export default function Drops() {
           {/* Header & Interactive Filters */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md lg:gap-gutter-lg lg:pb-gutter-lg lg:border-b lg:border-light-outline-variant">
             <div className="hidden lg:flex flex-col gap-gutter-xs">
-              <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+              <span ref={activeTagRef} dir="ltr" className="font-mono text-mono-sm text-light-primary">
                 01 // ACTIVE BENTO DROPS
               </span>
               <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
@@ -511,10 +688,14 @@ export default function Drops() {
               return (
                 <article
                   key={drop.id}
-                  className="col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between"
+                  className="drops-bento-card col-span-6 kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col justify-between"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container-low">
-                    <img src={drop.img} alt={drop.alt} className="w-full h-full object-cover" />
+                    <img
+                      src={drop.img}
+                      alt={drop.alt}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
+                    />
                     <div className="absolute top-4 right-4 flex items-center gap-gutter-xs">
                       <span
                         className={
@@ -607,10 +788,14 @@ export default function Drops() {
               return (
                 <article
                   key={drop.id}
-                  className="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between"
+                  className="drops-bento-card col-span-4 kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col justify-between"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container-low">
-                    <img src={drop.img} alt={drop.alt} className="w-full h-full object-cover" />
+                    <img
+                      src={drop.img}
+                      alt={drop.alt}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
+                    />
                     <span dir="ltr" className={tagClass}>
                       {drop.tag}
                     </span>
@@ -665,7 +850,11 @@ export default function Drops() {
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-xs lg:gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
-              <span dir="ltr" className="hidden lg:inline font-mono text-mono-sm text-light-primary">
+              <span
+                ref={upcomingTagRef}
+                dir="ltr"
+                className="hidden lg:inline font-mono text-mono-sm text-light-primary"
+              >
                 02 // UPCOMING SCHEDULE
               </span>
               <span dir="ltr" className="lg:hidden font-mono text-mono-sm text-light-primary">
@@ -680,13 +869,13 @@ export default function Drops() {
             </p>
           </div>
 
-          <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant">
+          <div className="drops-upcoming-list bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant">
             {UPCOMING_DROPS.map((item) => {
               const isReminded = Boolean(remindedIds[item.id]);
               return (
                 <div
                   key={item.id}
-                  className="p-gutter-md lg:p-gutter-lg flex items-center justify-between lg:grid lg:grid-cols-12 gap-gutter-sm lg:gap-gutter-md"
+                  className="drops-upcoming-row p-gutter-md lg:p-gutter-lg flex items-center justify-between lg:grid lg:grid-cols-12 gap-gutter-sm lg:gap-gutter-md"
                 >
                   <div className="lg:col-span-3 flex items-center gap-gutter-sm lg:gap-gutter-md min-w-0">
                     <img
@@ -748,14 +937,14 @@ export default function Drops() {
 
       {/* SECTION 4: DROP RULES & AUTHENTICITY STRIP (DESKTOP) */}
       <section className="hidden lg:block py-section bg-light-surface border-b border-light-outline-variant">
-        <div className="max-w-[1360px] mx-auto px-gutter-xl grid grid-cols-3 gap-gutter-xl">
+        <div className="drops-rules-grid max-w-[1360px] mx-auto px-gutter-xl grid grid-cols-3 gap-gutter-xl">
           {DROP_RULES.map((rule) => (
             <div
               key={rule.num}
               className={
                 rule.accent
-                  ? 'flex flex-col gap-gutter-xs border-r-2 border-light-primary pr-gutter-md'
-                  : 'flex flex-col gap-gutter-xs border-r-2 border-light-outline-variant pr-gutter-md'
+                  ? 'drops-rule-card flex flex-col gap-gutter-xs border-r-2 border-light-primary pr-gutter-md'
+                  : 'drops-rule-card flex flex-col gap-gutter-xs border-r-2 border-light-outline-variant pr-gutter-md'
               }
             >
               <span
@@ -812,13 +1001,13 @@ export default function Drops() {
               </button>
             </form>
             {vipSubmitted ? (
-              <p role="status" className="font-label text-label-md text-light-inverse-primary">
+              <p role="status" className="kl-modal-enter font-label text-label-md text-light-inverse-primary">
                 شماره شما در لیست اولویت دراپ ثبت شد.
               </p>
             ) : null}
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

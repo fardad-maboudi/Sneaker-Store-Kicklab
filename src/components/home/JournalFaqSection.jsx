@@ -1,14 +1,73 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { FAQ_ITEMS, JOURNAL_ARTICLES } from '@/data/kicklab';
+import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function JournalFaqSection() {
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const desktopRef = useRef(null);
+  const journalTagRef = useRef(null);
+  const faqTagRef = useRef(null);
+
+  useEffect(() => {
+    if (!selectedArticle) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedArticle(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [selectedArticle]);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.journal-row', {
+          opacity: 0,
+          y: 18,
+          duration: 0.48,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: desktopRef.current,
+            start: 'top 84%',
+            once: true,
+            onEnter: () => {
+              scrambleMonoElement(journalTagRef.current, '07 // SNEAKER JOURNAL', { duration: 0.45 });
+              scrambleMonoElement(faqTagRef.current, '08 // FAQ', { duration: 0.35 });
+            },
+          },
+        });
+
+        gsap.from('.faq-panel', {
+          opacity: 0,
+          y: 20,
+          duration: 0.52,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: desktopRef.current,
+            start: 'top 84%',
+            once: true,
+          },
+        });
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.journal-row, .faq-panel', { opacity: 1, y: 0 });
+      });
+    },
+    { scope: desktopRef },
+  );
 
   return (
     <>
       {/* Desktop: Asymmetric Editorial Split (Journal + Boxed FAQ) */}
       <section
+        ref={desktopRef}
         id="journal-faq"
         className="hidden lg:block py-section bg-light-surface border-b border-light-outline-variant"
       >
@@ -17,7 +76,7 @@ export default function JournalFaqSection() {
           <div id="journal" className="col-span-7 flex flex-col gap-gutter-lg">
             <div className="flex items-end justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
-                <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+                <span ref={journalTagRef} dir="ltr" className="font-mono text-mono-sm text-light-primary">
                   07 // SNEAKER JOURNAL
                 </span>
                 <h2 className="font-headline text-headline-lg text-light-on-surface">
@@ -26,10 +85,10 @@ export default function JournalFaqSection() {
               </div>
               <Link
                 to="/journal"
-                className="font-label text-label-md text-light-on-surface hover:text-light-primary flex items-center gap-gutter-xs shrink-0"
+                className="kl-arrow-nudge-trigger font-label text-label-md text-light-on-surface hover:text-light-primary flex items-center gap-gutter-xs shrink-0"
               >
                 <span>همه مقالات</span>
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
                   arrow_back
                 </span>
               </Link>
@@ -39,7 +98,7 @@ export default function JournalFaqSection() {
               {JOURNAL_ARTICLES.map((article) => (
                 <article
                   key={article.num}
-                  className="py-gutter-lg flex flex-row items-start justify-between gap-gutter-md"
+                  className="journal-row py-gutter-lg flex flex-row items-start justify-between gap-gutter-md"
                 >
                   <div className="flex items-start gap-gutter-md">
                     <span className="font-mono text-display-md text-light-primary shrink-0 leading-none">
@@ -60,10 +119,10 @@ export default function JournalFaqSection() {
                   <button
                     type="button"
                     onClick={() => setSelectedArticle(article)}
-                    className="font-label text-label-md text-light-primary hover:text-light-primary-container inline-flex items-center gap-1 shrink-0 pt-1"
+                    className="kl-press kl-arrow-nudge-trigger font-label text-label-md text-light-primary hover:text-light-primary-container inline-flex items-center gap-1 shrink-0 pt-1"
                   >
                     <span>مطالعه</span>
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
                       arrow_back
                     </span>
                   </button>
@@ -75,10 +134,12 @@ export default function JournalFaqSection() {
           {/* End 5 Cols: Compact Hairline FAQ Accordion */}
           <div
             id="faq"
-            className="col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md"
+            className="faq-panel col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md"
           >
             <div className="flex flex-col gap-gutter-xs">
-              <span dir="ltr" className="font-mono text-mono-sm text-light-primary">08 // FAQ</span>
+              <span ref={faqTagRef} dir="ltr" className="font-mono text-mono-sm text-light-primary">
+                08 // FAQ
+              </span>
               <h2 className="font-headline text-headline-md text-light-on-surface">
                 سوالات متداول خریداران
               </h2>
@@ -183,7 +244,7 @@ export default function JournalFaqSection() {
       {/* Editorial Article Reader Dialog */}
       {selectedArticle ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-light-inverse-surface/50"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-light-inverse-surface/50 kl-backdrop-enter"
           role="dialog"
           aria-modal="true"
           aria-label={selectedArticle.title}
@@ -191,7 +252,7 @@ export default function JournalFaqSection() {
             if (e.target === e.currentTarget) setSelectedArticle(null);
           }}
         >
-          <div className="w-full max-w-lg bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div className="w-full max-w-lg bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md kl-modal-enter">
             <div className="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
               <div className="flex flex-col gap-1">
                 <span className="font-mono text-mono-sm text-light-primary">
@@ -205,7 +266,7 @@ export default function JournalFaqSection() {
                 type="button"
                 onClick={() => setSelectedArticle(null)}
                 aria-label="بستن مقاله"
-                className="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant text-light-on-surface shrink-0"
+                className="kl-press inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant text-light-on-surface shrink-0"
               >
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                   close
@@ -219,7 +280,7 @@ export default function JournalFaqSection() {
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="bg-light-inverse-surface text-light-inverse-on-surface px-gutter-md py-2 rounded font-label text-label-md"
+                className="kl-press bg-light-inverse-surface text-light-inverse-on-surface px-gutter-md py-2 rounded font-label text-label-md"
               >
                 بستن
               </button>

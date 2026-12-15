@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { BRANDS_ROSTER, CATALOG_PRODUCTS, SIZE_CHIPS } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { gsap, isReducedMotion, REDUCED_MOTION_QUERY } from '@/lib/motion';
 
 const CATEGORY_OPTIONS = [
   { id: 'all', label: 'همه' },
@@ -55,6 +57,11 @@ export default function Category() {
   const [stockOnly, setStockOnly] = useState(false);
   const [sort, setSort] = useState('newest');
   const searchInputRef = useRef(null);
+  const pageRef = useRef(null);
+  const resultsDesktopRef = useRef(null);
+  const countDesktopBadgeRef = useRef(null);
+  const countMobileBadgeRef = useRef(null);
+  const hasInteractedFilterRef = useRef(false);
 
   const { addToCart } = useCart();
 
@@ -109,8 +116,92 @@ export default function Category() {
   const totalCount = CATALOG_PRODUCTS.length;
   const visibleCount = filteredProducts.length;
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.cat-hero-el', {
+          opacity: 0,
+          y: 14,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+
+        gsap.from('.cat-sidebar', {
+          opacity: 0,
+          x: 16,
+          duration: 0.5,
+          delay: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+
+        gsap.from('.cat-product-card', {
+          opacity: 0,
+          y: 18,
+          scale: 0.97,
+          duration: 0.42,
+          stagger: 0.04,
+          delay: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.cat-hero-el, .cat-sidebar, .cat-product-card', {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+        });
+      });
+    },
+    { scope: pageRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasInteractedFilterRef.current) {
+        hasInteractedFilterRef.current = true;
+        return;
+      }
+      if (isReducedMotion()) return;
+
+      const cards = pageRef.current?.querySelectorAll('.cat-product-card');
+      if (cards?.length) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 12, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.26,
+            stagger: 0.025,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+
+      [countDesktopBadgeRef.current, countMobileBadgeRef.current].forEach((el) => {
+        if (!el) return;
+        gsap.fromTo(
+          el,
+          { scale: 1.07 },
+          { scale: 1, duration: 0.24, ease: 'back.out(1.8)', clearProps: 'transform' },
+        );
+      });
+    },
+    { scope: pageRef, dependencies: [search, cat, gender, size, selectedBrands, stockOnly, sort] },
+  );
+
   return (
-    <div id="catalog-main">
+    <div ref={pageRef} id="catalog-main">
       {/* Desktop Breadcrumb & Page Title Band */}
       <section className="hidden lg:block bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl">
         <div className="max-w-[1360px] mx-auto px-gutter-xl flex flex-row items-end justify-between gap-gutter-lg">
@@ -126,15 +217,16 @@ export default function Category() {
                 دسته‌بندی‌ها و کاتالوگ
               </span>
             </nav>
-            <h1 className="font-display text-display-md text-light-on-surface">
+            <h1 className="cat-hero-el font-display text-display-md text-light-on-surface">
               آرشیو و دسته‌بندی کتونی‌ها
             </h1>
           </div>
 
-          <div className="flex items-center gap-gutter-md">
+          <div className="cat-hero-el flex items-center gap-gutter-md">
             <span
+              ref={countDesktopBadgeRef}
               id="results-count-desktop"
-              className="font-mono text-mono-sm bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 rounded text-light-on-surface tabular-nums"
+              className="font-mono text-mono-sm bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 rounded text-light-on-surface tabular-nums inline-block"
             >
               نمایش {new Intl.NumberFormat('fa-IR').format(visibleCount)} از{' '}
               {new Intl.NumberFormat('fa-IR').format(totalCount)} مدل موجود
@@ -150,8 +242,9 @@ export default function Category() {
             دسته‌بندی کتونی‌ها
           </h1>
           <span
+            ref={countMobileBadgeRef}
             id="results-count-mobile"
-            className="font-mono text-mono-sm bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1 rounded text-light-on-surface tabular-nums"
+            className="font-mono text-mono-sm bg-light-surface-container-lowest border border-light-outline-variant px-2.5 py-1 rounded text-light-on-surface tabular-nums inline-block"
           >
             {new Intl.NumberFormat('fa-IR').format(visibleCount)} مدل
           </span>
@@ -415,7 +508,7 @@ export default function Category() {
           {/* Desktop Dynamic Filter Sidebar */}
           <aside
             aria-label="فیلترهای کاتالوگ"
-            className="hidden lg:flex lg:col-span-3 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex-col gap-gutter-lg"
+            className="cat-sidebar hidden lg:flex lg:col-span-3 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex-col gap-gutter-lg"
           >
             <div className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <div className="flex items-center gap-gutter-xs">
@@ -576,11 +669,14 @@ export default function Category() {
             ) : (
               <>
                 {/* Desktop 3-Column Studio Card Grid */}
-                <div className="hidden lg:grid grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch">
+                <div
+                  ref={resultsDesktopRef}
+                  className="hidden lg:grid grid-cols-2 xl:grid-cols-3 gap-gutter-lg items-stretch"
+                >
                   {filteredProducts.map((product) => (
                     <article
                       key={product.id}
-                      className="group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change"
+                      className="cat-product-card kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full"
                     >
                       <Link
                         to={`/product/${product.id}`}
@@ -655,7 +751,7 @@ export default function Category() {
                   {filteredProducts.map((product) => (
                     <article
                       key={product.id}
-                      className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-2.5 flex items-center gap-gutter-sm"
+                      className="cat-product-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-2.5 flex items-center gap-gutter-sm"
                     >
                       <Link
                         to={`/product/${product.id}`}

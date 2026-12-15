@@ -1,7 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { CATALOG_PRODUCTS, EU_CM_MAP, getProductDetail } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import {
+  bindStudioStagePointer,
+  gsap,
+  isReducedMotion,
+  REDUCED_MOTION_QUERY,
+  ScrollTrigger,
+} from '@/lib/motion';
 
 const ANCHOR_TABS = [
   { id: 'review', label: 'معرفی و بررسی تخصصی' },
@@ -25,14 +33,187 @@ function ProductView({ product }) {
   const [activeTab, setActiveTab] = useState('review');
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+  const pageRef = useRef(null);
+  const stageFrameRef = useRef(null);
+  const mainImgRef = useRef(null);
+  const sizeGaugeRef = useRef(null);
+  const buyBtnRef = useRef(null);
+  const hasSwitchedAngleRef = useRef(false);
+
   const activeImage = product.gallery[activeImageIdx] || product.gallery[0];
   const selectedColor = product.colorways[selectedColorIdx] || product.colorways[0];
   const sizeMeta = EU_CM_MAP[selectedSize] || { cm: '26.5', stock: 'موجود در انبار تهران' };
   const isLowStock = sizeMeta.stock.includes('فقط');
+  const cmRatio = Math.min(1, Math.max(0.25, (parseFloat(sizeMeta.cm) - 21.5) / 8.5));
 
   const relatedProducts = useMemo(
     () => CATALOG_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4),
     [product.id],
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        heroTl
+          .from('.prod-gallery-col', {
+            opacity: 0,
+            y: 20,
+            scale: 0.98,
+            duration: 0.56,
+            clearProps: 'transform,opacity',
+          })
+          .from(
+            mainImgRef.current,
+            {
+              scale: 1.08,
+              duration: 0.8,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0,
+          )
+          .from(
+            '.prod-details-col',
+            {
+              opacity: 0,
+              y: 18,
+              duration: 0.52,
+              clearProps: 'transform,opacity',
+            },
+            0.08,
+          )
+          .from(
+            '.prod-buybox-col',
+            {
+              opacity: 0,
+              y: 18,
+              duration: 0.52,
+              clearProps: 'transform,opacity',
+            },
+            0.14,
+          );
+
+        const unbindPointer = bindStudioStagePointer(stageFrameRef.current, mainImgRef.current, {
+          shift: 16,
+          scale: 1.07,
+          rotate: 1.2,
+        });
+
+        gsap.from('.prod-feature-card', {
+          opacity: 0,
+          y: 16,
+          duration: 0.38,
+          stagger: 0.05,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '#review', start: 'top 90%', once: true },
+        });
+
+        gsap.from('.prod-spec-row', {
+          opacity: 0,
+          x: 14,
+          duration: 0.3,
+          stagger: 0.03,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '#specs', start: 'top 90%', once: true },
+        });
+
+        gsap.from('.prod-rating-bar', {
+          scaleX: 0,
+          transformOrigin: 'right center',
+          duration: 0.56,
+          stagger: 0.05,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: '#reviews', start: 'top 90%', once: true },
+        });
+
+        gsap.from('.prod-review-card', {
+          opacity: 0,
+          y: 14,
+          duration: 0.36,
+          stagger: 0.05,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '#reviews', start: 'top 90%', once: true },
+        });
+
+        gsap.from('.prod-related-card', {
+          opacity: 0,
+          y: 18,
+          scale: 0.97,
+          duration: 0.4,
+          stagger: 0.045,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.prod-related-grid', start: 'top 92%', once: true },
+        });
+
+        return () => unbindPointer();
+      });
+
+      // Scroll-synced anchor tab highlighting works even under reduced motion
+      ANCHOR_TABS.forEach((tab) => {
+        const el = document.getElementById(tab.id);
+        if (!el) return;
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 42%',
+          end: 'bottom 42%',
+          onEnter: () => setActiveTab(tab.id),
+          onEnterBack: () => setActiveTab(tab.id),
+        });
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set(
+          '.prod-gallery-col, .prod-details-col, .prod-buybox-col, .prod-feature-card, .prod-spec-row, .prod-review-card, .prod-related-card',
+          { opacity: 1, x: 0, y: 0, scale: 1 },
+        );
+      });
+    },
+    { scope: pageRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasSwitchedAngleRef.current) {
+        hasSwitchedAngleRef.current = true;
+        return;
+      }
+      if (isReducedMotion() || !mainImgRef.current) return;
+      gsap.fromTo(
+        mainImgRef.current,
+        { opacity: 0.4, scale: 1.05 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.34,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+      );
+    },
+    { scope: pageRef, dependencies: [activeImageIdx, selectedColorIdx] },
+  );
+
+  useGSAP(
+    () => {
+      if (!sizeGaugeRef.current) return;
+      if (isReducedMotion()) {
+        gsap.set(sizeGaugeRef.current, { scaleX: cmRatio });
+        return;
+      }
+      gsap.to(sizeGaugeRef.current, {
+        scaleX: cmRatio,
+        duration: 0.36,
+        ease: 'expo.out',
+      });
+    },
+    { scope: pageRef, dependencies: [cmRatio] },
   );
 
   const handleAddToCart = () => {
@@ -44,12 +225,19 @@ function ProductView({ product }) {
       img: product.gallery[0]?.img || product.img,
       size: selectedSize,
     });
+    if (buyBtnRef.current && !isReducedMotion()) {
+      gsap.fromTo(
+        buyBtnRef.current,
+        { scale: 0.96 },
+        { scale: 1, duration: 0.32, ease: 'back.out(2)', clearProps: 'transform' },
+      );
+    }
     setAddedFeedback(true);
     window.setTimeout(() => setAddedFeedback(false), 1800);
   };
 
   return (
-    <div className="pb-20 lg:pb-0 bg-light-surface text-light-on-surface">
+    <div ref={pageRef} className="pb-20 lg:pb-0 bg-light-surface text-light-on-surface">
       {/* Breadcrumb Bar */}
       <div className="bg-light-surface-container-low border-b border-light-outline-variant py-2.5 lg:py-3">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-2 lg:gap-gutter-md">
@@ -116,13 +304,17 @@ function ProductView({ product }) {
       <section className="py-gutter-md lg:py-gutter-xl border-b border-light-outline-variant bg-light-surface">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
           {/* Cols 1-5: Interactive Studio Gallery */}
-          <div className="lg:col-span-5 flex flex-col gap-gutter-sm lg:gap-gutter-md">
-            <div className="relative bg-light-surface-container-low border border-light-outline-variant rounded-md overflow-hidden aspect-[4/3]">
+          <div className="prod-gallery-col lg:col-span-5 flex flex-col gap-gutter-sm lg:gap-gutter-md">
+            <div
+              ref={stageFrameRef}
+              className="relative bg-light-surface-container-low border border-light-outline-variant rounded-md overflow-hidden aspect-[4/3]"
+            >
               <img
+                ref={mainImgRef}
                 id="main-product-img"
                 src={activeImage.img}
                 alt={activeImage.alt}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover will-change-transform"
               />
               <span className="hidden lg:inline-block absolute top-3 right-3 font-label text-label-sm bg-light-inverse-surface text-light-inverse-on-surface px-2.5 py-1 rounded-sm">
                 {product.badgeDesktop}
@@ -161,7 +353,7 @@ function ProductView({ product }) {
           </div>
 
           {/* Cols 6-9: Product Title, Variants & Key Highlights */}
-          <div className="lg:col-span-4 flex flex-col gap-gutter-lg">
+          <div className="prod-details-col lg:col-span-4 flex flex-col gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs lg:pb-gutter-md lg:border-b lg:border-light-outline-variant">
               <div className="flex items-center justify-between gap-gutter-sm">
                 <span className="hidden lg:inline font-mono text-mono-sm text-light-primary">
@@ -264,7 +456,7 @@ function ProductView({ product }) {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setSelectedSize(size)}
-                      className={`h-10 rounded font-mono text-mono-sm lg:text-mono-md tabular-nums transition-colors duration-state-change ease-state-change ${
+                      className={`kl-press h-10 rounded font-mono text-mono-sm lg:text-mono-md tabular-nums ${
                         isSelected
                           ? 'bg-light-inverse-surface text-light-inverse-on-surface border border-light-inverse-surface'
                           : 'bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface text-light-on-surface'
@@ -274,6 +466,13 @@ function ProductView({ product }) {
                     </button>
                   );
                 })}
+              </div>
+              <div className="h-[2px] w-full bg-light-surface-container rounded-full overflow-hidden" aria-hidden="true">
+                <div
+                  ref={sizeGaugeRef}
+                  className="h-full bg-light-primary origin-right will-change-transform"
+                  style={{ transform: `scaleX(${cmRatio})` }}
+                />
               </div>
               <span
                 className={`font-label text-label-sm ${
@@ -342,7 +541,7 @@ function ProductView({ product }) {
           </div>
 
           {/* Cols 10-12: Desktop Buy Box & Fulfillment Card */}
-          <aside className="hidden lg:flex lg:col-span-3 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex-col gap-gutter-md">
+          <aside className="prod-buybox-col hidden lg:flex lg:col-span-3 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex-col gap-gutter-md">
             <div className="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
               <div className="flex items-center gap-2">
                 <span
@@ -410,9 +609,10 @@ function ProductView({ product }) {
             </div>
 
             <button
+              ref={buyBtnRef}
               type="button"
               onClick={handleAddToCart}
-              className="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3.5 px-gutter-lg rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              className="kl-press w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3.5 px-gutter-lg rounded font-label text-label-lg"
             >
               <span
                 className="material-symbols-outlined text-title-lg"
@@ -483,7 +683,7 @@ function ProductView({ product }) {
             {product.featureCards.map((card) => (
               <div
                 key={card.title}
-                className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-md"
+                className="prod-feature-card bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-start gap-gutter-md"
               >
                 <span
                   className="material-symbols-outlined text-light-primary text-headline-md shrink-0"
@@ -529,7 +729,7 @@ function ProductView({ product }) {
           {/* Desktop 8-row Specifications Table */}
           <div className="hidden lg:block lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden divide-y divide-light-outline-variant">
             {product.specs.map((row) => (
-              <div key={row.label} className="grid grid-cols-3 p-gutter-md">
+              <div key={row.label} className="prod-spec-row grid grid-cols-3 p-gutter-md">
                 <span className="font-label text-label-md text-light-secondary">
                   {row.label}
                 </span>
@@ -580,16 +780,28 @@ function ProductView({ product }) {
               </span>
             </div>
             <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
-              {product.ratingBreakdown.map((item) => (
-                <div key={item.label} className="flex items-center justify-between gap-gutter-sm">
-                  <span className="font-body text-body-sm text-light-on-surface">
-                    {item.label}
-                  </span>
-                  <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-                    {item.score}
-                  </span>
-                </div>
-              ))}
+              {product.ratingBreakdown.map((item) => {
+                const numericScore = parseFloat(String(item.score).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 4.8;
+                const fillRatio = Math.min(1, Math.max(0.1, numericScore / 5));
+                return (
+                  <div key={item.label} className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-gutter-sm">
+                      <span className="font-body text-body-sm text-light-on-surface">
+                        {item.label}
+                      </span>
+                      <span className="font-mono text-mono-sm text-light-primary tabular-nums">
+                        {item.score}
+                      </span>
+                    </div>
+                    <div className="h-1 w-full bg-light-surface-container rounded-full overflow-hidden">
+                      <div
+                        className="prod-rating-bar h-full bg-light-primary origin-right will-change-transform"
+                        style={{ transform: `scaleX(${fillRatio})` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -611,7 +823,7 @@ function ProductView({ product }) {
           {/* Individual Verified Reviews */}
           <div className="lg:col-span-8 divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
             {product.reviews.map((review) => (
-              <article key={review.author} className="py-gutter-md lg:py-gutter-lg flex flex-col gap-1 lg:gap-gutter-sm">
+              <article key={review.author} className="prod-review-card py-gutter-md lg:py-gutter-lg flex flex-col gap-1 lg:gap-gutter-sm">
                 <div className="flex items-center justify-between gap-gutter-md">
                   <div className="flex items-center gap-gutter-sm">
                     <span className="font-title text-title-md text-light-on-surface">
@@ -713,18 +925,18 @@ function ProductView({ product }) {
           </div>
 
           {/* Desktop 4-col Related Grid */}
-          <div className="hidden lg:grid grid-cols-4 gap-gutter-lg items-stretch">
+          <div className="prod-related-grid hidden lg:grid grid-cols-4 gap-gutter-lg items-stretch">
             {relatedProducts.map((item) => (
               <Link
                 key={item.id}
                 to={`/product/${item.id}`}
-                className="bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change"
+                className="prod-related-card kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full"
               >
                 <div className="bg-light-surface-container-low aspect-[4/3] overflow-hidden">
                   <img
                     src={item.img}
                     alt={item.alt}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
                   />
                 </div>
                 <div className="p-gutter-md flex flex-col flex-1 justify-between gap-gutter-sm">

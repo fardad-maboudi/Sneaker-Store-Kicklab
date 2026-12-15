@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { CATALOG_PRODUCTS, EU_CM_MAP, JOURNAL_ARCHIVE_ARTICLES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement, ScrollTrigger } from '@/lib/motion';
 
 const JOURNAL_CATEGORIES = [
   'همه مطالب',
@@ -114,6 +116,43 @@ function ArticleReader({ article }) {
   const { addToCart } = useCart();
   const [selectedEu, setSelectedEu] = useState('42');
   const [scrollProgress, setScrollProgress] = useState(0);
+  const readerRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.jr-reader-masthead', {
+          opacity: 0,
+          y: 18,
+          duration: 0.55,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+        });
+        gsap.from('.jr-reader-plate-img', {
+          scale: 1.07,
+          duration: 0.85,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+        gsap.from('.jr-reader-section', {
+          opacity: 0,
+          y: 18,
+          duration: 0.48,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.jr-reader-article', start: 'top 84%', once: true },
+        });
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.jr-reader-masthead, .jr-reader-section', { opacity: 1, y: 0 });
+      });
+    },
+    { scope: readerRef, dependencies: [article.slug] },
+  );
 
   useEffect(() => {
     const updateProgress = () => {
@@ -149,7 +188,7 @@ function ArticleReader({ article }) {
   const sizeInfo = EU_CM_MAP[selectedEu] || EU_CM_MAP['42'];
 
   return (
-    <>
+    <div ref={readerRef}>
       {/* Sticky Issue Spine + Reading Progress Rule */}
       <div className="sticky top-16 lg:top-20 z-30 bg-light-inverse-surface text-light-inverse-on-surface border-b border-dark-outline-variant">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-11 flex items-center justify-between gap-gutter-md">
@@ -216,7 +255,7 @@ function ArticleReader({ article }) {
             <span className="text-light-on-surface">{article.category}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
+          <div className="jr-reader-masthead grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
             <div className="lg:col-span-2 p-gutter-md lg:p-gutter-lg border-b lg:border-b-0 lg:border-l border-light-outline-variant flex lg:flex-col items-center lg:items-start justify-between bg-light-surface-container-low">
               <span className="font-mono text-display-lg text-light-primary leading-none tabular-nums">
                 {article.num}
@@ -277,7 +316,7 @@ function ArticleReader({ article }) {
               <img
                 src={article.coverImg}
                 alt={article.title}
-                className="w-full h-full object-cover"
+                className="jr-reader-plate-img w-full h-full object-cover will-change-transform"
               />
             </div>
             <figcaption className="px-gutter-md py-2.5 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
@@ -295,9 +334,9 @@ function ArticleReader({ article }) {
       {/* Editorial Body + Field Companion Rail */}
       <section className="bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl lg:py-section">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
-          <article className="lg:col-span-8 bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-xl">
+          <article className="jr-reader-article lg:col-span-8 bg-light-surface border border-light-outline-variant p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-xl">
             {article.sections.map((section, idx) => (
-              <div key={section.heading} className="flex flex-col gap-gutter-md max-w-[65ch]">
+              <div key={section.heading} className="jr-reader-section flex flex-col gap-gutter-md max-w-[65ch]">
                 <div className="flex flex-col gap-gutter-sm">
                   <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
                     SECTION 0{idx + 1}
@@ -489,7 +528,7 @@ function ArticleReader({ article }) {
           </aside>
         </div>
       </section>
-    </>
+    </div>
   );
 }
 
@@ -501,6 +540,13 @@ export default function Journal() {
   const [expandedSlug, setExpandedSlug] = useState(null);
   const [workbenchEu, setWorkbenchEu] = useState('42');
   const [activeProtocolId, setActiveProtocolId] = useState('uv');
+  const pageRef = useRef(null);
+  const mastheadTagRef = useRef(null);
+  const protocolPanelRef = useRef(null);
+  const converterRef = useRef(null);
+  const hasFilterUpdatedRef = useRef(false);
+  const hasProtocolSwitchedRef = useRef(false);
+  const hasEuSwitchedRef = useRef(false);
 
   const activeArticle = useMemo(
     () => (slug ? JOURNAL_ARCHIVE_ARTICLES.find((item) => item.slug === slug) : null),
@@ -550,12 +596,142 @@ export default function Journal() {
     [],
   );
 
+  useGSAP(
+    () => {
+      if (activeArticle) return undefined;
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.jr-masthead-box', {
+          opacity: 0,
+          y: 20,
+          duration: 0.56,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+        });
+
+        const stopTag = scrambleMonoElement(
+          mastheadTagRef.current,
+          '00 // CURATED STREETWEAR & LAB DISPATCHES',
+          { duration: 0.55 },
+        );
+
+        gsap.from('.jr-cover-card', {
+          opacity: 0,
+          y: 22,
+          scale: 0.98,
+          duration: 0.58,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.jr-cover-band', start: 'top 84%', once: true },
+        });
+
+        gsap.from('.jr-archive-card', {
+          opacity: 0,
+          y: 20,
+          duration: 0.46,
+          stagger: 0.065,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '#editorial-archive', start: 'top 84%', once: true },
+        });
+
+        gsap.from('.jr-featured-pair', {
+          opacity: 0,
+          y: 18,
+          scale: 0.97,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '.jr-featured-grid', start: 'top 86%', once: true },
+        });
+
+        return () => stopTag();
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.jr-masthead-box, .jr-cover-card, .jr-archive-card, .jr-featured-pair', {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        });
+      });
+
+      return undefined;
+    },
+    { scope: pageRef, dependencies: [Boolean(activeArticle)] },
+  );
+
+  useGSAP(
+    () => {
+      if (activeArticle) return undefined;
+      if (!hasFilterUpdatedRef.current) {
+        hasFilterUpdatedRef.current = true;
+        return undefined;
+      }
+      const rafId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+      if (isReducedMotion()) return () => window.cancelAnimationFrame(rafId);
+      const cards = pageRef.current?.querySelectorAll('.jr-archive-card');
+      if (cards?.length) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.28,
+            stagger: 0.04,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+      return () => window.cancelAnimationFrame(rafId);
+    },
+    { scope: pageRef, dependencies: [activeCategory, searchQuery] },
+  );
+
+  useGSAP(
+    () => {
+      if (activeArticle) return;
+      if (!hasProtocolSwitchedRef.current) {
+        hasProtocolSwitchedRef.current = true;
+        return;
+      }
+      if (isReducedMotion() || !protocolPanelRef.current) return;
+      gsap.fromTo(
+        protocolPanelRef.current,
+        { opacity: 0.4, y: 8 },
+        { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' },
+      );
+    },
+    { scope: pageRef, dependencies: [activeProtocolId] },
+  );
+
+  useGSAP(
+    () => {
+      if (activeArticle) return;
+      if (!hasEuSwitchedRef.current) {
+        hasEuSwitchedRef.current = true;
+        return;
+      }
+      if (isReducedMotion() || !converterRef.current) return;
+      gsap.fromTo(
+        converterRef.current,
+        { scale: 0.98, opacity: 0.65 },
+        { scale: 1, opacity: 1, duration: 0.24, ease: 'back.out(1.6)', clearProps: 'transform,opacity' },
+      );
+    },
+    { scope: pageRef, dependencies: [workbenchEu] },
+  );
+
   if (activeArticle) {
     return <ArticleReader article={activeArticle} />;
   }
 
   return (
-    <>
+    <div ref={pageRef}>
       {/* BAND 1: SWISS EDITORIAL MASTHEAD (Visible Architectural Grid) */}
       <section className="bg-light-surface border-b border-light-outline-variant">
         <div className="border-b border-light-outline-variant bg-light-surface-container-low">
@@ -590,10 +766,10 @@ export default function Journal() {
           </nav>
 
           {/* Exaggerated Minimalism + Swiss 12-Col Visible Ruled Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
+          <div className="jr-masthead-box grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
             <div className="lg:col-span-8 p-gutter-md lg:p-gutter-xl border-b lg:border-b-0 lg:border-l border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
               <div className="flex flex-col gap-gutter-sm">
-                <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+                <span ref={mastheadTagRef} dir="ltr" className="font-mono text-mono-sm text-light-primary">
                   00 // CURATED STREETWEAR &amp; LAB DISPATCHES
                 </span>
                 <h1 className="font-display text-[36px] leading-[1.15] sm:text-[48px] lg:text-[64px] font-black tracking-tight text-light-on-surface text-balance">
@@ -656,7 +832,7 @@ export default function Journal() {
       </section>
 
       {/* BAND 2: THE COVER STORY BROADSHEET (01 // COVER DISPATCH) */}
-      <section className="bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl lg:py-section">
+      <section className="jr-cover-band bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl lg:py-section">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-md">
             <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
@@ -667,7 +843,7 @@ export default function Journal() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
+          <div className="jr-cover-card grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
             {/* Editorial Copy + Lab Audit Spec Table */}
             <div className="lg:col-span-5 p-gutter-md lg:p-gutter-xl border-b lg:border-b-0 lg:border-l border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
               <div className="flex flex-col gap-gutter-md">
@@ -858,7 +1034,7 @@ export default function Journal() {
                   return (
                     <article
                       key={article.slug}
-                      className={`${colSpanClass} flex flex-col justify-between`}
+                      className={`jr-archive-card ${colSpanClass} flex flex-col justify-between`}
                     >
                       <div>
                         <Link
@@ -959,7 +1135,7 @@ export default function Journal() {
                   {ledgerSpread.map((article) => {
                     const isExpanded = expandedSlug === article.slug;
                     return (
-                      <article key={article.slug} className="flex flex-col justify-between">
+                      <article key={article.slug} className="jr-archive-card flex flex-col justify-between">
                         <div>
                           <div className="px-gutter-md py-3 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
                             <span className="font-mono text-headline-md text-light-primary leading-none tabular-nums">
@@ -1097,7 +1273,10 @@ export default function Journal() {
                   })}
                 </div>
 
-                <div className="p-gutter-md bg-dark-surface border border-dark-outline-variant flex items-center justify-between">
+                <div
+                  ref={converterRef}
+                  className="p-gutter-md bg-dark-surface border border-dark-outline-variant flex items-center justify-between"
+                >
                   <div className="flex flex-col">
                     <span className="font-label text-label-sm text-dark-secondary">
                       طول دقیق کفی
@@ -1163,7 +1342,10 @@ export default function Journal() {
                 })}
               </div>
 
-              <div className="border border-dark-outline-variant bg-dark-surface p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md flex-1 justify-between">
+              <div
+                ref={protocolPanelRef}
+                className="border border-dark-outline-variant bg-dark-surface p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md flex-1 justify-between"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-dark-outline-variant">
                   <div className="flex flex-col gap-1">
                     <span dir="ltr" className="font-mono text-mono-sm text-light-inverse-primary">
@@ -1265,9 +1447,9 @@ export default function Journal() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-light-outline-variant bg-light-surface-container-lowest divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-light-outline-variant">
+          <div className="jr-featured-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-light-outline-variant bg-light-surface-container-lowest divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-light-outline-variant">
             {featuredPairs.map((product) => (
-              <div key={product.id} className="flex flex-col justify-between">
+              <div key={product.id} className="jr-featured-pair flex flex-col justify-between">
                 <Link to={`/product/${product.id}`} className="group block">
                   <div className="aspect-[4/3] bg-light-surface-container-low border-b border-light-outline-variant overflow-hidden">
                     <img
@@ -1313,6 +1495,6 @@ export default function Journal() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

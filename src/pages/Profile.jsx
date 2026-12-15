@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { useAuth } from '@/hooks/useAuth';
+import { gsap, isReducedMotion, REDUCED_MOTION_QUERY } from '@/lib/motion';
 
 const EMPTY_ADDRESS_FORM = {
   title: '',
@@ -34,25 +36,76 @@ export default function Profile() {
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [email, setEmail] = useState(user?.email || '');
+  const [syncedUser, setSyncedUser] = useState(user);
   const [saved, setSaved] = useState(false);
+
+  if (user !== syncedUser) {
+    setSyncedUser(user);
+    if (user) {
+      setName(user.name || '');
+      setPhone(user.phone || '');
+      setEmail(user.email || '');
+    }
+  }
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [addrForm, setAddrForm] = useState(EMPTY_ADDRESS_FORM);
+  const sectionRef = useRef(null);
+  const tabContentRef = useRef(null);
+  const hasTabChangedRef = useRef(false);
+
+  useGSAP(
+    () => {
+      if (!isAuthenticated || !user) return;
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.prof-header-card', {
+          opacity: 0,
+          y: 16,
+          duration: 0.45,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+        gsap.from('.prof-tab-bar', {
+          opacity: 0,
+          y: 12,
+          duration: 0.4,
+          delay: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.prof-header-card, .prof-tab-bar', { opacity: 1, y: 0 });
+      });
+    },
+    { scope: sectionRef, dependencies: [isAuthenticated] },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasTabChangedRef.current) {
+        hasTabChangedRef.current = true;
+        return;
+      }
+      if (isReducedMotion() || !tabContentRef.current) return;
+      gsap.fromTo(
+        tabContentRef.current,
+        { opacity: 0.35, y: 10 },
+        { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' },
+      );
+    },
+    { scope: sectionRef, dependencies: [activeTab] },
+  );
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigate('/login', { replace: true, state: { from: '/profile' } });
     }
   }, [isAuthenticated, navigate]);
-
-  useEffect(() => {
-    if (user) {
-      setName(user.name || '');
-      setPhone(user.phone || '');
-      setEmail(user.email || '');
-    }
-  }, [user]);
 
   if (!isAuthenticated || !user) {
     return null;
@@ -113,10 +166,10 @@ export default function Profile() {
   };
 
   return (
-    <section className="py-gutter-xl lg:py-section bg-light-surface-container-low min-h-[calc(100vh-16rem)]">
+    <section ref={sectionRef} className="py-gutter-xl lg:py-section bg-light-surface-container-low min-h-[calc(100vh-16rem)]">
       <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-lg">
         {/* Profile Header */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div className="prof-header-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div className="flex items-center gap-gutter-md">
             <div className="w-14 h-14 rounded-full bg-light-inverse-surface text-light-inverse-on-surface flex items-center justify-center font-title text-title-lg shrink-0">
               {user.name.slice(0, 1)}
@@ -149,7 +202,7 @@ export default function Profile() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+        <div className="prof-tab-bar flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
           <button
             type="button"
             onClick={() => setSearchParams({})}
@@ -196,6 +249,7 @@ export default function Profile() {
           </button>
         </div>
 
+        <div ref={tabContentRef}>
         {/* TAB 1: PROFILE INFO */}
         {activeTab === 'profile' ? (
           <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl">
@@ -570,6 +624,7 @@ export default function Profile() {
             </div>
           </div>
         ) : null}
+        </div>
       </div>
     </section>
   );

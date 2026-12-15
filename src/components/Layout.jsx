@@ -5,6 +5,7 @@ import { siteConfig } from '@/config/site';
 import { CATALOG_PRODUCTS, HERO_MODELS } from '@/data/kicklab';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { gsap, isReducedMotion, ScrollTrigger } from '@/lib/motion';
 
 function formatToman(amount) {
   return `${new Intl.NumberFormat('fa-IR').format(amount)} تومان`;
@@ -36,7 +37,7 @@ function CartDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-light-inverse-surface/50"
+      className="fixed inset-0 z-50 flex justify-end bg-light-inverse-surface/50 kl-backdrop-enter"
       role="dialog"
       aria-modal="true"
       aria-label="سبد خرید"
@@ -44,7 +45,7 @@ function CartDrawer() {
         if (e.target === e.currentTarget) setDrawerOpen(false);
       }}
     >
-      <div className="w-full max-w-md bg-light-surface h-full border-r border-light-outline-variant flex flex-col justify-between">
+      <div className="w-full max-w-md bg-light-surface h-full border-r border-light-outline-variant flex flex-col justify-between kl-drawer-enter-rtl">
         <div className="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between bg-light-surface-container-lowest">
           <div className="flex items-center gap-gutter-sm">
             <span className="font-title text-title-lg text-light-on-surface">سبد خرید</span>
@@ -230,7 +231,7 @@ function SearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-gutter-md bg-light-inverse-surface/50"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-gutter-md bg-light-inverse-surface/50 kl-backdrop-enter"
       role="dialog"
       aria-modal="true"
       aria-label="جستجوی کتونی"
@@ -238,7 +239,7 @@ function SearchModal() {
         if (e.target === e.currentTarget) setSearchOpen(false);
       }}
     >
-      <div className="w-full max-w-2xl bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+      <div className="w-full max-w-2xl bg-light-surface border border-light-outline-variant rounded-md overflow-hidden kl-modal-enter">
         <div className="p-gutter-md border-b border-light-outline-variant bg-light-surface-container-lowest flex items-center gap-gutter-sm">
           <span className="material-symbols-outlined text-light-secondary" aria-hidden="true">
             search
@@ -320,6 +321,9 @@ export default function Layout({ children }) {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const userDropdownRef = useRef(null);
+  const routeBarRef = useRef(null);
+  const cartBadgeRef = useRef(null);
+  const prevCartCountRef = useRef(totalCount);
   const { pathname, hash } = useLocation();
   const isCategoryRoute = pathname === '/category' || pathname === '/categories';
   const isVaultRoute = pathname === '/rare-collections' || pathname === '/vault';
@@ -360,6 +364,39 @@ export default function Layout({ children }) {
     window.scrollTo({ top: 0 });
   }, [pathname, hash]);
 
+  useEffect(() => {
+    const bar = routeBarRef.current;
+    if (!bar || isReducedMotion()) return undefined;
+    gsap.killTweensOf(bar);
+    const tl = gsap.timeline();
+    tl.fromTo(
+      bar,
+      { scaleX: 0, opacity: 1, transformOrigin: 'right center' },
+      { scaleX: 1, duration: 0.36, ease: 'power3.out' },
+    ).to(bar, { opacity: 0, duration: 0.22, ease: 'power1.out' });
+
+    const refreshId = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 180);
+
+    return () => {
+      tl.kill();
+      window.clearTimeout(refreshId);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    const badge = cartBadgeRef.current;
+    if (totalCount > prevCartCountRef.current && badge && !isReducedMotion()) {
+      gsap.fromTo(
+        badge,
+        { scale: 1.35 },
+        { scale: 1, duration: 0.38, ease: 'back.out(2.2)', clearProps: 'transform' },
+      );
+    }
+    prevCartCountRef.current = totalCount;
+  }, [totalCount]);
+
   return (
     <div
       className={
@@ -371,6 +408,11 @@ export default function Layout({ children }) {
       lang="fa"
     >
       <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+        <div
+          ref={routeBarRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-light-primary opacity-0"
+        />
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl h-16 lg:h-20 flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
           <Link to="/" className="flex items-center gap-gutter-sm shrink-0">
             <img
@@ -544,15 +586,16 @@ export default function Layout({ children }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="سبد خرید"
-              className="inline-flex items-center justify-center gap-gutter-xs lg:gap-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface px-3 lg:px-gutter-md h-10 lg:h-auto lg:py-2 rounded font-label text-label-md lg:text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface transition-colors duration-state-change ease-state-change"
+              className="kl-press inline-flex items-center justify-center gap-gutter-xs lg:gap-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface px-3 lg:px-gutter-md h-10 lg:h-auto lg:py-2 rounded font-label text-label-md lg:text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface transition-colors duration-state-change ease-state-change"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 shopping_bag
               </span>
               <span className="hidden lg:inline">سبد خرید</span>
               <span
+                ref={cartBadgeRef}
                 id="cart-count"
-                className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-1.5 py-0.5 rounded-sm tabular-nums"
+                className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-1.5 py-0.5 rounded-sm tabular-nums inline-block"
               >
                 {totalCount}
               </span>
@@ -562,7 +605,9 @@ export default function Layout({ children }) {
       </header>
 
       <main id="top" className="flex-1">
-        {children}
+        <div key={pathname} className="kl-route-enter">
+          {children}
+        </div>
       </main>
 
       {/* FOOTER: Dark Vault on /rare-collections, otherwise Desktop 4-col & Mobile 2-col */}
@@ -685,7 +730,7 @@ export default function Layout({ children }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-50 bg-light-inverse-surface text-light-inverse-on-surface border border-dark-outline-variant rounded-md px-gutter-md py-3 flex items-center justify-between gap-gutter-sm"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-50 bg-light-inverse-surface text-light-inverse-on-surface border border-dark-outline-variant rounded-md px-gutter-md py-3 flex items-center justify-between gap-gutter-sm kl-toast-enter"
         >
           <div className="flex items-center gap-gutter-sm min-w-0">
             <span className="material-symbols-outlined text-light-inverse-primary text-title-md shrink-0" aria-hidden="true">

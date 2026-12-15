@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
 import { IMAGES, VAULT_ITEMS, VAULT_MATERIALS } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement, ScrollTrigger } from '@/lib/motion';
 
 function formatCountdown(totalSeconds) {
   const hrs = Math.floor(totalSeconds / 3600);
@@ -23,12 +25,187 @@ export default function RareCollections() {
   const [sourcingQuery, setSourcingQuery] = useState('');
   const [sourcingSubmitted, setSourcingSubmitted] = useState(false);
 
+  const pageRef = useRef(null);
+  const heroTagRef = useRef(null);
+  const uvBeamRef = useRef(null);
+  const ambientGlowRef = useRef(null);
+  const heroSectionRef = useRef(null);
+  const hasFilterChangedRef = useRef(false);
+
   useEffect(() => {
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 4 * 3600 + 18 * 60 + 32));
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        tl.from('.rv-hero-header', {
+          opacity: 0,
+          y: 16,
+          duration: 0.48,
+          clearProps: 'transform,opacity',
+        })
+          .from(
+            '.rv-hero-media',
+            {
+              opacity: 0,
+              scale: 0.96,
+              duration: 0.62,
+              clearProps: 'transform,opacity',
+            },
+            0.08,
+          )
+          .from(
+            '.rv-hero-img',
+            {
+              scale: 1.09,
+              duration: 0.85,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0.08,
+          )
+          .from(
+            '.rv-hero-copy',
+            {
+              opacity: 0,
+              y: 14,
+              duration: 0.45,
+              stagger: 0.07,
+              clearProps: 'transform,opacity',
+            },
+            0.14,
+          );
+
+        const stopTag = scrambleMonoElement(heroTagRef.current, 'THE MIDNIGHT VAULT // ARCHIVE 03', {
+          duration: 0.55,
+        });
+
+        // UV 365nm sweep across Vault Materials section
+        gsap.from('.rv-material-card', {
+          opacity: 0,
+          y: 22,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '#vault-materials',
+            start: 'top 84%',
+            once: true,
+            onEnter: () => {
+              if (uvBeamRef.current) {
+                gsap.fromTo(
+                  uvBeamRef.current,
+                  { xPercent: -100, opacity: 0.9 },
+                  { xPercent: 220, opacity: 0, duration: 0.95, ease: 'power2.inOut' },
+                );
+              }
+            },
+          },
+        });
+
+        gsap.from('.rv-archive-card', {
+          opacity: 0,
+          y: 24,
+          scale: 0.97,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '#vault-archive',
+            start: 'top 82%',
+            once: true,
+          },
+        });
+
+        // Ambient rim aura paused offscreen & hidden tab
+        const glowEl = ambientGlowRef.current;
+        const heroEl = heroSectionRef.current;
+        let observer;
+        let ambientTween;
+        const syncAmbient = () => {
+          if (!ambientTween) return;
+          if (isReducedMotion() || document.hidden || !onscreen) {
+            ambientTween.pause();
+          } else {
+            ambientTween.resume();
+          }
+        };
+        let onscreen = false;
+
+        if (glowEl && heroEl) {
+          ambientTween = gsap.to(glowEl, {
+            scale: 1.08,
+            opacity: 0.48,
+            duration: 3.6,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            paused: true,
+          });
+          observer = new IntersectionObserver(([entry]) => {
+            onscreen = entry.isIntersecting;
+            syncAmbient();
+          });
+          observer.observe(heroEl);
+          document.addEventListener('visibilitychange', syncAmbient);
+        }
+
+        return () => {
+          stopTag();
+          observer?.disconnect();
+          document.removeEventListener('visibilitychange', syncAmbient);
+          ambientTween?.kill();
+        };
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.rv-hero-header, .rv-hero-media, .rv-hero-copy, .rv-material-card, .rv-archive-card', {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        });
+      });
+    },
+    { scope: pageRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasFilterChangedRef.current) {
+        hasFilterChangedRef.current = true;
+        return undefined;
+      }
+      const rafId = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+      if (isReducedMotion()) return () => window.cancelAnimationFrame(rafId);
+      const cards = pageRef.current?.querySelectorAll('.rv-archive-card');
+      if (cards?.length) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 14, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.3,
+            stagger: 0.05,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+      return () => window.cancelAnimationFrame(rafId);
+    },
+    { scope: pageRef, dependencies: [activeFilter] },
+  );
 
   const timerText = formatCountdown(secondsLeft);
 
@@ -46,13 +223,25 @@ export default function RareCollections() {
   };
 
   return (
-    <div className="bg-dark-background text-dark-on-surface">
+    <div ref={pageRef} className="bg-dark-background text-dark-on-surface">
       {/* SECTION 1: THE MIDNIGHT VAULT HERO SPOTLIGHT */}
-      <section className="py-gutter-lg lg:py-section bg-dark-surface border-b border-dark-outline-variant">
-        <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-xl">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-xs lg:gap-gutter-md lg:pb-gutter-lg lg:border-b lg:border-dark-outline-variant">
+      <section
+        ref={heroSectionRef}
+        className="relative overflow-hidden py-gutter-lg lg:py-section bg-dark-surface border-b border-dark-outline-variant"
+      >
+        <div
+          ref={ambientGlowRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-1/3 w-[440px] h-[440px] rounded-full bg-dark-primary-container/25 blur-3xl opacity-25 will-change-transform"
+        />
+        <div className="relative max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-xl">
+          <div className="rv-hero-header flex flex-col md:flex-row md:items-end justify-between gap-gutter-xs lg:gap-gutter-md lg:pb-gutter-lg lg:border-b lg:border-dark-outline-variant">
             <div className="flex flex-col gap-gutter-xs">
-              <span dir="ltr" className="hidden lg:inline font-mono text-mono-sm text-dark-primary">
+              <span
+                ref={heroTagRef}
+                dir="ltr"
+                className="hidden lg:inline font-mono text-mono-sm text-dark-primary"
+              >
                 THE MIDNIGHT VAULT // ARCHIVE 03
               </span>
               <span dir="ltr" className="lg:hidden font-mono text-mono-sm text-dark-primary">
@@ -82,16 +271,16 @@ export default function RareCollections() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
             {/* Desktop Copy */}
             <div className="hidden lg:flex lg:col-span-5 flex-col items-start gap-gutter-md">
-              <span className="font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container px-2.5 py-1 rounded-sm">
+              <span className="rv-hero-copy font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container px-2.5 py-1 rounded-sm">
                 تعداد محدود • فقط ۲ جفت
               </span>
-              <h2 className="font-display text-display-md text-dark-on-surface text-balance">
+              <h2 className="rv-hero-copy font-display text-display-md text-dark-on-surface text-balance">
                 نسخه‌های پرفورمنس و سالن برای بازی بی‌نقص
               </h2>
-              <p className="font-body text-body-lg text-dark-secondary text-pretty">
+              <p className="rv-hero-copy font-body text-body-lg text-dark-secondary text-pretty">
                 طراحی‌شده برای شتاب ناگهانی، حمایت کامل از مچ پا و کنترل کامل در تغییر جهت‌های سریع زمین بسکتبال و کلکسیون‌های شخصی.
               </p>
-              <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <div className="rv-hero-copy flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
                 <button
                   type="button"
                   onClick={() =>
@@ -104,10 +293,10 @@ export default function RareCollections() {
                       size: '42',
                     })
                   }
-                  className="inline-flex items-center justify-center gap-gutter-sm bg-dark-primary-container text-dark-on-primary-container hover:bg-light-primary px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+                  className="kl-press kl-arrow-nudge-trigger inline-flex items-center justify-center gap-gutter-sm bg-dark-primary-container text-dark-on-primary-container hover:bg-light-primary px-gutter-lg py-3 rounded font-label text-label-lg"
                 >
                   <span>رزرو و خرید فوری</span>
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
                     arrow_back
                   </span>
                 </button>
@@ -121,11 +310,11 @@ export default function RareCollections() {
             </div>
 
             {/* Hero Image */}
-            <div className="lg:col-span-7 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md overflow-hidden aspect-[4/3] lg:aspect-[16/10] relative">
+            <div className="rv-hero-media lg:col-span-7 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md overflow-hidden aspect-[4/3] lg:aspect-[16/10] relative">
               <img
                 src={IMAGES.vaultBasketballPro}
                 alt="کلکسیون کمیاب بسکتبال کیک‌لب"
-                className="w-full h-full object-cover"
+                className="rv-hero-img w-full h-full object-cover will-change-transform"
               />
               <span className="lg:hidden absolute top-3 right-3 font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container px-2 py-0.5 rounded-sm">
                 فقط ۲ جفت
@@ -148,9 +337,14 @@ export default function RareCollections() {
       {/* SECTION 2: WHAT MAKES THESE RELEASES RARE & MATERIALS BREAKDOWN */}
       <section
         id="vault-materials"
-        className="py-gutter-xl lg:py-section bg-dark-surface-container-lowest border-b border-dark-outline-variant"
+        className="relative overflow-hidden py-gutter-xl lg:py-section bg-dark-surface-container-lowest border-b border-dark-outline-variant"
       >
-        <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-xl">
+        <div
+          ref={uvBeamRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-dark-primary/15 to-transparent opacity-0"
+        />
+        <div className="relative max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-xl">
           {/* Desktop Header + Prose */}
           <div className="hidden lg:grid grid-cols-12 gap-gutter-xl items-start">
             <div className="col-span-5 flex flex-col gap-gutter-xs">
@@ -185,7 +379,7 @@ export default function RareCollections() {
           {/* Desktop 3-Column Architectural Hairline Material Specs */}
           <div className="hidden md:grid grid-cols-3 divide-x divide-x-reverse divide-dark-outline-variant border-y border-dark-outline-variant">
             {VAULT_MATERIALS.map((mat) => (
-              <div key={mat.code} className="py-gutter-lg px-gutter-lg flex flex-col gap-gutter-sm">
+              <div key={mat.code} className="rv-material-card py-gutter-lg px-gutter-lg flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-mono-md text-dark-primary">{mat.code}</span>
                   <span className="material-symbols-outlined text-dark-primary" aria-hidden="true">
@@ -267,10 +461,14 @@ export default function RareCollections() {
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change"
+                className="rv-archive-card kl-card-interactive group bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md overflow-hidden flex flex-col h-full"
               >
                 <div className="relative aspect-[16/10] bg-dark-surface-container-lowest overflow-hidden">
-                  <img src={item.img} alt={item.alt} className="w-full h-full object-cover" />
+                  <img
+                    src={item.img}
+                    alt={item.alt}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
+                  />
                   <span className="hidden lg:inline-block absolute top-3 right-3 font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container px-2.5 py-1 rounded-sm">
                     {item.stockBadge}
                   </span>

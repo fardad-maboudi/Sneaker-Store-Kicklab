@@ -1,5 +1,10 @@
 /* KICKLAB — Storefront Layout & Motion Details */
 
+main,
+section {
+  overflow-x: clip;
+}
+
 details > summary::-webkit-details-marker {
   display: none;
 }
@@ -9,5 +14,281 @@ details[open] > summary .kl-faq-chevron {
 }
 
 .kl-faq-chevron {
-  transition: transform 150ms ease-out;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Smooth GPU-composited Accordion Content Reveal */
+@keyframes kl-details-open {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+details[open] > :not(summary) {
+  animation: kl-details-open 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Tactile Press & Micro-interaction Primitives */
+.kl-press {
+  transition:
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.kl-press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kl-card-interactive {
+    transition:
+      transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 150ms ease-out;
+  }
+
+  .kl-card-interactive:hover {
+    transform: translateY(-3px);
+  }
+
+  .kl-arrow-nudge-trigger:hover .kl-arrow-nudge-rtl {
+    transform: translateX(-4px);
+  }
+
+  .kl-arrow-nudge-trigger:hover .kl-arrow-nudge-diag {
+    transform: translate(-3px, -3px);
+  }
+}
+
+.kl-arrow-nudge-rtl,
+.kl-arrow-nudge-diag {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Overlays: Drawer, Modal, Toast (Off-Main-Thread Compositor Entry) */
+@keyframes kl-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kl-drawer-in-rtl {
+  from {
+    opacity: 0.85;
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kl-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kl-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kl-cart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.26);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kl-backdrop-enter {
+  animation: kl-backdrop-in 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.kl-drawer-enter-rtl {
+  animation: kl-drawer-in-rtl 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.kl-modal-enter {
+  animation: kl-modal-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.kl-toast-enter {
+  animation: kl-toast-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.kl-cart-pop {
+  animation: kl-cart-pop 340ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Marquee Track (Infinite Linear Composite Motion, Pauses on Hover/Focus) */
+@keyframes kl-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kl-marquee-viewport {
+  overflow: hidden;
+  direction: ltr;
+}
+
+.kl-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: kl-marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.kl-marquee-viewport:hover .kl-marquee-track,
+.kl-marquee-viewport:focus-within .kl-marquee-track,
+.kl-marquee-viewport[data-paused="true"] .kl-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Lab & UV Inspection Scan Line (One-shot transform sweep) */
+@keyframes kl-scan-pass {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.kl-scan-beam {
+  animation: kl-scan-pass 680ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Live Beacon Pulse (LIVE NOW / GPS / Vault Status) */
+@keyframes kl-beacon-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.95);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.kl-beacon-ring {
+  animation: kl-beacon-ring 2.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+/* Route View Reveal */
+@keyframes kl-route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kl-route-enter {
+  animation: kl-route-enter 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Validation Error Shake */
+@keyframes kl-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40% {
+    transform: translate3d(6px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  80% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+.kl-shake {
+  animation: kl-shake 340ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Reduced Motion Override: Keep Calm Opacity Only, Kill Infinite/Transform Loops */
+@media (prefers-reduced-motion: reduce) {
+  .kl-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .kl-marquee-clone {
+    display: none !important;
+  }
+
+  .kl-beacon-ring,
+  .kl-scan-beam,
+  .kl-cart-pop,
+  .kl-shake {
+    animation: none !important;
+  }
+
+  .kl-drawer-enter-rtl,
+  .kl-modal-enter,
+  .kl-toast-enter,
+  .kl-route-enter,
+  details[open] > :not(summary) {
+    animation: kl-backdrop-in 180ms ease-out both !important;
+  }
+
+  .kl-card-interactive:hover,
+  .kl-press:active,
+  .kl-arrow-nudge-trigger:hover .kl-arrow-nudge-rtl,
+  .kl-arrow-nudge-trigger:hover .kl-arrow-nudge-diag {
+    transform: none !important;
+  }
 }

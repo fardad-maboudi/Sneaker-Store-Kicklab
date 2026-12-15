@@ -1,6 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
 import { IMAGES } from '@/data/kicklab';
+import {
+  animateNumericCounter,
+  gsap,
+  isReducedMotion,
+  REDUCED_MOTION_QUERY,
+  scrambleMonoElement,
+} from '@/lib/motion';
 
 const FAQ_FILTERS = [
   { id: 'all', labelDesktop: 'همه', labelMobile: 'همه' },
@@ -78,6 +86,154 @@ export default function Contact() {
   const [faqCat, setFaqCat] = useState('all');
   const [faqQuery, setFaqQuery] = useState('');
 
+  const pageRef = useRef(null);
+  const aboutTagRef = useRef(null);
+  const kpiArchiveDesktopRef = useRef(null);
+  const kpiAuthDesktopRef = useRef(null);
+  const kpiExchangeDesktopRef = useRef(null);
+  const kpiArchiveMobileRef = useRef(null);
+  const kpiAuthMobileRef = useRef(null);
+  const kpiExchangeMobileRef = useRef(null);
+  const hasFaqFilteredRef = useRef(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        heroTl
+          .from('.cnt-hero-copy', {
+            opacity: 0,
+            y: 16,
+            duration: 0.48,
+            stagger: 0.065,
+            clearProps: 'transform,opacity',
+          })
+          .from(
+            '.cnt-hero-media',
+            {
+              opacity: 0,
+              scale: 0.97,
+              duration: 0.6,
+              clearProps: 'transform,opacity',
+            },
+            0.08,
+          )
+          .from(
+            '.cnt-hero-img',
+            {
+              scale: 1.08,
+              duration: 0.8,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0.08,
+          );
+
+        const stopTag = scrambleMonoElement(aboutTagRef.current, 'ABOUT KICKLAB // TEHRAN BOUTIQUE', {
+          duration: 0.5,
+        });
+
+        animateNumericCounter(kpiArchiveDesktopRef.current, {
+          end: 1200,
+          prefix: '+',
+          persian: true,
+        });
+        animateNumericCounter(kpiAuthDesktopRef.current, {
+          end: 100,
+          suffix: '٪',
+          persian: true,
+          useGrouping: false,
+          delay: 0.08,
+        });
+        animateNumericCounter(kpiExchangeDesktopRef.current, {
+          end: 72,
+          suffix: 'h',
+          persian: true,
+          useGrouping: false,
+          delay: 0.16,
+        });
+
+        animateNumericCounter(kpiArchiveMobileRef.current, {
+          end: 1200,
+          prefix: '+',
+          persian: true,
+        });
+        animateNumericCounter(kpiAuthMobileRef.current, {
+          end: 100,
+          suffix: '٪',
+          persian: true,
+          useGrouping: false,
+          delay: 0.08,
+        });
+        animateNumericCounter(kpiExchangeMobileRef.current, {
+          end: 72,
+          suffix: 'h',
+          persian: true,
+          useGrouping: false,
+          delay: 0.16,
+        });
+
+        gsap.from('.cnt-channel-row', {
+          opacity: 0,
+          x: 18,
+          duration: 0.42,
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '#contact-section', start: 'top 84%', once: true },
+        });
+
+        gsap.from('.cnt-form-card', {
+          opacity: 0,
+          y: 20,
+          duration: 0.52,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: '#contact-section', start: 'top 84%', once: true },
+        });
+
+        return () => stopTag();
+      });
+
+      mm.add(REDUCED_MOTION_QUERY, () => {
+        gsap.set('.cnt-hero-copy, .cnt-hero-media, .cnt-channel-row, .cnt-form-card', {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+        });
+      });
+    },
+    { scope: pageRef },
+  );
+
+  useGSAP(
+    () => {
+      if (!hasFaqFilteredRef.current) {
+        hasFaqFilteredRef.current = true;
+        return;
+      }
+      if (isReducedMotion()) return;
+      const rows = pageRef.current?.querySelectorAll('.cnt-faq-row');
+      if (!rows?.length) return;
+      gsap.fromTo(
+        rows,
+        { opacity: 0, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.25,
+          stagger: 0.035,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        },
+      );
+    },
+    { scope: pageRef, dependencies: [faqCat, faqQuery] },
+  );
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) return;
@@ -99,7 +255,7 @@ export default function Contact() {
   }, [faqCat, faqQuery]);
 
   return (
-    <>
+    <div ref={pageRef}>
       {/* SECTION 1: ABOUT US (درباره کیک‌لب) */}
       <section className="bg-light-surface border-b border-light-outline-variant py-gutter-lg lg:py-section">
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-xl items-center">
@@ -123,15 +279,15 @@ export default function Contact() {
             </p>
             <div className="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
               <div className="flex flex-col">
-                <span className="font-mono text-title-lg text-light-primary tabular-nums">+۱,۲۰۰</span>
+                <span ref={kpiArchiveMobileRef} className="font-mono text-title-lg text-light-primary tabular-nums">+۱,۲۰۰</span>
                 <span className="font-label text-label-sm text-light-secondary">مدل آرشیو</span>
               </div>
               <div className="flex flex-col">
-                <span className="font-mono text-title-lg text-light-on-surface tabular-nums">۱۰۰٪</span>
+                <span ref={kpiAuthMobileRef} className="font-mono text-title-lg text-light-on-surface tabular-nums">۱۰۰٪</span>
                 <span className="font-label text-label-sm text-light-secondary">اصالت QR</span>
               </div>
               <div className="flex flex-col">
-                <span className="font-mono text-title-lg text-light-on-surface tabular-nums">۷۲h</span>
+                <span ref={kpiExchangeMobileRef} className="font-mono text-title-lg text-light-on-surface tabular-nums">۷۲h</span>
                 <span className="font-label text-label-sm text-light-secondary">تعویض سایز</span>
               </div>
             </div>
@@ -139,7 +295,7 @@ export default function Contact() {
 
           {/* Desktop Copy */}
           <div className="hidden lg:flex lg:col-span-7 flex-col gap-gutter-md">
-            <div className="flex items-center gap-gutter-xs text-light-secondary">
+            <div className="cnt-hero-copy flex items-center gap-gutter-xs text-light-secondary">
               <Link to="/" className="font-label text-label-md hover:text-light-on-surface">
                 خانه
               </Link>
@@ -151,42 +307,42 @@ export default function Contact() {
               </span>
             </div>
 
-            <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+            <span ref={aboutTagRef} dir="ltr" className="cnt-hero-copy font-mono text-mono-sm text-light-primary">
               ABOUT KICKLAB // TEHRAN BOUTIQUE
             </span>
-            <h1 className="font-display text-display-md text-light-on-surface text-balance">
+            <h1 className="cnt-hero-copy font-display text-display-md text-light-on-surface text-balance">
               آرشیو تخصصی کتونی اورجینال؛ از آزمایشگاه اصالت تا استایل خیابانی
             </h1>
-            <p className="font-body text-body-lg text-light-secondary max-w-prose text-pretty">
+            <p className="cnt-hero-copy font-body text-body-lg text-light-secondary max-w-prose text-pretty">
               کیک‌لب (KICKLAB) از سال ۱۴۰۰ با هدف ایجاد یک مرجع شفاف و تخصصی برای کلکسیونرها و علاقه‌مندان به اسنیکرهای اورجینال در تهران تأسیس شد. ما بدون واسطه و با تست کارشناسی ۵ مرحله‌ای، تنها مدل‌هایی را عرضه می‌کنیم که از نظر متریال و اصالت ۱۰۰٪ تایید شده باشند.
             </p>
 
-            <div className="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <div className="cnt-hero-copy grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-display-md text-light-primary tabular-nums">+۱,۲۰۰</span>
+                <span ref={kpiArchiveDesktopRef} className="font-mono text-display-md text-light-primary tabular-nums">+۱,۲۰۰</span>
                 <span className="font-label text-label-md text-light-secondary">
                   مدل آرشیو و تاییدشده
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-display-md text-light-on-surface tabular-nums">۱۰۰٪</span>
+                <span ref={kpiAuthDesktopRef} className="font-mono text-display-md text-light-on-surface tabular-nums">۱۰۰٪</span>
                 <span className="font-label text-label-md text-light-secondary">
                   تضمین اصالت با پلمپ QR
                 </span>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-mono text-display-md text-light-on-surface tabular-nums">۷۲h</span>
+                <span ref={kpiExchangeDesktopRef} className="font-mono text-display-md text-light-on-surface tabular-nums">۷۲h</span>
                 <span className="font-label text-label-md text-light-secondary">مهلت تعویض سایز</span>
               </div>
             </div>
           </div>
 
           {/* Desktop Image */}
-          <div className="hidden lg:block lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md overflow-hidden aspect-[4/3]">
+          <div className="cnt-hero-media hidden lg:block lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md overflow-hidden aspect-[4/3]">
             <img
               src={IMAGES.lookbookSamba}
               alt="شوروم و استایل خیابانی کیک‌لب"
-              className="w-full h-full object-cover"
+              className="cnt-hero-img w-full h-full object-cover will-change-transform"
             />
           </div>
         </div>
@@ -207,7 +363,7 @@ export default function Contact() {
             </div>
 
             <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant">
-              <div className="p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
+              <div className="cnt-channel-row p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
                 <span
                   className="material-symbols-outlined text-title-md lg:text-title-lg text-light-primary shrink-0 mt-0.5"
                   aria-hidden="true"
@@ -230,7 +386,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              <div className="p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
+              <div className="cnt-channel-row p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
                 <span
                   className="material-symbols-outlined text-title-md lg:text-title-lg text-light-primary shrink-0 mt-0.5"
                   aria-hidden="true"
@@ -253,7 +409,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              <div className="p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
+              <div className="cnt-channel-row p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
                 <span
                   className="material-symbols-outlined text-title-md lg:text-title-lg text-light-primary shrink-0 mt-0.5"
                   aria-hidden="true"
@@ -276,7 +432,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              <div className="p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
+              <div className="cnt-channel-row p-gutter-md flex items-start gap-gutter-sm lg:gap-gutter-md">
                 <span
                   className="material-symbols-outlined text-title-md lg:text-title-lg text-light-primary shrink-0 mt-0.5"
                   aria-hidden="true"
@@ -298,11 +454,17 @@ export default function Contact() {
             </div>
 
             {/* Dark Location Card (Desktop) */}
-            <div className="hidden lg:flex bg-light-inverse-surface text-light-inverse-on-surface rounded-md p-gutter-md items-center justify-between gap-gutter-md">
+            <div className="cnt-channel-row hidden lg:flex bg-light-inverse-surface text-light-inverse-on-surface rounded-md p-gutter-md items-center justify-between gap-gutter-md">
               <div className="flex flex-col gap-1">
-                <span dir="ltr" className="font-mono text-mono-sm text-light-inverse-primary">
-                  GPS // 35.7925° N, 51.4258° E
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="kl-beacon-ring absolute inline-flex h-full w-full rounded-full bg-light-primary" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-light-primary" />
+                  </span>
+                  <span dir="ltr" className="font-mono text-mono-sm text-light-inverse-primary">
+                    GPS // 35.7925° N, 51.4258° E
+                  </span>
+                </div>
                 <span className="font-body text-body-sm text-dark-secondary">
                   دسترسی آسان از ایستگاه مترو تجریش + پارکینگ اختصاصی مجتمع
                 </span>
@@ -314,7 +476,7 @@ export default function Contact() {
           </div>
 
           {/* Direct Message & Sourcing Request Form (7 cols) */}
-          <div className="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-lg">
+          <div className="cnt-form-card lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-md lg:gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs">
               <span dir="ltr" className="hidden lg:inline font-mono text-mono-sm text-light-primary">
                 02 // SEND A MESSAGE
@@ -398,13 +560,13 @@ export default function Contact() {
 
               <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-gutter-sm lg:gap-gutter-md pt-gutter-xs">
                 {formSubmitted ? (
-                  <span role="status" className="font-label text-label-sm lg:text-label-md text-light-primary">
+                  <span role="status" className="kl-modal-enter font-label text-label-sm lg:text-label-md text-light-primary">
                     پیام شما با موفقیت ثبت شد؛ همکاران ما به‌زودی تماس می‌گیرند.
                   </span>
                 ) : null}
                 <button
                   type="submit"
-                  className="w-full lg:w-auto inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-xl py-2.5 lg:py-3 rounded font-label text-label-lg lg:mr-auto transition-colors duration-state-change ease-state-change"
+                  className="kl-press w-full lg:w-auto inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-xl py-2.5 lg:py-3 rounded font-label text-label-lg lg:mr-auto"
                 >
                   <span>ارسال پیام</span>
                   <span className="hidden lg:inline material-symbols-outlined text-title-md" aria-hidden="true">
@@ -508,7 +670,7 @@ export default function Contact() {
                 <details
                   key={item.id}
                   open={item.defaultOpen}
-                  className={item.desktopOnly ? 'hidden lg:block p-gutter-lg' : 'p-gutter-md lg:p-gutter-lg'}
+                  className={`cnt-faq-row ${item.desktopOnly ? 'hidden lg:block p-gutter-lg' : 'p-gutter-md lg:p-gutter-lg'}`}
                 >
                   <summary className="flex items-center justify-between gap-gutter-sm lg:gap-gutter-md cursor-pointer list-none font-title text-title-md lg:text-title-lg text-light-on-surface">
                     <span className="lg:hidden">{item.questionMobile || item.question}</span>
@@ -536,6 +698,6 @@ export default function Contact() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
