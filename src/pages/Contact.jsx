@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
+import FaqAccordionItem from '@/components/FaqAccordionItem';
 import { IMAGES } from '@/data/kicklab';
 import {
   animateNumericCounter,
@@ -667,32 +668,25 @@ export default function Contact() {
               </div>
             ) : (
               filteredFaqs.map((item) => (
-                <details
+                <FaqAccordionItem
                   key={item.id}
-                  open={item.defaultOpen}
+                  defaultOpen={item.defaultOpen}
                   className={`cnt-faq-row ${item.desktopOnly ? 'hidden lg:block p-gutter-lg' : 'p-gutter-md lg:p-gutter-lg'}`}
+                  summaryClassName="font-title text-title-md lg:text-title-lg text-light-on-surface"
+                  question={
+                    <>
+                      <span className="lg:hidden">{item.questionMobile || item.question}</span>
+                      <span className="hidden lg:inline">{item.question}</span>
+                    </>
+                  }
                 >
-                  <summary className="flex items-center justify-between gap-gutter-sm lg:gap-gutter-md cursor-pointer list-none font-title text-title-md lg:text-title-lg text-light-on-surface">
-                    <span className="lg:hidden">{item.questionMobile || item.question}</span>
-                    <span className="hidden lg:inline">{item.question}</span>
-                    <span
-                      className={
-                        item.defaultOpen
-                          ? 'material-symbols-outlined text-light-primary shrink-0'
-                          : 'material-symbols-outlined text-light-on-surface shrink-0'
-                      }
-                      aria-hidden="true"
-                    >
-                      expand_more
-                    </span>
-                  </summary>
-                  <p className="lg:hidden font-body text-body-sm text-light-secondary mt-gutter-sm text-pretty">
+                  <p className="lg:hidden font-body text-body-sm text-light-secondary pt-gutter-sm text-pretty">
                     {item.answerMobile || item.answerDesktop}
                   </p>
-                  <p className="hidden lg:block font-body text-body-md text-light-secondary mt-gutter-sm text-pretty max-w-prose">
+                  <p className="hidden lg:block font-body text-body-md text-light-secondary pt-gutter-sm text-pretty max-w-prose">
                     {item.answerDesktop}
                   </p>
-                </details>
+                </FaqAccordionItem>
               ))
             )}
           </div>

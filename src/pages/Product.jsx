@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
+import FaqAccordionItem from '@/components/FaqAccordionItem';
 import { CATALOG_PRODUCTS, EU_CM_MAP, getProductDetail } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
 import {
@@ -872,20 +873,17 @@ function ProductView({ product }) {
 
           <div className="lg:col-span-8 divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
             {product.qa.map((item) => (
-              <details key={item.question} open={item.defaultOpen} className="py-gutter-md group">
-                <summary className="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-title text-title-md text-light-on-surface">
-                  <span>{item.question}</span>
-                  <span
-                    className="material-symbols-outlined text-light-primary shrink-0 group-open:rotate-180 transition-transform duration-state-change"
-                    aria-hidden="true"
-                  >
-                    expand_more
-                  </span>
-                </summary>
-                <p className="font-body text-body-md text-light-secondary mt-gutter-sm text-pretty">
+              <FaqAccordionItem
+                key={item.question}
+                defaultOpen={item.defaultOpen}
+                className="py-gutter-md"
+                summaryClassName="font-title text-title-md text-light-on-surface"
+                question={item.question}
+              >
+                <p className="font-body text-body-md text-light-secondary pt-gutter-sm text-pretty">
                   {item.answer}
                 </p>
-              </details>
+              </FaqAccordionItem>
             ))}
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
+import FaqAccordionItem from '@/components/FaqAccordionItem';
 import { FAQ_ITEMS, JOURNAL_ARTICLES } from '@/data/kicklab';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
@@ -150,22 +151,17 @@ export default function JournalFaqSection() {
 
             <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
               {FAQ_ITEMS.map((item) => (
-                <details key={item.questionDesktop} open={item.defaultOpen} className="py-gutter-md">
-                  <summary className="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-title text-title-md text-light-on-surface">
-                    <span>{item.questionDesktop}</span>
-                    <span
-                      className={`material-symbols-outlined kl-faq-chevron shrink-0 ${
-                        item.defaultOpen ? 'text-light-primary' : 'text-light-on-surface'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      expand_more
-                    </span>
-                  </summary>
-                  <p className="font-body text-body-sm text-light-secondary mt-gutter-sm text-pretty">
+                <FaqAccordionItem
+                  key={item.questionDesktop}
+                  defaultOpen={item.defaultOpen}
+                  className="py-gutter-md"
+                  summaryClassName="font-title text-title-md text-light-on-surface"
+                  question={item.questionDesktop}
+                >
+                  <p className="font-body text-body-sm text-light-secondary pt-gutter-sm text-pretty">
                     {item.answerDesktop}
                   </p>
-                </details>
+                </FaqAccordionItem>
               ))}
             </div>
           </div>
@@ -220,22 +216,17 @@ export default function JournalFaqSection() {
 
           <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
             {FAQ_ITEMS.map((item) => (
-              <details key={item.questionMobile} open={item.defaultOpen} className="py-gutter-md">
-                <summary className="flex items-center justify-between gap-gutter-sm cursor-pointer list-none font-title text-title-md text-light-on-surface">
-                  <span>{item.questionMobile}</span>
-                  <span
-                    className={`material-symbols-outlined kl-faq-chevron shrink-0 ${
-                      item.defaultOpen ? 'text-light-primary' : 'text-light-on-surface'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    expand_more
-                  </span>
-                </summary>
-                <p className="font-body text-body-sm text-light-secondary mt-gutter-sm">
+              <FaqAccordionItem
+                key={item.questionMobile}
+                defaultOpen={item.defaultOpen}
+                className="py-gutter-md"
+                summaryClassName="font-title text-title-md text-light-on-surface"
+                question={item.questionMobile}
+              >
+                <p className="font-body text-body-sm text-light-secondary pt-gutter-sm">
                   {item.answerMobile}
                 </p>
-              </details>
+              </FaqAccordionItem>
             ))}
           </div>
         </div>
