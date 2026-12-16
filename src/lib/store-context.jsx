@@ -252,6 +252,94 @@ function makeLogEntry(message, tone = 'primary') {
   };
 }
 
+function parseGalleryList(rawGallery, fallbackTitle = 'محصول') {
+  if (!Array.isArray(rawGallery)) return undefined;
+  return rawGallery
+    .map((item, idx) => {
+      if (typeof item === 'string') {
+        const trimmed = item.trim();
+        if (trimmed.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed?.img) return parsed;
+          } catch {
+            // treat as URL
+          }
+        }
+        return {
+          img: trimmed,
+          alt: `${fallbackTitle} — نمای ${idx + 1}`,
+          altMobile: `نمای ${idx + 1}`,
+        };
+      }
+      if (item && typeof item === 'object' && item.img) {
+        return item;
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function parseLabelValueList(rawList, { detectMono = false } = {}) {
+  if (!Array.isArray(rawList)) return undefined;
+  return rawList
+    .map((item) => {
+      if (typeof item === 'string') {
+        const trimmed = item.trim();
+        if (trimmed.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed?.label) return parsed;
+          } catch {
+            // fallback to colon split
+          }
+        }
+        const colonIdx = trimmed.indexOf(':');
+        const label = colonIdx > -1 ? trimmed.slice(0, colonIdx).trim() : trimmed;
+        const value = colonIdx > -1 ? trimmed.slice(colonIdx + 1).trim() : '';
+        return {
+          label,
+          value,
+          ...(detectMono && /sku|کد محصول/i.test(label) ? { isMono: true } : {}),
+        };
+      }
+      if (item && typeof item === 'object') {
+        return item;
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function parseJournalSections(rawSections) {
+  if (!Array.isArray(rawSections)) return [];
+  return rawSections
+    .map((item) => {
+      if (typeof item === 'string') {
+        const trimmed = item.trim();
+        if (trimmed.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed?.heading || parsed?.body) return parsed;
+          } catch {
+            // fallback to newline split
+          }
+        }
+        const nlIdx = trimmed.indexOf('\n');
+        if (nlIdx > -1) {
+          return {
+            heading: trimmed.slice(0, nlIdx).trim(),
+            body: trimmed.slice(nlIdx + 1).trim(),
+          };
+        }
+        return { heading: trimmed, body: '' };
+      }
+      if (item && typeof item === 'object') return item;
+      return null;
+    })
+    .filter(Boolean);
+}
+
 // Map backend product records + product_variant rows back into UI structure
 function hydrateProductsFromBackend(rawProducts, rawVariants) {
   const defaultBySku = new Map(
@@ -308,6 +396,9 @@ function hydrateProductsFromBackend(rawProducts, rawVariants) {
         id: seedMatch?.id || recId,
         priceNumeric,
         price: rec.price || formatTomanString(priceNumeric),
+        gallery: parseGalleryList(rec.gallery, rec.title) || seedMatch?.gallery,
+        highlights: parseLabelValueList(rec.highlights) || seedMatch?.highlights,
+        specs: parseLabelValueList(rec.specs, { detectMono: true }) || seedMatch?.specs,
         sizes,
         sizeStock: Object.keys(sizeStock).length ? sizeStock : defaultSizeStockFor(sizes, rec.inStock !== false),
         colorways: colorMap.size ? [...colorMap.values()] : seedMatch?.colorways,
@@ -323,6 +414,22 @@ function sanitizeForJoorchin(obj) {
   Object.entries(obj).forEach(([key, val]) => {
     if (key.startsWith('_') || key === 'variantRecords') return;
     if (val === undefined) return;
+    if (key === 'gallery' && Array.isArray(val)) {
+      clean[key] = val.map((item) => (typeof item === 'string' ? item : item?.img || '')).filter(Boolean);
+      return;
+    }
+    if ((key === 'highlights' || key === 'specs') && Array.isArray(val)) {
+      clean[key] = val.map((item) =>
+        typeof item === 'string' ? item : `${item?.label || ''}: ${item?.value || ''}`,
+      );
+      return;
+    }
+    if (key === 'sections' && Array.isArray(val)) {
+      clean[key] = val.map((item) =>
+        typeof item === 'string' ? item : `${item?.heading || ''}\n${item?.body || ''}`,
+      );
+      return;
+    }
     clean[key] = val;
   });
   return clean;
@@ -512,6 +619,7 @@ export function StoreProvider({ children }) {
                     .map((a) => ({
                       ...a,
                       _id: getRecordId(a),
+                      sections: parseJournalSections(a.sections),
                       metaDesktop: a.metaDesktop || `${a.categoryCode || 'JOURNAL'} • ${a.readTime || '۴ دقیقه مطالعه'}`,
                       metaMobile: a.metaMobile || `${a.categoryCode || 'JOURNAL'} • ${a.readTime || '۴ دقیقه'}`,
                       summaryMobile: a.summaryMobile || a.summaryDesktop || '',
