@@ -309,7 +309,7 @@ export default function Layout({ children }) {
   const routeBarRef = useRef(null);
   const cartBadgeRef = useRef(null);
   const prevCartCountRef = useRef(totalCount);
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
   const isCategoryRoute = pathname === '/category' || pathname === '/categories';
   const isVaultRoute = pathname === '/rare-collections' || pathname === '/vault';
   const isMaterialRoute = pathname === '/material' || pathname === '/materials';
@@ -337,17 +337,6 @@ export default function Layout({ children }) {
       UIkit.dropdown(userDropdownRef.current)?.hide(false);
     }
   };
-
-  useEffect(() => {
-    if (hash) {
-      const target = document.getElementById(hash.slice(1));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
-    }
-    window.scrollTo({ top: 0 });
-  }, [pathname, hash]);
 
   useEffect(() => {
     const bar = routeBarRef.current;

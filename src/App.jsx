@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import Layout from '@/components/Layout';
+import ScrollToTop from '@/components/ScrollToTop';
 import { AdminAuthProvider } from '@/lib/admin-auth-context';
 import { AuthProvider } from '@/lib/auth-context';
 import { CartProvider } from '@/lib/cart-context';
@@ -29,6 +30,7 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
             <BrowserRouter basename={import.meta.env.BASE_URL}>
+              <ScrollToTop />
               <Routes>
                 <Route
                   path="/admin/login"
