@@ -364,15 +364,15 @@ export function StoreProvider({ children }) {
     try {
       const results = await Promise.allSettled([
         joorchinClient.entities.brand.list(undefined, 100),
-        joorchinClient.entities.category.list('num', 100),
-        joorchinClient.entities.product.list('-newest', 200),
+        joorchinClient.entities.category.list('created_at', 100),
+        joorchinClient.entities.product.list('-created_at', 200),
         joorchinClient.entities.product_variant.list(undefined, 500),
         joorchinClient.entities.rare_collection_item.list(undefined, 100),
-        joorchinClient.entities.vault_material.list('code', 50),
+        joorchinClient.entities.vault_material.list('created_at', 50),
         joorchinClient.entities.drop.list(undefined, 100),
-        joorchinClient.entities.hero_spotlight.list('sortOrder', 50),
+        joorchinClient.entities.hero_spotlight.list('created_at', 50),
         joorchinClient.entities.lookbook_item.list(undefined, 50),
-        joorchinClient.entities.journal_article.list('num', 100),
+        joorchinClient.entities.journal_article.list('created_at', 100),
         joorchinClient.entities.faq_item.list(undefined, 100),
       ]);
 
@@ -437,10 +437,18 @@ export function StoreProvider({ children }) {
               : {}),
             ...(categoryRows && categoryRows.length > 0
               ? {
-                  categories: categoryRows.map((c) => ({ ...c, _id: getRecordId(c) })),
+                  categories: categoryRows
+                    .map((c) => ({ ...c, _id: getRecordId(c) }))
+                    .sort((a, b) => String(a.num || '').localeCompare(String(b.num || ''))),
                 }
               : {}),
-            ...(hydratedProducts ? { products: hydratedProducts } : {}),
+            ...(hydratedProducts
+              ? {
+                  products: [...hydratedProducts].sort(
+                    (a, b) => Number(b.newest || 0) - Number(a.newest || 0),
+                  ),
+                }
+              : {}),
             ...(vaultRows && vaultRows.length > 0
               ? {
                   vaultItems: vaultRows.map((v) => ({
@@ -454,11 +462,13 @@ export function StoreProvider({ children }) {
               : {}),
             ...(vaultMatRows && vaultMatRows.length > 0
               ? {
-                  vaultMaterials: vaultMatRows.map((m) => ({
-                    ...m,
-                    _id: getRecordId(m),
-                    id: getRecordId(m),
-                  })),
+                  vaultMaterials: vaultMatRows
+                    .map((m) => ({
+                      ...m,
+                      _id: getRecordId(m),
+                      id: getRecordId(m),
+                    }))
+                    .sort((a, b) => String(a.code || '').localeCompare(String(b.code || ''))),
                 }
               : {}),
             ...(dropRows && dropRows.length > 0
@@ -474,13 +484,15 @@ export function StoreProvider({ children }) {
               : {}),
             ...(heroRows && heroRows.length > 0
               ? {
-                  heroModels: heroRows.map((h) => ({
-                    ...h,
-                    _id: getRecordId(h),
-                    id: h.id || getRecordId(h),
-                    price: h.price || formatTomanString(h.priceNumeric),
-                    productId: resolveProductRef(h.productId),
-                  })),
+                  heroModels: heroRows
+                    .map((h) => ({
+                      ...h,
+                      _id: getRecordId(h),
+                      id: h.id || getRecordId(h),
+                      price: h.price || formatTomanString(h.priceNumeric),
+                      productId: resolveProductRef(h.productId),
+                    }))
+                    .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0)),
                 }
               : {}),
             ...(lookbookRows && lookbookRows.length > 0
@@ -496,13 +508,15 @@ export function StoreProvider({ children }) {
               : {}),
             ...(journalRows && journalRows.length > 0
               ? {
-                  journalArticles: journalRows.map((a) => ({
-                    ...a,
-                    _id: getRecordId(a),
-                    metaDesktop: a.metaDesktop || `${a.categoryCode || 'JOURNAL'} • ${a.readTime || '۴ دقیقه مطالعه'}`,
-                    metaMobile: a.metaMobile || `${a.categoryCode || 'JOURNAL'} • ${a.readTime || '۴ دقیقه'}`,
-                    summaryMobile: a.summaryMobile || a.summaryDesktop || '',
-                  })),
+                  journalArticles: journalRows
+                    .map((a) => ({
+                      ...a,
+                      _id: getRecordId(a),
+                      metaDesktop: a.metaDesktop || `${a.categoryCode || 'JOURNAL'} • ${a.readTime || '۴ دقیقه مطالعه'}`,
+                      metaMobile: a.metaMobile || `${a.categoryCode || 'JOURNAL'} • ${a.readTime || '۴ دقیقه'}`,
+                      summaryMobile: a.summaryMobile || a.summaryDesktop || '',
+                    }))
+                    .sort((a, b) => String(a.num || '').localeCompare(String(b.num || ''))),
                 }
               : {}),
             ...(faqRows && faqRows.length > 0
