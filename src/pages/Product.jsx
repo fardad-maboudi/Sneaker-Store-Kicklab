@@ -15,14 +15,38 @@ import {
 const ANCHOR_TABS = [
   { id: 'review', label: 'معرفی و بررسی تخصصی' },
   { id: 'specs', label: 'جدول مشخصات فنی' },
-  { id: 'reviews', label: 'دیدگاه خریداران (۳۴)' },
+  { id: 'reviews', label: 'دیدگاه خریداران' },
   { id: 'qa', label: 'پرسش و پاسخ' },
 ];
 
 export default function Product() {
   const { id } = useParams();
-  const { getProductDetail } = useStoreData();
+  const { getProductDetail, backendStatus } = useStoreData();
   const product = useMemo(() => getProductDetail(id), [getProductDetail, id]);
+  if (!product) {
+    return (
+      <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl py-section">
+        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+          <span className="font-mono text-mono-sm text-light-primary">
+            {backendStatus.loading ? 'LOADING PRODUCT...' : 'PRODUCT NOT FOUND'}
+          </span>
+          <p className="font-body text-body-md text-light-secondary">
+            {backendStatus.loading
+              ? 'در حال دریافت اطلاعات محصول از سرور جورچین...'
+              : 'محصولی با این شناسه در سرور یافت نشد.'}
+          </p>
+          {!backendStatus.loading ? (
+            <Link
+              to="/category"
+              className="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md"
+            >
+              بازگشت به کاتالوگ محصولات
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
   return <ProductView key={product.id} product={product} />;
 }
 

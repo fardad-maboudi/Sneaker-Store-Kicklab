@@ -15,8 +15,8 @@ export default function HeroSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const { addToCart } = useCart();
   const { heroModels } = useStoreData();
-  const current = heroModels[activeIdx] || heroModels[0];
-  const productPath = `/product/${current.productId || current.id}`;
+  const current = heroModels[activeIdx] || heroModels[0] || null;
+  const productPath = current ? `/product/${current.productId || current.id}` : '/category';
 
   const sectionRef = useRef(null);
   const stageFrameRef = useRef(null);
@@ -28,6 +28,7 @@ export default function HeroSection() {
 
   useGSAP(
     () => {
+      if (!current) return undefined;
       const mm = gsap.matchMedia();
 
       mm.add(`(prefers-reduced-motion: no-preference)`, () => {
@@ -125,11 +126,12 @@ export default function HeroSection() {
         });
       });
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [heroModels.length] },
   );
 
   useGSAP(
     () => {
+      if (!current) return undefined;
       if (!hasMountedSwitchRef.current) {
         hasMountedSwitchRef.current = true;
         return undefined;
@@ -168,7 +170,7 @@ export default function HeroSection() {
         );
       }
 
-      if (skuRef.current) {
+      if (skuRef.current && current?.sku) {
         stopSku = scrambleMonoElement(skuRef.current, current.sku, { duration: 0.4 });
       }
 
@@ -176,8 +178,33 @@ export default function HeroSection() {
         stopSku();
       };
     },
-    { scope: sectionRef, dependencies: [activeIdx] },
+    { scope: sectionRef, dependencies: [activeIdx, current?.sku] },
   );
+
+  if (!current) {
+    return (
+      <section ref={sectionRef} className="bg-light-surface border-b border-light-outline-variant">
+        <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg lg:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-stretch">
+            <div className="lg:col-span-5 flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col items-start gap-gutter-sm lg:gap-gutter-md">
+                <span dir="ltr" className="font-mono text-mono-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm">
+                  SEASON 04 // 2026
+                </span>
+                <h1 className="hero-title font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">
+                  کتونی، نقطه کانونی استایل خیابانی
+                </h1>
+                <p className="font-body text-body-md text-light-secondary">
+                  در حال دریافت اطلاعات ویترین از سرور...
+                </p>
+              </div>
+            </div>
+            <div className="lg:col-span-7 aspect-[4/3] rounded-md bg-light-surface-container-low border border-light-outline-variant animate-pulse" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section ref={sectionRef} className="bg-light-surface border-b border-light-outline-variant">

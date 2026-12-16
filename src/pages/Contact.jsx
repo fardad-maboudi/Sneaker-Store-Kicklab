@@ -19,6 +19,7 @@ const FAQ_FILTERS = [
   { id: 'ship', labelDesktop: 'ارسال و پرداخت', labelMobile: 'ارسال' },
 ];
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 const FAQ_ITEMS = [
   {
     id: 'faq-original',
@@ -77,9 +78,10 @@ const FAQ_ITEMS = [
       'بله؛ شوروم کیک‌لب در خیابان فرشته تهران از شنبه تا پنج‌شنبه (۱۱ تا ۲۱) میزبان شماست. برای مدل‌های کلکسیونی بخش Vault، هماهنگی تلفنی پیش از مراجعه الزامی است.',
   },
 ];
+*/
 
 export default function Contact() {
-  const { submitContactInquiry } = useStoreData();
+  const { faqItems, submitContactInquiry } = useStoreData();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState('پیگیری سفارش و ارسال');
@@ -254,14 +256,21 @@ export default function Contact() {
 
   const filteredFaqs = useMemo(() => {
     const q = faqQuery.trim();
-    return FAQ_ITEMS.filter((item) => {
-      const catMatch = faqCat === 'all' || item.cat === faqCat;
-      if (!catMatch) return false;
-      if (!q) return true;
-      const hay = `${item.question} ${item.questionMobile || ''} ${item.answerDesktop} ${item.answerMobile || ''}`;
-      return hay.includes(q);
-    });
-  }, [faqCat, faqQuery]);
+    return faqItems
+      .map((item) => ({
+        ...item,
+        id: item.id || item._id || item.questionDesktop,
+        cat: item.category || 'general',
+        question: item.questionDesktop || item.question,
+      }))
+      .filter((item) => {
+        const catMatch = faqCat === 'all' || item.cat === faqCat;
+        if (!catMatch) return false;
+        if (!q) return true;
+        const hay = `${item.question} ${item.questionMobile || ''} ${item.answerDesktop} ${item.answerMobile || ''}`;
+        return hay.includes(q);
+      });
+  }, [faqCat, faqItems, faqQuery]);
 
   return (
     <div ref={pageRef}>

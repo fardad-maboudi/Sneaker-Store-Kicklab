@@ -28,6 +28,7 @@ import { formatTomanString, StoreContext } from '@/lib/store-context-ref';
 
 const STORE_STORAGE_KEY = 'kicklab_admin_store_v1';
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 const DEFAULT_ACTIVE_DROPS = [
   {
     id: 'aj1-low-bred-toe',
@@ -157,6 +158,10 @@ const DEFAULT_UPCOMING_DROPS = [
     priceNumeric: 11800000,
   },
 ];
+*/
+const DEFAULT_ACTIVE_DROPS = [];
+
+const DEFAULT_UPCOMING_DROPS = [];
 
 function defaultSizeStockFor(sizes = [], inStock = true) {
   const stock = {};
@@ -178,19 +183,19 @@ function normalizeProduct(p, isExtra = false) {
     colorways:
       Array.isArray(p.colorways) && p.colorways.length
         ? p.colorways
-        : detail.colorways.map((c) => ({ ...c })),
+        : (detail?.colorways || []).map((c) => ({ ...c })),
     sizeStock: p.sizeStock || defaultSizeStockFor(sizes, inStock),
     highlights:
       Array.isArray(p.highlights) && p.highlights.length
         ? p.highlights
-        : detail.highlights.map((h) => ({ ...h })),
+        : (detail?.highlights || []).map((h) => ({ ...h })),
     specs:
       Array.isArray(p.specs) && p.specs.length
         ? p.specs
         : [
             { label: 'برند و مدل', value: `${p.brand} — ${p.title}` },
             { label: 'کد محصول (SKU)', value: p.sku, isMono: true },
-            ...detail.specs.slice(2).map((s) => ({ ...s })),
+            ...((detail?.specs || []).slice(2).map((s) => ({ ...s }))),
           ],
   };
 }
@@ -225,6 +230,8 @@ function buildInitialState() {
 }
 
 function readPersistedState() {
+  return buildInitialState();
+  /* LOCAL STORAGE CACHE COMMENTED OUT FOR BACKEND TESTING
   const fallback = buildInitialState();
   try {
     const raw = window.localStorage.getItem(STORE_STORAGE_KEY);
@@ -239,6 +246,7 @@ function readPersistedState() {
   } catch {
     return fallback;
   }
+  */
 }
 
 function makeLogEntry(message, tone = 'primary') {
@@ -340,8 +348,25 @@ function parseJournalSections(rawSections) {
     .filter(Boolean);
 }
 
-// Map backend product records + product_variant rows back into UI structure
-function hydrateProductsFromBackend(rawProducts, rawVariants) {
+// Map backend product records + product_variant / review / qa rows back into UI structure
+const SKU_TO_LOCAL_ID = {
+  '553558-606': 'aj1-reversed-bred',
+  U9060ZGD: 'nb-9060',
+  B75806: 'adidas-samba',
+  '1201A789': 'asics-gel-nyc',
+  'IB4525-100': 'nike-killshot-2',
+  'FV5029-006': 'aj4-bred-reimagined',
+  'DZ2617-001': 'nike-metcon-9',
+  '379235-01': 'puma-mb03',
+  HQ6351: 'adidas-ultraboost-light',
+  M1906RA: 'nb-1906r-silver',
+  '1201A019': 'asics-kayano-14',
+  '396463-02': 'puma-palermo-og',
+  'HJ1875-301': 'vault-basketball-pro',
+  '553558-161': 'aj1-bred-toe',
+};
+
+function hydrateProductsFromBackend(rawProducts, rawVariants, rawReviews = [], rawQas = []) {
   const defaultBySku = new Map(
     [...CATALOG_PRODUCTS, ...EXTRA_PRODUCTS].map((p) => [p.sku, p]),
   );
@@ -354,10 +379,32 @@ function hydrateProductsFromBackend(rawProducts, rawVariants) {
     variantsByProductId.get(pid).push(v);
   });
 
+  const reviewsByProductId = new Map();
+  rawReviews.forEach((r) => {
+    const pid = typeof r.productId === 'object' ? getRecordId(r.productId) : r.productId;
+    if (!pid) return;
+    if (!reviewsByProductId.has(pid)) reviewsByProductId.set(pid, []);
+    reviewsByProductId.get(pid).push({
+      ...r,
+      metaMobile: r.metaMobile || r.meta || '',
+      bodyMobile: r.bodyMobile || r.body || '',
+    });
+  });
+
+  const qaByProductId = new Map();
+  rawQas.forEach((q) => {
+    const pid = typeof q.productId === 'object' ? getRecordId(q.productId) : q.productId;
+    if (!pid) return;
+    if (!qaByProductId.has(pid)) qaByProductId.set(pid, []);
+    qaByProductId.get(pid).push(q);
+  });
+
   return rawProducts.map((rec) => {
     const recId = getRecordId(rec);
     const seedMatch = defaultBySku.get(rec.sku);
     const variants = variantsByProductId.get(recId) || [];
+    const reviews = reviewsByProductId.get(recId) || [];
+    const qa = qaByProductId.get(recId) || [];
 
     const sizeSet = new Set();
     const sizeStock = {};
@@ -393,12 +440,14 @@ function hydrateProductsFromBackend(rawProducts, rawVariants) {
         ...seedMatch,
         ...rec,
         _id: recId,
-        id: seedMatch?.id || recId,
+        id: seedMatch?.id || SKU_TO_LOCAL_ID[rec.sku] || recId,
         priceNumeric,
         price: rec.price || formatTomanString(priceNumeric),
         gallery: parseGalleryList(rec.gallery, rec.title) || seedMatch?.gallery,
         highlights: parseLabelValueList(rec.highlights) || seedMatch?.highlights,
         specs: parseLabelValueList(rec.specs, { detectMono: true }) || seedMatch?.specs,
+        reviews,
+        qa,
         sizes,
         sizeStock: Object.keys(sizeStock).length ? sizeStock : defaultSizeStockFor(sizes, rec.inStock !== false),
         colorways: colorMap.size ? [...colorMap.values()] : seedMatch?.colorways,
@@ -481,6 +530,8 @@ export function StoreProvider({ children }) {
         joorchinClient.entities.lookbook_item.list(undefined, 50),
         joorchinClient.entities.journal_article.list('created_at', 100),
         joorchinClient.entities.faq_item.list(undefined, 100),
+        joorchinClient.entities.product_review.list(undefined, 200),
+        joorchinClient.entities.product_qa.list(undefined, 200),
       ]);
 
       const readList = (res) =>
@@ -498,6 +549,8 @@ export function StoreProvider({ children }) {
         lookbookRows,
         journalRows,
         faqRows,
+        reviewRows,
+        qaRows,
       ] = results.map(readList);
 
       const anySucceeded = results.some((r) => r.status === 'fulfilled');
@@ -519,7 +572,12 @@ export function StoreProvider({ children }) {
         const productIdMap = new Map();
         const hydratedProducts =
           productRows && productRows.length > 0
-            ? hydrateProductsFromBackend(productRows, variantRows || [])
+            ? hydrateProductsFromBackend(
+                productRows,
+                variantRows || [],
+                reviewRows || [],
+                qaRows || [],
+              )
             : null;
 
         if (hydratedProducts) {

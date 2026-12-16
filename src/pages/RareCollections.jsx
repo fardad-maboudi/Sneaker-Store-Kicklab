@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { IMAGES } from '@/data/kicklab';
+// import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
 import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement, ScrollTrigger } from '@/lib/motion';
@@ -22,6 +22,14 @@ const FILTER_OPTIONS = [
 export default function RareCollections() {
   const { addToCart } = useCart();
   const { vaultItems, vaultMaterials, submitDropAlert } = useStoreData();
+  const heroVaultItem = useMemo(
+    () =>
+      vaultItems.find((v) => v.codeBadge?.includes('KL-V04')) ||
+      vaultItems.find((v) => v.cat === 'performance') ||
+      vaultItems[0] ||
+      null,
+    [vaultItems],
+  );
   const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 18 * 60 + 32);
   const [activeFilter, setActiveFilter] = useState('all');
   const [sourcingQuery, setSourcingQuery] = useState('');
@@ -288,25 +296,27 @@ export default function RareCollections() {
                 طراحی‌شده برای شتاب ناگهانی، حمایت کامل از مچ پا و کنترل کامل در تغییر جهت‌های سریع زمین بسکتبال و کلکسیون‌های شخصی.
               </p>
               <div className="rv-hero-copy flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-                <button
-                  type="button"
-                  onClick={() =>
-                    addToCart({
-                      id: 'vault-basketball-pro',
-                      title: 'Nike Vault Basketball Pro',
-                      price: '۳۴,۹۹۰,۰۰۰ تومان',
-                      priceNumeric: 34990000,
-                      img: IMAGES.vaultBasketballPro,
-                      size: '42',
-                    })
-                  }
-                  className="kl-press kl-arrow-nudge-trigger inline-flex items-center justify-center gap-gutter-sm bg-dark-primary-container text-dark-on-primary-container hover:bg-light-primary px-gutter-lg py-3 rounded font-label text-label-lg"
-                >
-                  <span>رزرو و خرید فوری</span>
-                  <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
-                    arrow_back
-                  </span>
-                </button>
+                {heroVaultItem ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addToCart({
+                        id: heroVaultItem.productId || heroVaultItem.id,
+                        title: heroVaultItem.title,
+                        price: heroVaultItem.price,
+                        priceNumeric: heroVaultItem.priceNumeric,
+                        img: heroVaultItem.img,
+                        size: heroVaultItem.size || '42',
+                      })
+                    }
+                    className="kl-press kl-arrow-nudge-trigger inline-flex items-center justify-center gap-gutter-sm bg-dark-primary-container text-dark-on-primary-container hover:bg-light-primary px-gutter-lg py-3 rounded font-label text-label-lg"
+                  >
+                    <span>رزرو و خرید فوری</span>
+                    <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
+                      arrow_back
+                    </span>
+                  </button>
+                ) : null}
                 <a
                   href="#vault-archive"
                   className="font-label text-label-lg text-dark-on-surface hover:text-dark-primary inline-flex items-center gap-1"
@@ -318,17 +328,21 @@ export default function RareCollections() {
 
             {/* Hero Image */}
             <div className="rv-hero-media lg:col-span-7 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md overflow-hidden aspect-[4/3] lg:aspect-[16/10] relative">
-              <img
-                src={IMAGES.vaultBasketballPro}
-                alt="کلکسیون کمیاب بسکتبال کیک‌لب"
-                className="rv-hero-img w-full h-full object-cover will-change-transform"
-              />
+              {heroVaultItem?.img ? (
+                <img
+                  src={heroVaultItem.img}
+                  alt={heroVaultItem.alt || 'کلکسیون کمیاب بسکتبال کیک‌لب'}
+                  className="rv-hero-img w-full h-full object-cover will-change-transform"
+                />
+              ) : (
+                <div className="w-full h-full bg-dark-surface-container-low animate-pulse" />
+              )}
               <span className="lg:hidden absolute top-3 right-3 font-label text-label-sm bg-dark-primary-container text-dark-on-primary-container px-2 py-0.5 rounded-sm">
-                فقط ۲ جفت
+                {heroVaultItem?.stockBadge || 'فقط ۲ جفت'}
               </span>
               <div className="hidden lg:block absolute bottom-3 left-3 bg-dark-surface-container-low border border-dark-outline-variant px-3 py-1.5 rounded-sm">
                 <span className="font-mono text-mono-sm text-dark-on-surface">
-                  VAULT-ID: KL-V04 • DEADSTOCK
+                  VAULT-ID: {heroVaultItem?.codeBadge || 'KL-V04 • DEADSTOCK'}
                 </span>
               </div>
             </div>

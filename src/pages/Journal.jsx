@@ -556,7 +556,7 @@ export default function Journal() {
   );
 
   const featuredArticle = useMemo(
-    () => journalArticles.find((item) => item.featured) || journalArticles[0],
+    () => journalArticles.find((item) => item.featured) || journalArticles[0] || null,
     [journalArticles],
   );
 
@@ -572,13 +572,13 @@ export default function Journal() {
     const q = searchQuery.trim().toLowerCase();
     const isDefault = activeCategory === 'همه مطالب' && !q;
     return journalArticles.filter((item) => {
-      if (isDefault && item.slug === featuredArticle.slug) return false;
+      if (isDefault && featuredArticle && item.slug === featuredArticle.slug) return false;
       const matchCategory = activeCategory === 'همه مطالب' || item.category === activeCategory;
       const hay = `${item.title} ${item.summaryDesktop} ${item.category} ${item.categoryCode}`.toLowerCase();
       const matchSearch = !q || hay.includes(q);
       return matchCategory && matchSearch;
     });
-  }, [activeCategory, searchQuery, featuredArticle.slug, journalArticles]);
+  }, [activeCategory, searchQuery, featuredArticle, journalArticles]);
 
   const leadSpread = useMemo(() => filteredArchive.slice(0, 2), [filteredArchive]);
   const ledgerSpread = useMemo(() => filteredArchive.slice(2), [filteredArchive]);
@@ -834,100 +834,102 @@ export default function Journal() {
       </section>
 
       {/* BAND 2: THE COVER STORY BROADSHEET (01 // COVER DISPATCH) */}
-      <section className="jr-cover-band bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl lg:py-section">
-        <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md">
-          <div className="flex items-center justify-between gap-gutter-md">
-            <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
-              01 // COVER STORY — {featuredArticle.categoryCode}
-            </span>
-            <span className="font-label text-label-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm">
-              گزارش اصلی شماره ۰۴
-            </span>
-          </div>
+      {featuredArticle ? (
+        <section className="jr-cover-band bg-light-surface-container-low border-b border-light-outline-variant py-gutter-xl lg:py-section">
+          <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-gutter-md">
+            <div className="flex items-center justify-between gap-gutter-md">
+              <span dir="ltr" className="font-mono text-mono-sm text-light-primary">
+                01 // COVER STORY — {featuredArticle.categoryCode}
+              </span>
+              <span className="font-label text-label-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm">
+                گزارش اصلی شماره ۰۴
+              </span>
+            </div>
 
-          <div className="jr-cover-card grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
-            {/* Editorial Copy + Lab Audit Spec Table */}
-            <div className="lg:col-span-5 p-gutter-md lg:p-gutter-xl border-b lg:border-b-0 lg:border-l border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
-              <div className="flex flex-col gap-gutter-md">
-                <div className="flex items-baseline gap-gutter-md">
-                  <span className="font-mono text-[48px] leading-none font-semibold text-light-primary tabular-nums">
-                    {featuredArticle.num}
-                  </span>
-                  <span className="font-label text-label-md text-light-secondary">
-                    {featuredArticle.readTime} • {featuredArticle.author}
-                  </span>
+            <div className="jr-cover-card grid grid-cols-1 lg:grid-cols-12 border border-light-outline-variant bg-light-surface-container-lowest">
+              {/* Editorial Copy + Lab Audit Spec Table */}
+              <div className="lg:col-span-5 p-gutter-md lg:p-gutter-xl border-b lg:border-b-0 lg:border-l border-light-outline-variant flex flex-col justify-between gap-gutter-lg">
+                <div className="flex flex-col gap-gutter-md">
+                  <div className="flex items-baseline gap-gutter-md">
+                    <span className="font-mono text-[48px] leading-none font-semibold text-light-primary tabular-nums">
+                      {featuredArticle.num}
+                    </span>
+                    <span className="font-label text-label-md text-light-secondary">
+                      {featuredArticle.readTime} • {featuredArticle.author}
+                    </span>
+                  </div>
+
+                  <h2 className="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">
+                    {featuredArticle.title}
+                  </h2>
+
+                  <p className="font-body text-body-lg text-light-secondary text-pretty">
+                    {featuredArticle.summaryDesktop}
+                  </p>
                 </div>
 
-                <h2 className="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">
-                  {featuredArticle.title}
-                </h2>
+                <div className="flex flex-col gap-gutter-md">
+                  <div className="border border-light-outline-variant bg-light-surface-container-low divide-y divide-light-outline-variant">
+                    {(featuredArticle.takeaways || []).slice(0, 3).map((point, idx) => (
+                      <div key={point} className="px-3 py-2.5 flex items-start gap-gutter-sm">
+                        <span dir="ltr" className="font-mono text-mono-sm text-light-primary shrink-0 pt-0.5">
+                          QC.0{idx + 1}
+                        </span>
+                        <span className="font-body text-body-sm text-light-on-surface">{point}</span>
+                      </div>
+                    ))}
+                  </div>
 
-                <p className="font-body text-body-lg text-light-secondary text-pretty">
-                  {featuredArticle.summaryDesktop}
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-gutter-md">
-                <div className="border border-light-outline-variant bg-light-surface-container-low divide-y divide-light-outline-variant">
-                  {featuredArticle.takeaways.slice(0, 3).map((point, idx) => (
-                    <div key={point} className="px-3 py-2.5 flex items-start gap-gutter-sm">
-                      <span dir="ltr" className="font-mono text-mono-sm text-light-primary shrink-0 pt-0.5">
-                        QC.0{idx + 1}
+                  <div className="flex flex-wrap items-center gap-gutter-sm">
+                    <Link
+                      to={`/journal/${featuredArticle.slug}`}
+                      className="min-h-[44px] bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-2.5 rounded font-label text-label-lg inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change"
+                    >
+                      <span>مطالعه پرونده شماره {featuredArticle.num}</span>
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                        arrow_back
                       </span>
-                      <span className="font-body text-body-sm text-light-on-surface">{point}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-gutter-sm">
-                  <Link
-                    to={`/journal/${featuredArticle.slug}`}
-                    className="min-h-[44px] bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-lg py-2.5 rounded font-label text-label-lg inline-flex items-center gap-gutter-xs transition-colors duration-state-change ease-state-change"
-                  >
-                    <span>مطالعه پرونده شماره {featuredArticle.num}</span>
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                      arrow_back
-                    </span>
-                  </Link>
-                  <Link
-                    to="/material"
-                    className="min-h-[44px] px-gutter-md py-2.5 rounded border border-light-outline-variant hover:border-light-on-surface font-label text-label-md text-light-on-surface inline-flex items-center transition-colors duration-state-change"
-                  >
-                    آزمایشگاه متریال
-                  </Link>
+                    </Link>
+                    <Link
+                      to="/material"
+                      className="min-h-[44px] px-gutter-md py-2.5 rounded border border-light-outline-variant hover:border-light-on-surface font-label text-label-md text-light-on-surface inline-flex items-center transition-colors duration-state-change"
+                    >
+                      آزمایشگاه متریال
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Sharp 0px Gallery Photography Plate */}
-            <div className="lg:col-span-7 flex flex-col">
-              <Link
-                to={`/journal/${featuredArticle.slug}`}
-                className="group flex-1 flex flex-col overflow-hidden"
-              >
-                <div className="aspect-[16/10] lg:flex-1 overflow-hidden bg-light-surface-container">
-                  <img
-                    src={featuredArticle.coverImg}
-                    alt={featuredArticle.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
-                  />
-                </div>
-                <div className="px-gutter-md py-3 border-t border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-gutter-sm">
-                  <span dir="ltr" className="font-mono text-mono-sm text-light-secondary truncate">
-                    {featuredArticle.figCaption}
-                  </span>
-                  <span className="font-label text-label-sm text-light-primary shrink-0 inline-flex items-center gap-1">
-                    <span>باز کردن گزارش</span>
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                      arrow_back
+              {/* Sharp 0px Gallery Photography Plate */}
+              <div className="lg:col-span-7 flex flex-col">
+                <Link
+                  to={`/journal/${featuredArticle.slug}`}
+                  className="group flex-1 flex flex-col overflow-hidden"
+                >
+                  <div className="aspect-[16/10] lg:flex-1 overflow-hidden bg-light-surface-container">
+                    <img
+                      src={featuredArticle.coverImg}
+                      alt={featuredArticle.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
+                    />
+                  </div>
+                  <div className="px-gutter-md py-3 border-t border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-between gap-gutter-sm">
+                    <span dir="ltr" className="font-mono text-mono-sm text-light-secondary truncate">
+                      {featuredArticle.figCaption}
                     </span>
-                  </span>
-                </div>
-              </Link>
+                    <span className="font-label text-label-sm text-light-primary shrink-0 inline-flex items-center gap-1">
+                      <span>باز کردن گزارش</span>
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                        arrow_back
+                      </span>
+                    </span>
+                  </div>
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* BAND 3: ASYMMETRIC SWISS EDITORIAL ARCHIVE (No uniform 3-card grid) */}
       <section

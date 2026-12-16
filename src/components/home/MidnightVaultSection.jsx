@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
-import { IMAGES } from '@/data/kicklab';
+// import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 function formatCountdown(totalSeconds) {
@@ -15,6 +16,15 @@ function formatCountdown(totalSeconds) {
 
 export default function MidnightVaultSection() {
   const { addToCart } = useCart();
+  const { vaultItems } = useStoreData();
+  const featuredVault = useMemo(
+    () =>
+      vaultItems.find((v) => v.codeBadge?.includes('KL-V04')) ||
+      vaultItems.find((v) => v.cat === 'performance') ||
+      vaultItems[0] ||
+      null,
+    [vaultItems],
+  );
   const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 18 * 60 + 32);
   const sectionRef = useRef(null);
   const tagRef = useRef(null);
@@ -182,71 +192,74 @@ export default function MidnightVaultSection() {
         </div>
 
         {/* Vault Hero Feature */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
-          <div className="lg:col-span-7">
-            <Link
-              to="/product/vault-basketball-pro"
-              aria-label="مشاهده Vault Basketball Pro"
-              className="vault-media block aspect-video w-full rounded-md overflow-hidden border border-dark-outline-variant hover:border-light-primary transition-colors duration-state-change"
-            >
-              <img
-                src={IMAGES.vaultBasketballPro}
-                alt="کتونی بسکتبال مشکی و قرمز نسخه محدود"
-                className="vault-img w-full h-full object-cover will-change-transform"
-              />
-            </Link>
-          </div>
-
-          <div className="lg:col-span-5 flex flex-col items-start gap-gutter-md lg:gap-gutter-lg">
-            <span className="vault-copy-item font-label text-label-sm bg-light-primary-container text-light-on-primary-container px-2.5 lg:px-3 py-1 rounded-sm">
-              تعداد محدود • فقط ۲ جفت
-            </span>
-
-            <h3 className="vault-copy-item font-headline text-headline-sm lg:text-headline-lg text-light-inverse-on-surface">
+        {featuredVault ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
+            <div className="lg:col-span-7">
               <Link
-                to="/product/vault-basketball-pro"
-                className="hover:text-light-inverse-primary transition-colors duration-state-change"
+                to={`/product/${featuredVault.productId || featuredVault.id}`}
+                aria-label={`مشاهده ${featuredVault.title}`}
+                className="vault-media block aspect-video w-full rounded-md overflow-hidden border border-dark-outline-variant hover:border-light-primary transition-colors duration-state-change"
               >
-                نسخه‌های پرفورمنس و سالن برای بازی بی‌نقص
-              </Link>
-            </h3>
-
-            <p className="vault-copy-item lg:hidden font-body text-body-md text-dark-secondary text-pretty">
-              طراحی‌شده برای شتاب ناگهانی و حمایت کامل از مچ پا در زمین بسکتبال.
-            </p>
-            <p className="vault-copy-item hidden lg:block font-body text-body-lg text-dark-secondary text-pretty">
-              طراحی‌شده برای شتاب ناگهانی، حمایت کامل از مچ پا و کنترل کامل در تغییر جهت‌های سریع زمین بسکتبال.
-            </p>
-
-            <div className="vault-copy-item w-full lg:w-auto flex flex-wrap items-center gap-gutter-sm lg:gap-gutter-md">
-              <button
-                type="button"
-                onClick={() =>
-                  addToCart({
-                    id: 'vault-basketball-pro',
-                    title: 'Vault Basketball Pro',
-                    price: '۳۴,۵۰۰,۰۰۰ تومان',
-                    priceNumeric: 34500000,
-                    img: IMAGES.vaultBasketballPro,
-                    size: '43',
-                  })
-                }
-                className="kl-press kl-arrow-nudge-trigger w-full lg:w-auto inline-flex items-center justify-center gap-gutter-sm bg-light-primary-container text-light-on-primary-container hover:bg-light-primary px-gutter-lg py-3 rounded font-label text-label-lg"
-              >
-                <span>رزرو و خرید فوری</span>
-                <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
-                  arrow_back
-                </span>
-              </button>
-              <Link
-                to="/product/vault-basketball-pro"
-                className="kl-press w-full lg:w-auto inline-flex items-center justify-center gap-gutter-xs border border-dark-outline-variant hover:border-light-inverse-primary text-light-inverse-on-surface px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-state-change"
-              >
-                <span>مشاهده محصول</span>
+                <img
+                  src={featuredVault.img}
+                  alt={featuredVault.alt || featuredVault.title}
+                  className="vault-img w-full h-full object-cover will-change-transform"
+                />
               </Link>
             </div>
+
+            <div className="lg:col-span-5 flex flex-col items-start gap-gutter-md lg:gap-gutter-lg">
+              {featuredVault.stockBadge ? (
+                <span className="vault-copy-item font-label text-label-sm bg-light-primary-container text-light-on-primary-container px-2.5 lg:px-3 py-1 rounded-sm">
+                  {featuredVault.stockBadge}
+                </span>
+              ) : null}
+
+              <h3 className="vault-copy-item font-headline text-headline-sm lg:text-headline-lg text-light-inverse-on-surface">
+                <Link
+                  to={`/product/${featuredVault.productId || featuredVault.id}`}
+                  className="hover:text-light-inverse-primary transition-colors duration-state-change"
+                >
+                  {featuredVault.title}
+                </Link>
+              </h3>
+
+              <p className="vault-copy-item font-body text-body-md lg:text-body-lg text-dark-secondary text-pretty">
+                {featuredVault.descDesktop}
+              </p>
+
+              <div className="vault-copy-item w-full lg:w-auto flex flex-wrap items-center gap-gutter-sm lg:gap-gutter-md">
+                <button
+                  type="button"
+                  onClick={() =>
+                    addToCart({
+                      id: featuredVault.productId || featuredVault.id,
+                      title: featuredVault.title,
+                      price: featuredVault.price,
+                      priceNumeric: featuredVault.priceNumeric,
+                      img: featuredVault.img,
+                      size: featuredVault.size || '42',
+                    })
+                  }
+                  className="kl-press kl-arrow-nudge-trigger w-full lg:w-auto inline-flex items-center justify-center gap-gutter-sm bg-light-primary-container text-light-on-primary-container hover:bg-light-primary px-gutter-lg py-3 rounded font-label text-label-lg"
+                >
+                  <span>رزرو و خرید فوری</span>
+                  <span className="material-symbols-outlined text-title-md kl-arrow-nudge-rtl" aria-hidden="true">
+                    arrow_back
+                  </span>
+                </button>
+                <Link
+                  to={`/product/${featuredVault.productId || featuredVault.id}`}
+                  className="kl-press w-full lg:w-auto inline-flex items-center justify-center gap-gutter-xs border border-dark-outline-variant hover:border-light-inverse-primary text-light-inverse-on-surface px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-state-change"
+                >
+                  <span>مشاهده محصول</span>
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="h-56 rounded-md bg-dark-surface-container-low border border-dark-outline-variant animate-pulse" />
+        )}
       </div>
     </section>
   );

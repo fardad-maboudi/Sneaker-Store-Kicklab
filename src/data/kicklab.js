@@ -17,6 +17,7 @@ export const IMAGES = {
   lookbookAsics: '/images/lookbook_asics_gel.jpg',
 };
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const HERO_MODELS = [
   {
     id: 'aj1-reversed-bred',
@@ -114,6 +115,10 @@ export const CATEGORIES = [
     description: 'ثبات بالا برای تمرینات قدرتی و باشگاه',
   },
 ];
+*/
+export const HERO_MODELS = [];
+
+export const CATEGORIES = [];
 
 export const ANATOMY_TABS = [
   {
@@ -148,6 +153,7 @@ export const ANATOMY_TABS = [
   },
 ];
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const CATALOG_PRODUCTS = [
   {
     id: 'aj1-reversed-bred',
@@ -412,6 +418,8 @@ export const CATALOG_PRODUCTS = [
     alt: 'Nike Vault Basketball Pro',
   },
 ];
+*/
+export const CATALOG_PRODUCTS = [];
 
 export const CATEGORY_CHIPS = [
   { id: 'all', desktopLabel: 'همه مدل‌ها', mobileLabel: 'همه' },
@@ -434,7 +442,10 @@ export const SIZE_CHIPS = [
   { id: '45', mobileVisible: true },
 ];
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const BRANDS_ROSTER = ['NIKE', 'JORDAN', 'ADIDAS', 'NEW BALANCE', 'ASICS', 'PUMA'];
+*/
+export const BRANDS_ROSTER = [];
 
 export const TRUST_GUARANTEES = [
   {
@@ -468,6 +479,7 @@ export const TRUST_GUARANTEES = [
   },
 ];
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const LOOKBOOK_ITEMS = [
   {
     id: 'lookbook-nb',
@@ -758,6 +770,14 @@ export const FAQ_ITEMS = [
     defaultOpen: false,
   },
 ];
+*/
+export const LOOKBOOK_ITEMS = [];
+
+export const JOURNAL_ARTICLES = [];
+
+export const JOURNAL_ARCHIVE_ARTICLES = [];
+
+export const FAQ_ITEMS = [];
 
 export const EU_CM_MAP = {
   '36': { cm: '22.5', stock: 'موجود • ۳ جفت' },
@@ -772,6 +792,7 @@ export const EU_CM_MAP = {
   '45': { cm: '29.0', stock: 'موجود • ۲ جفت' },
 };
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const PRODUCT_DETAILS_BY_ID = {
   'aj1-reversed-bred': {
     breadcrumbCat: 'بسکتبال و روزمره',
@@ -880,6 +901,8 @@ export const PRODUCT_DETAILS_BY_ID = {
     ],
   },
 };
+*/
+export const PRODUCT_DETAILS_BY_ID = {};
 
 export const PRODUCT_ID_ALIASES = {
   'nb-9060-grey-matter': 'nb-9060',
@@ -889,6 +912,7 @@ export const PRODUCT_ID_ALIASES = {
   'lookbook-asics': 'asics-gel-nyc',
 };
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const EXTRA_PRODUCTS = [
   {
     id: 'aj1-bred-toe',
@@ -910,80 +934,130 @@ export const EXTRA_PRODUCTS = [
     alt: "Air Jordan 1 Low 'Bred Toe'",
   },
 ];
+*/
+export const EXTRA_PRODUCTS = [];
 
 export function getProductDetail(productId, overrideProducts = null) {
   const resolvedId = PRODUCT_ID_ALIASES[productId] || productId;
   const allProducts = overrideProducts || [...CATALOG_PRODUCTS, ...EXTRA_PRODUCTS];
-  const base = allProducts.find((p) => p.id === resolvedId) || allProducts[0] || CATALOG_PRODUCTS[0];
+  const base = allProducts.find((p) => p.id === resolvedId || p._id === resolvedId) || allProducts[0];
+  if (!base) return null;
+
   const custom = PRODUCT_DETAILS_BY_ID[base.id];
-  if (custom) {
-    const resolvedGallery = base.gallery?.length
-      ? base.gallery
-      : [
+  const defaultColorways = [
+    {
+      id: 'default',
+      label: 'رنگ اصلی کارخانه',
+      shortLabel: 'اصلی',
+      swatchClass: 'bg-light-primary border border-light-outline-variant',
+    },
+  ];
+  const defaultFeatureCards = [
+    {
+      icon: 'air',
+      title: 'کپسول ضربه‌گیر و فوم واکنش‌گرا',
+      desc: 'کاهش فشار وارده به پاشنه و زانو در پیاده‌روی‌های طولانی و حرکات سریع.',
+    },
+    {
+      icon: 'layers',
+      title: 'رویه متریال اورجینال با دوخت استاندارد',
+      desc: 'فرم‌گیری دقیق روی پا بدون افتادگی ساختار در برابر استفاده روزمره.',
+    },
+  ];
+  const defaultRatingBreakdown = [
+    { label: 'کیفیت ساخت و متریال', score: '۴.۹ / ۵' },
+    { label: 'راحتی در پیاده‌روی', score: '۴.۷ / ۵' },
+    { label: 'تطابق سایز (True to Size)', score: '۴.۸ / ۵' },
+  ];
+
+  const cats = base.categories || [];
+  const basePrice = base.price || '';
+  const fallbackGallery = base.img
+    ? [{ img: base.img, alt: `${base.title} — نمای اصلی`, altMobile: 'نمای اصلی' }]
+    : [];
+  const resolvedGallery = base.gallery?.length
+    ? base.gallery
+    : custom?.gallery?.length
+      ? [
           { ...custom.gallery[0], img: base.img || custom.gallery[0].img },
           ...custom.gallery.slice(1),
-        ];
-    return {
-      ...custom,
-      ...base,
-      priceValue: base.price.replace(' تومان', ''),
-      gallery: resolvedGallery,
-      colorways: base.colorways?.length ? base.colorways : custom.colorways,
-      sizes: base.sizes?.length ? base.sizes : custom.sizes,
-      highlights: base.highlights?.length ? base.highlights : custom.highlights,
-      specs: base.specs?.length ? base.specs : custom.specs,
-    };
-  }
+        ]
+      : fallbackGallery;
 
-  const defaultDetail = PRODUCT_DETAILS_BY_ID['aj1-reversed-bred'];
-  const cats = base.categories || [];
+  const resolvedSpecs = base.specs?.length
+    ? base.specs
+    : custom?.specs?.length
+      ? custom.specs
+      : [
+          { label: 'برند و مدل', value: `${base.brand} — ${base.title}` },
+          { label: 'کد محصول (SKU)', value: base.sku, isMono: true },
+        ];
+
+  const resolvedHighlights = base.highlights?.length
+    ? base.highlights
+    : custom?.highlights || [];
+
   return {
-    ...defaultDetail,
+    ...custom,
     ...base,
     id: base.id,
     title: base.title,
     sku: base.sku,
     brand: base.brand,
-    price: base.price,
+    price: basePrice,
     priceNumeric: base.priceNumeric,
-    priceValue: base.price.replace(' تومان', ''),
-    breadcrumbCat: cats.includes('running')
-      ? 'رانینگ و پیاده‌روی'
-      : cats.includes('basketball')
-        ? 'بسکتبال و روزمره'
-        : 'کتونی روزمره',
-    breadcrumbCatMobile: cats.includes('running') ? 'رانینگ' : 'کتونی',
-    shortBreadcrumbTitle: base.title.split('—')[0].trim(),
-    heroCategoryTag: `${base.brand} • ORIGINAL EDITION`,
-    heroCategoryTagMobile: `${base.brand} • LIFESTYLE`,
-    heading: `کتونی ${base.title}`,
-    headingMobile: base.title,
-    subtitle: `${base.description} — تضمین ۱۰۰٪ اصالت و ارسال سریع از انبار تهران.`,
-    subtitleMobile: base.description,
-    badgeDesktop: base.badge ? `${base.badge} • اورجینال` : 'اورجینال',
-    badgeMobile: base.badgeMobile || base.badge || 'اورجینال',
-    gallery: base.gallery?.length
-      ? base.gallery
-      : [
-          { img: base.img, alt: `${base.title} — نمای پروفیل`, altMobile: 'نمای پروفیل' },
-          { img: IMAGES.anatomyMacro, alt: 'نمای جزئیات رویه و دوخت', altMobile: 'نمای رویه' },
-          { img: IMAGES.lookbookNb9060, alt: 'نمای استایل خیابانی', altMobile: 'استایل' },
-          { img: IMAGES.vaultBasketballPro, alt: 'نمای پاشنه و زیره', altMobile: 'نمای پاشنه' },
-        ],
-    colorways: base.colorways?.length ? base.colorways : defaultDetail.colorways,
-    sizes: base.sizes?.length ? base.sizes : defaultDetail.sizes,
-    defaultSize: base.sizes?.includes('42') ? '42' : (base.sizes?.[0] || '42'),
-    highlights: base.highlights?.length ? base.highlights : defaultDetail.highlights,
-    specs: base.specs?.length
-      ? base.specs
-      : [
-          { label: 'برند و مدل', value: `${base.brand} — ${base.title}` },
-          { label: 'کد محصول (SKU)', value: base.sku, isMono: true },
-          ...defaultDetail.specs.slice(2),
-        ],
+    priceValue: basePrice.replace(' تومان', ''),
+    breadcrumbCat:
+      custom?.breadcrumbCat ||
+      (cats.includes('running')
+        ? 'رانینگ و پیاده‌روی'
+        : cats.includes('basketball')
+          ? 'بسکتبال و روزمره'
+          : 'کتونی روزمره'),
+    breadcrumbCatMobile:
+      custom?.breadcrumbCatMobile || (cats.includes('running') ? 'رانینگ' : 'کتونی'),
+    shortBreadcrumbTitle:
+      custom?.shortBreadcrumbTitle || (base.title || '').split('—')[0].trim(),
+    heroCategoryTag: custom?.heroCategoryTag || `${base.brand} • ORIGINAL EDITION`,
+    heroCategoryTagMobile: custom?.heroCategoryTagMobile || `${base.brand} • LIFESTYLE`,
+    heading: custom?.heading || `کتونی ${base.title}`,
+    headingMobile: custom?.headingMobile || base.title,
+    subtitle:
+      custom?.subtitle ||
+      `${base.description || ''} — تضمین ۱۰۰٪ اصالت و ارسال سریع از انبار تهران.`,
+    subtitleMobile: custom?.subtitleMobile || base.description || '',
+    badgeDesktop:
+      custom?.badgeDesktop || (base.badge ? `${base.badge} • اورجینال` : 'اورجینال'),
+    badgeMobile: custom?.badgeMobile || base.badgeMobile || base.badge || 'اورجینال',
+    rating: base.rating || custom?.rating || '۴.۸',
+    reviewCount: base.reviewCount || custom?.reviewCount || String(base.reviews?.length || 0),
+    overviewLead: base.overviewLead || custom?.overviewLead || base.description || '',
+    overviewBody: base.overviewBody || custom?.overviewBody || '',
+    overviewMobile:
+      base.overviewMobile ||
+      custom?.overviewMobile ||
+      base.overviewLead ||
+      base.description ||
+      '',
+    gallery: resolvedGallery,
+    colorways: base.colorways?.length
+      ? base.colorways
+      : custom?.colorways?.length
+        ? custom.colorways
+        : defaultColorways,
+    sizes: base.sizes?.length ? base.sizes : custom?.sizes || ['40', '41', '42', '43'],
+    defaultSize: base.sizes?.includes('42') ? '42' : base.sizes?.[0] || '42',
+    highlights: resolvedHighlights,
+    specs: resolvedSpecs,
+    specsMobile: base.specsMobile || custom?.specsMobile || resolvedSpecs.slice(0, 4),
+    featureCards: base.featureCards || custom?.featureCards || defaultFeatureCards,
+    ratingBreakdown: base.ratingBreakdown || custom?.ratingBreakdown || defaultRatingBreakdown,
+    reviews: base.reviews?.length ? base.reviews : custom?.reviews || [],
+    qa: base.qa?.length ? base.qa : custom?.qa || [],
   };
 }
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 export const VAULT_MATERIALS = [
   {
     code: '01 // NUBUCK & SUEDE',
@@ -1091,3 +1165,7 @@ export const VAULT_ITEMS = [
     mobileVisible: false,
   },
 ];
+*/
+export const VAULT_MATERIALS = [];
+
+export const VAULT_ITEMS = [];

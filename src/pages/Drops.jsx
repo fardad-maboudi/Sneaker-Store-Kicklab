@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
-import { IMAGES } from '@/data/kicklab';
+// import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
 import { useStoreData } from '@/hooks/useStoreData';
 import {
@@ -14,12 +14,13 @@ import {
 } from '@/lib/motion';
 
 const DROP_FILTERS = [
-  { id: 'all', labelDesktop: 'همه دراپ‌ها (۵)', labelMobile: 'همه (۵)' },
+  { id: 'all', labelDesktop: 'همه دراپ‌ها', labelMobile: 'همه' },
   { id: 'jordan', labelDesktop: 'جردن و نایکی', labelMobile: 'جردن و نایکی' },
   { id: 'nb', labelDesktop: 'نیوبالانس و سالومون', labelMobile: 'نیوبالانس و سالومون' },
   { id: 'adidas', labelDesktop: 'آدیداس کلاسیک', labelMobile: 'آدیداس' },
 ];
 
+/* MOCK DATA COMMENTED OUT FOR BACKEND TESTING
 const ACTIVE_DROPS = [
   {
     id: 'aj1-low-bred-toe',
@@ -140,6 +141,7 @@ const UPCOMING_DROPS = [
     price: '۱۱,۸۰۰,۰۰۰ تومان',
   },
 ];
+*/
 
 const DROP_RULES = [
   {
@@ -172,10 +174,45 @@ function formatDropCountdown(totalSeconds) {
 
 export default function Drops() {
   const { addToCart } = useCart();
-  const { submitDropAlert } = useStoreData();
+  const { drops, submitDropAlert } = useStoreData();
   const [activeBrand, setActiveBrand] = useState('all');
-  const [selectedSizes, setSelectedSizes] = useState(() =>
-    Object.fromEntries(ACTIVE_DROPS.map((d) => [d.id, d.defaultSize]))
+  const [selectedSizes, setSelectedSizes] = useState({});
+
+  const activeDrops = useMemo(
+    () =>
+      drops
+        .filter((d) => d.status !== 'upcoming')
+        .map((d) => ({
+          ...d,
+          id: d.id || d._id,
+          alt: d.alt || d.title,
+          sizes: d.sizes?.length ? d.sizes : ['41', '42', '43'],
+          defaultSize: d.defaultSize || d.sizes?.[0] || '42',
+          brandLineDesktop: d.brandLineDesktop || d.stockLabel || (d.brandKey || '').toUpperCase(),
+          brandLineMobile: d.brandLineMobile || (d.brandKey || 'DROP').toUpperCase(),
+          stockDesktop: d.stockDesktop || d.stockLabel || '',
+          stockMobile: d.stockMobile || d.stockLabel || '',
+          tag: d.tag || d.badgePrimary || 'DROP',
+          productLink: d.productLink || (d.productId ? `/product/${d.productId}` : '/product'),
+        })),
+    [drops],
+  );
+
+  const upcomingDrops = useMemo(
+    () =>
+      drops
+        .filter((d) => d.status === 'upcoming')
+        .map((d) => ({
+          ...d,
+          id: d.id || d._id,
+          alt: d.alt || d.title,
+          time: d.time || d.dropTime || '',
+          date: d.date || d.dropDate || '',
+          titleDesktop: d.titleDesktop || d.title,
+          titleMobile: d.titleMobile || d.title,
+          meta: d.meta || d.stockLabel || '',
+        })),
+    [drops],
   );
   const [remindedIds, setRemindedIds] = useState({});
   const [vipInput, setVipInput] = useState('');
@@ -347,9 +384,9 @@ export default function Drops() {
   );
 
   const filteredDrops = useMemo(() => {
-    if (activeBrand === 'all') return ACTIVE_DROPS;
-    return ACTIVE_DROPS.filter((item) => item.brandKey === activeBrand);
-  }, [activeBrand]);
+    if (activeBrand === 'all') return activeDrops;
+    return activeDrops.filter((item) => item.brandKey === activeBrand);
+  }, [activeBrand, activeDrops]);
 
   const featureDrops = filteredDrops.filter((d) => d.tier === 'feature');
   const studioDrops = filteredDrops.filter((d) => d.tier !== 'feature');
@@ -442,11 +479,13 @@ export default function Drops() {
           <div className="drops-banner-card bg-light-inverse-surface text-light-inverse-on-surface rounded-md overflow-hidden border border-dark-outline-variant grid grid-cols-1 lg:grid-cols-12 items-stretch">
             {/* Banner Image (Top on mobile, Left/End on desktop) */}
             <div className="lg:order-2 lg:col-span-5 relative h-32 lg:h-auto lg:min-h-[220px] bg-dark-surface-container-low overflow-hidden">
-              <img
-                src={IMAGES.bentoJordanBredToe}
-                alt="بنر اختصاصی دراپ‌های ویژه کیک‌لب"
-                className="drops-banner-img w-full h-[110%] -mt-[5%] object-cover object-center will-change-transform"
-              />
+              {activeDrops[0]?.img ? (
+                <img
+                  src={activeDrops[0].img}
+                  alt={activeDrops[0].alt || 'بنر اختصاصی دراپ‌های ویژه کیک‌لب'}
+                  className="drops-banner-img w-full h-[110%] -mt-[5%] object-cover object-center will-change-transform"
+                />
+              ) : null}
               <span
                 dir="ltr"
                 className="lg:hidden absolute top-3 right-3 font-mono text-mono-sm bg-light-primary text-light-on-primary px-2 py-0.5 rounded-sm"
@@ -884,7 +923,7 @@ export default function Drops() {
           </div>
 
           <div className="drops-upcoming-list bg-light-surface-container-lowest border border-light-outline-variant rounded-md divide-y divide-light-outline-variant">
-            {UPCOMING_DROPS.map((item) => {
+            {upcomingDrops.map((item) => {
               const isReminded = Boolean(remindedIds[item.id]);
               return (
                 <div
