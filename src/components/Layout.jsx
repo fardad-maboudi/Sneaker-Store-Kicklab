@@ -12,7 +12,7 @@ function formatToman(amount) {
 }
 
 function CartDrawer() {
-  const { placeOrder } = useAuth();
+  const navigate = useNavigate();
   const {
     items,
     totalCount,
@@ -21,10 +21,7 @@ function CartDrawer() {
     setDrawerOpen,
     updateQty,
     removeFromCart,
-    clearCart,
   } = useCart();
-  const [checkedOut, setCheckedOut] = useState(false);
-  const [placingOrder, setPlacingOrder] = useState(false);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -68,29 +65,7 @@ function CartDrawer() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
-          {checkedOut ? (
-            <div className="border border-light-outline-variant bg-light-surface-container-lowest rounded-md p-gutter-lg flex flex-col gap-gutter-sm text-center">
-              <span className="material-symbols-outlined text-success text-display-md mx-auto" aria-hidden="true">
-                verified
-              </span>
-              <h3 className="font-headline text-headline-sm text-light-on-surface">
-                سفارش شما ثبت اولیه شد
-              </h3>
-              <p className="font-body text-body-sm text-light-secondary">
-                کارشناسان کیکزلب پیش از ارسال، کد SKU و سایز انتخابی شما را تایید و ارسال فوری تهران را هماهنگ می‌کنند.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setCheckedOut(false);
-                  setDrawerOpen(false);
-                }}
-                className="mt-gutter-sm bg-light-inverse-surface text-light-inverse-on-surface py-2.5 px-gutter-md rounded font-label text-label-md"
-              >
-                بازگشت به ویترین
-              </button>
-            </div>
-          ) : items.length === 0 ? (
+          {items.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-gutter-sm py-12">
               <span className="material-symbols-outlined text-light-secondary text-display-md" aria-hidden="true">
                 shopping_bag
@@ -155,9 +130,9 @@ function CartDrawer() {
           )}
         </div>
 
-        {items.length > 0 && !checkedOut ? (
-          <div className="p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-md">
-            <div className="flex items-center justify-between">
+        {items.length > 0 ? (
+          <div className="p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-sm">
+            <div className="flex items-center justify-between pb-1">
               <span className="font-label text-label-lg text-light-secondary">جمع کل قابل پرداخت</span>
               <span className="font-title text-title-lg text-light-on-surface tabular-nums">
                 {formatToman(totalPrice)}
@@ -165,22 +140,21 @@ function CartDrawer() {
             </div>
             <button
               type="button"
-              disabled={placingOrder}
-              onClick={async () => {
-                setPlacingOrder(true);
-                await placeOrder({
-                  items,
-                  totalNumeric: totalPrice,
-                  totalFormatted: formatToman(totalPrice),
-                });
-                setPlacingOrder(false);
-                clearCart();
-                setCheckedOut(true);
+              onClick={() => {
+                setDrawerOpen(false);
+                navigate('/order');
               }}
-              className="w-full bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change disabled:opacity-60"
+              className="kl-press w-full bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
             >
-              {placingOrder ? 'در حال ثبت سفارش...' : 'تکمیل و ثبت سفارش فوری'}
+              تکمیل سفارش و انتخاب آدرس
             </button>
+            <Link
+              to="/cart"
+              onClick={() => setDrawerOpen(false)}
+              className="w-full text-center border border-light-outline-variant hover:border-light-on-surface bg-light-surface py-2.5 rounded font-label text-label-md text-light-on-surface transition-colors duration-state-change ease-state-change"
+            >
+              مشاهده صفحه سبد خرید
+            </Link>
           </div>
         ) : null}
       </div>

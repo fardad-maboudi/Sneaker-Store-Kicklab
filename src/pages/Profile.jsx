@@ -563,53 +563,79 @@ export default function Profile() {
         {/* TAB 3: ORDERS */}
         {activeTab === 'orders' ? (
           <div className="flex flex-col gap-gutter-md">
-            {orders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
-                  <div className="flex items-center gap-gutter-md">
-                    <span dir="ltr" className="font-mono text-mono-md text-light-on-surface">
-                      {order.id}
-                    </span>
-                    <span className="font-body text-body-sm text-light-secondary">{order.date}</span>
-                  </div>
-                  <span
-                    className={
-                      order.statusTone === 'success'
-                        ? 'font-label text-label-sm bg-light-surface-container-low text-success border border-light-outline-variant px-2.5 py-1 rounded-sm'
-                        : 'font-label text-label-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm'
-                    }
-                  >
-                    {order.status}
-                  </span>
-                </div>
-
-                {order.items.map((item) => (
-                  <div key={item.title} className="flex items-center justify-between gap-gutter-md">
-                    <div className="flex items-center gap-gutter-md min-w-0">
-                      <img
-                        src={item.img}
-                        alt={item.title}
-                        className="w-16 h-16 rounded-sm object-cover border border-light-outline-variant bg-light-surface-container-low shrink-0"
-                      />
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <span className="font-title text-title-md text-light-on-surface truncate">
-                          {item.title}
-                        </span>
-                        <span dir="ltr" className="font-mono text-mono-sm text-light-secondary text-right">
-                          EU {item.size} • QTY {item.qty}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="font-title text-title-md text-light-on-surface tabular-nums shrink-0">
-                      {order.total}
-                    </span>
-                  </div>
-                ))}
+            {orders.length === 0 ? (
+              <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+                <span className="material-symbols-outlined text-display-md text-light-secondary" aria-hidden="true">
+                  receipt_long
+                </span>
+                <p className="font-title text-title-md text-light-on-surface">
+                  هنوز سفارشی ثبت نکرده‌اید
+                </p>
+                <p className="font-body text-body-sm text-light-secondary">
+                  پس از ثبت سفارش، وضعیت کارشناسی اصالت و ارسال مرسوله در این بخش نمایش داده می‌شود.
+                </p>
               </div>
-            ))}
+            ) : (
+              orders.map((order) => (
+                <div
+                  key={order.id}
+                  className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+                    <div className="flex items-center gap-gutter-md">
+                      <span dir="ltr" className="font-mono text-mono-md text-light-on-surface">
+                        {order.id}
+                      </span>
+                      <span className="font-body text-body-sm text-light-secondary">{order.date}</span>
+                    </div>
+                    <div className="flex items-center gap-gutter-sm">
+                      <span
+                        className={
+                          order.statusTone === 'success'
+                            ? 'font-label text-label-sm bg-light-surface-container-low text-success border border-light-outline-variant px-2.5 py-1 rounded-sm'
+                            : order.statusTone === 'error'
+                              ? 'font-label text-label-sm bg-light-error-container text-light-on-error-container px-2.5 py-1 rounded-sm'
+                              : 'font-label text-label-sm bg-light-primary text-light-on-primary px-2.5 py-1 rounded-sm'
+                        }
+                      >
+                        {order.status}
+                      </span>
+                      {order.statusCode === 'pending' ? (
+                        <Link
+                          to={`/payment/${encodeURIComponent(order._id || order.id)}`}
+                          className="font-label text-label-sm bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary px-2.5 py-1 rounded-sm transition-colors"
+                        >
+                          پرداخت سفارش
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {order.items.map((item, idx) => (
+                    <div key={`${item.title}-${item.size || idx}-${idx}`} className="flex items-center justify-between gap-gutter-md">
+                      <div className="flex items-center gap-gutter-md min-w-0">
+                        <img
+                          src={item.img || '/images/hero_jordan_bred.jpg'}
+                          alt={item.title}
+                          className="w-16 h-16 rounded-sm object-cover border border-light-outline-variant bg-light-surface-container-low shrink-0"
+                        />
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <span className="font-title text-title-md text-light-on-surface truncate">
+                            <bdi dir="ltr">{item.title}</bdi>
+                          </span>
+                          <span dir="ltr" className="font-mono text-mono-sm text-light-secondary text-right">
+                            EU {item.size} • QTY {item.qty}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="font-title text-title-md text-light-on-surface tabular-nums shrink-0">
+                        {order.total}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))
+            )}
 
             <div className="pt-gutter-xs">
               <Link
