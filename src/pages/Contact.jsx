@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import FaqAccordionItem from '@/components/FaqAccordionItem';
 import { IMAGES } from '@/data/kicklab';
+import { useStoreData } from '@/hooks/useStoreData';
 import {
   animateNumericCounter,
   gsap,
@@ -78,6 +79,7 @@ const FAQ_ITEMS = [
 ];
 
 export default function Contact() {
+  const { submitContactInquiry } = useStoreData();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState('پیگیری سفارش و ارسال');
@@ -235,9 +237,15 @@ export default function Contact() {
     { scope: pageRef, dependencies: [faqCat, faqQuery] },
   );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) return;
+    await submitContactInquiry({
+      fullName: name.trim(),
+      phone: phone.trim(),
+      topic,
+      message: message.trim(),
+    });
     setFormSubmitted(true);
     setName('');
     setPhone('');

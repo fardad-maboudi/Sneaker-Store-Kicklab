@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import {
   DESKTOP_QUERY,
   gsap,
@@ -171,6 +172,7 @@ function formatDropCountdown(totalSeconds) {
 
 export default function Drops() {
   const { addToCart } = useCart();
+  const { submitDropAlert } = useStoreData();
   const [activeBrand, setActiveBrand] = useState('all');
   const [selectedSizes, setSelectedSizes] = useState(() =>
     Object.fromEntries(ACTIVE_DROPS.map((d) => [d.id, d.defaultSize]))
@@ -367,13 +369,25 @@ export default function Drops() {
     });
   };
 
-  const toggleReminder = (id) => {
-    setRemindedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleReminder = async (id) => {
+    const nextState = !remindedIds[id];
+    setRemindedIds((prev) => ({ ...prev, [id]: nextState }));
+    if (nextState) {
+      await submitDropAlert({
+        contact: vipInput.trim() || 'drop-reminder',
+        subscriptionType: 'drop_reminder',
+        requestedModel: id,
+      });
+    }
   };
 
-  const handleVipSubmit = (e) => {
+  const handleVipSubmit = async (e) => {
     e.preventDefault();
     if (!vipInput.trim()) return;
+    await submitDropAlert({
+      contact: vipInput.trim(),
+      subscriptionType: 'drop_club',
+    });
     setVipSubmitted(true);
     setVipInput('');
     window.setTimeout(() => setVipSubmitted(false), 4000);

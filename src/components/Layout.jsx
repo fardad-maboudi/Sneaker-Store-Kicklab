@@ -12,6 +12,7 @@ function formatToman(amount) {
 }
 
 function CartDrawer() {
+  const { placeOrder } = useAuth();
   const {
     items,
     totalCount,
@@ -23,6 +24,7 @@ function CartDrawer() {
     clearCart,
   } = useCart();
   const [checkedOut, setCheckedOut] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -163,13 +165,21 @@ function CartDrawer() {
             </div>
             <button
               type="button"
-              onClick={() => {
+              disabled={placingOrder}
+              onClick={async () => {
+                setPlacingOrder(true);
+                await placeOrder({
+                  items,
+                  totalNumeric: totalPrice,
+                  totalFormatted: formatToman(totalPrice),
+                });
+                setPlacingOrder(false);
                 clearCart();
                 setCheckedOut(true);
               }}
-              className="w-full bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change"
+              className="w-full bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change disabled:opacity-60"
             >
-              تکمیل و ثبت سفارش فوری
+              {placingOrder ? 'در حال ثبت سفارش...' : 'تکمیل و ثبت سفارش فوری'}
             </button>
           </div>
         ) : null}

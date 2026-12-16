@@ -21,7 +21,7 @@ const FILTER_OPTIONS = [
 
 export default function RareCollections() {
   const { addToCart } = useCart();
-  const { vaultItems, vaultMaterials } = useStoreData();
+  const { vaultItems, vaultMaterials, submitDropAlert } = useStoreData();
   const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 18 * 60 + 32);
   const [activeFilter, setActiveFilter] = useState('all');
   const [sourcingQuery, setSourcingQuery] = useState('');
@@ -216,9 +216,14 @@ export default function RareCollections() {
     return vaultItems.filter((item) => item.cat === activeFilter);
   }, [activeFilter, vaultItems]);
 
-  const handleSourcingSubmit = (e) => {
+  const handleSourcingSubmit = async (e) => {
     e.preventDefault();
     if (!sourcingQuery.trim()) return;
+    await submitDropAlert({
+      contact: 'vault-sourcing',
+      subscriptionType: 'rare_sourcing',
+      requestedModel: sourcingQuery.trim(),
+    });
     setSourcingSubmitted(true);
     setSourcingQuery('');
     window.setTimeout(() => setSourcingSubmitted(false), 3500);

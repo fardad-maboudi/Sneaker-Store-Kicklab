@@ -21,7 +21,7 @@ function getProductTotalUnits(product) {
 }
 
 export default function AdminDashboard() {
-  const { isAdminAuthenticated, admin } = useAdminAuth();
+  const { isAdminAuthenticated, isServerAuthenticated, admin } = useAdminAuth();
   const navigate = useNavigate();
   const {
     products,
@@ -32,6 +32,9 @@ export default function AdminDashboard() {
     lookbookItems,
     journalArticles,
     activityLog,
+    backendStatus,
+    syncFromBackend,
+    seedBackendDefaults,
     euCmMap,
     createProduct,
     updateProduct,
@@ -285,14 +288,61 @@ export default function AdminDashboard() {
       <div className="flex-1 min-w-0 p-gutter-md lg:p-gutter-xl">
         {activeTab === 'overview' ? (
           <div className="flex flex-col gap-gutter-lg">
-            <div>
-              <h1 className="font-headline text-headline-md lg:text-headline-lg text-light-on-surface">
-                سلام {admin.name}، خلاصه وضعیت فروشگاه
-              </h1>
-              <p className="font-body text-body-sm text-light-secondary">
-                همه بخش‌های فروشگاه از منوی سمت راست قابل دسترسی و ویرایش هستند.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <h1 className="font-headline text-headline-md lg:text-headline-lg text-light-on-surface">
+                  سلام {admin.name}، خلاصه وضعیت فروشگاه
+                </h1>
+                <p className="font-body text-body-sm text-light-secondary">
+                  همه بخش‌های فروشگاه از منوی سمت راست قابل دسترسی و ویرایش هستند.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-label text-label-sm ${
+                    backendStatus.connected
+                      ? 'bg-light-surface-container-lowest border-success text-success'
+                      : 'bg-light-surface-container-lowest border-light-outline-variant text-light-secondary'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      backendStatus.connected ? 'bg-success' : 'bg-warning'
+                    }`}
+                  />
+                  {backendStatus.connected ? 'متصل به سرور جورچین' : 'ذخیره محلی'}
+                </span>
+                <button
+                  type="button"
+                  disabled={backendStatus.syncing}
+                  onClick={syncFromBackend}
+                  className="px-3 py-1.5 rounded border border-light-outline-variant hover:border-light-on-surface bg-light-surface-container-lowest font-label text-label-sm disabled:opacity-50"
+                >
+                  {backendStatus.syncing ? 'در حال همگام‌سازی...' : 'بروزرسانی از سرور'}
+                </button>
+              </div>
             </div>
+
+            {isServerAuthenticated && backendStatus.connected && !backendStatus.hasBackendData ? (
+              <div className="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div>
+                  <h2 className="font-title text-title-md text-light-on-surface">
+                    سرور شما هنوز خالی است
+                  </h2>
+                  <p className="font-body text-body-sm text-light-secondary">
+                    برای انتقال خودکار محصولات، دسته‌بندی‌ها، کالکشن کمیاب‌ها و مقالات فعلی به دیتابیس جورچین، دکمه زیر را بزنید.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={backendStatus.syncing}
+                  onClick={seedBackendDefaults}
+                  className="kl-press px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md shrink-0 disabled:opacity-50"
+                >
+                  {backendStatus.syncing ? 'در حال ارسال...' : 'ارسال داده‌های اولیه به سرور'}
+                </button>
+              </div>
+            ) : null}
 
             {/* 4 Simple Stat Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">

@@ -2,42 +2,46 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
-import { ADMIN_DEMO_CREDENTIALS } from '@/lib/admin-auth-store';
-import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
+import { gsap, REDUCED_MOTION_QUERY } from '@/lib/motion';
 
 export default function AdminLogin() {
-  const { isAdminAuthenticated, loginAdmin } = useAdminAuth();
+  const {
+    isAdminAuthenticated,
+    requestStaffOtp,
+    loginAdminWithOtp,
+    loginAdminWithPassword,
+    loginDemoAdmin,
+  } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/admin';
 
-  const [identifier, setIdentifier] = useState(ADMIN_DEMO_CREDENTIALS.email);
-  const [password, setPassword] = useState(ADMIN_DEMO_CREDENTIALS.password);
+  const [mode, setMode] = useState('otp'); // 'otp' | 'password'
+  const [phone, setPhone] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [infoMsg, setInfoMsg] = useState('');
   const [error, setError] = useState('');
 
   const pageRef = useRef(null);
   const cardRef = useRef(null);
-  const tagRef = useRef(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(cardRef.current, {
           opacity: 0,
-          y: 20,
-          scale: 0.97,
-          duration: 0.5,
+          y: 18,
+          scale: 0.98,
+          duration: 0.45,
           ease: 'expo.out',
           clearProps: 'transform,opacity',
         });
-        return scrambleMonoElement(tagRef.current, 'ADMIN ACCESS // CONTROL TOWER', {
-          duration: 0.48,
-        });
       });
-
       mm.add(REDUCED_MOTION_QUERY, () => {
         gsap.set(cardRef.current, { opacity: 1, y: 0, scale: 1 });
       });
@@ -51,9 +55,35 @@ export default function AdminLogin() {
     }
   }, [isAdminAuthenticated, navigate, redirectTo]);
 
-  const handleSubmit = (e) => {
+  const handleRequestOtp = async (e) => {
     e.preventDefault();
-    const res = loginAdmin(identifier, password);
+    if (!phone.trim()) {
+      setError('لطفاً شماره موبایل مدیر را وارد کنید.');
+      return;
+    }
+    setError('');
+    setInfoMsg('');
+    setSubmitting(true);
+    const res = await requestStaffOtp(phone.trim());
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setOtpSent(true);
+    setInfoMsg('کد تایید به شماره موبایل شما ارسال شد.');
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!otpCode.trim()) {
+      setError('لطفاً کد تایید ارسال‌شده را وارد کنید.');
+      return;
+    }
+    setError('');
+    setSubmitting(true);
+    const res = await loginAdminWithOtp(phone.trim(), otpCode.trim());
+    setSubmitting(false);
     if (!res.ok) {
       setError(res.error);
       return;
@@ -61,10 +91,21 @@ export default function AdminLogin() {
     navigate(redirectTo, { replace: true });
   };
 
-  const fillDemo = () => {
-    setIdentifier(ADMIN_DEMO_CREDENTIALS.email);
-    setPassword(ADMIN_DEMO_CREDENTIALS.password);
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (!phone.trim() || !password.trim()) {
+      setError('لطفاً شماره موبایل و رمز عبور را وارد کنید.');
+      return;
+    }
     setError('');
+    setSubmitting(true);
+    const res = await loginAdminWithPassword(phone.trim(), password);
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    navigate(redirectTo, { replace: true });
   };
 
   return (
@@ -78,120 +119,222 @@ export default function AdminLogin() {
       >
         <div className="flex flex-col gap-gutter-xs border-b border-light-outline-variant pb-gutter-md">
           <div className="flex items-center justify-between gap-2">
-            <span ref={tagRef} dir="ltr" className="font-mono text-mono-sm text-light-primary">
-              ADMIN ACCESS // CONTROL TOWER
+            <span className="font-label text-label-sm bg-light-primary text-light-on-primary px-2.5 py-0.5 rounded-sm">
+              ورود مدیر فروشگاه
             </span>
-            <span className="font-label text-label-sm bg-light-inverse-surface text-light-inverse-on-surface px-2 py-0.5 rounded-sm">
-              دسترسی مدیر
-            </span>
+            <span className="font-mono text-mono-sm text-light-secondary">JOORCHIN STAFF</span>
           </div>
           <h1 className="font-display text-display-md-mobile lg:text-headline-lg text-light-on-surface">
             ورود به پنل مدیریت کیک‌لب
           </h1>
           <p className="font-body text-body-sm text-light-secondary text-pretty">
-            برای مدیریت محصولات، رنگ‌بندی‌ها، موجودی سایزها، دسته‌بندی‌ها و کالکشن‌های کمیاب وارد شوید.
+            با شماره موبایل مدیر ثبت‌شده در جورچین (کد یک‌بارمصرف یا رمز عبور) وارد شوید.
           </p>
         </div>
 
-        {/* Demo Credentials Hint Box */}
-        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3 flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-label text-label-sm text-light-on-surface flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-title-sm text-light-primary" aria-hidden="true">
-                key
-              </span>
-              اطلاعات ورود دمو
-            </span>
-            <button
-              type="button"
-              onClick={fillDemo}
-              className="font-label text-label-sm text-light-primary hover:underline"
-            >
-              تکمیل خودکار
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-mono-sm text-light-secondary" dir="ltr">
-            <span>{ADMIN_DEMO_CREDENTIALS.email}</span>
-            <span>{ADMIN_DEMO_CREDENTIALS.password}</span>
-          </div>
+        {/* Auth Method Toggle */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 bg-light-surface-container-low rounded border border-light-outline-variant">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('otp');
+              setError('');
+              setInfoMsg('');
+            }}
+            className={`py-2 rounded font-label text-label-sm transition-colors ${
+              mode === 'otp'
+                ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
+                : 'text-light-secondary hover:text-light-on-surface'
+            }`}
+          >
+            ورود با کد پیامکی (OTP)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('password');
+              setError('');
+              setInfoMsg('');
+            }}
+            className={`py-2 rounded font-label text-label-sm transition-colors ${
+              mode === 'password'
+                ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
+                : 'text-light-secondary hover:text-light-on-surface'
+            }`}
+          >
+            ورود با رمز عبور
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
-            <label htmlFor="admin-identifier" className="font-label text-label-md text-light-on-surface">
-              ایمیل یا نام کاربری مدیر
-            </label>
-            <input
-              id="admin-identifier"
-              type="text"
-              dir="ltr"
-              required
-              value={identifier}
-              onChange={(e) => {
-                setIdentifier(e.target.value);
-                if (error) setError('');
-              }}
-              placeholder="admin@kicklab.ir"
-              className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
-            />
-          </div>
-
-          <div className="flex flex-col gap-gutter-xs">
-            <label htmlFor="admin-password" className="font-label text-label-md text-light-on-surface">
-              رمز عبور مدیریت
-            </label>
-            <div className="relative">
+        {mode === 'otp' ? (
+          <form
+            onSubmit={otpSent ? handleVerifyOtp : handleRequestOtp}
+            className="flex flex-col gap-gutter-md"
+          >
+            <div className="flex flex-col gap-gutter-xs">
+              <label htmlFor="admin-phone-otp" className="font-label text-label-md text-light-on-surface">
+                شماره موبایل مدیر
+              </label>
               <input
-                id="admin-password"
-                type={showPassword ? 'text' : 'password'}
+                id="admin-phone-otp"
+                type="tel"
                 dir="ltr"
                 required
-                value={password}
+                disabled={otpSent}
+                value={phone}
                 onChange={(e) => {
-                  setPassword(e.target.value);
+                  setPhone(e.target.value);
                   if (error) setError('');
                 }}
-                placeholder="••••••••••••"
-                className="w-full text-left bg-light-surface border border-light-outline-variant rounded pl-gutter-md pr-10 py-2.5 font-mono text-mono-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
+                placeholder="09120000000"
+                className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface disabled:opacity-60 focus:outline-none focus:border-light-primary"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-secondary hover:text-light-on-surface p-1"
+            </div>
+
+            {otpSent ? (
+              <div className="flex flex-col gap-gutter-xs">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="admin-otp-code" className="font-label text-label-md text-light-on-surface">
+                    کد تایید پیامکی
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(false);
+                      setOtpCode('');
+                      setInfoMsg('');
+                    }}
+                    className="font-label text-label-sm text-light-primary hover:underline"
+                  >
+                    تغییر شماره
+                  </button>
+                </div>
+                <input
+                  id="admin-otp-code"
+                  type="text"
+                  inputMode="numeric"
+                  dir="ltr"
+                  required
+                  value={otpCode}
+                  onChange={(e) => {
+                    setOtpCode(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="123456"
+                  className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                />
+              </div>
+            ) : null}
+
+            {infoMsg ? (
+              <p className="font-label text-label-sm text-success">{infoMsg}</p>
+            ) : null}
+
+            {error ? (
+              <div
+                role="alert"
+                className="bg-light-error-container text-light-on-error-container px-3 py-2 rounded font-label text-label-sm"
               >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                  {showPassword ? 'visibility_off' : 'visibility'}
-                </span>
-              </button>
-            </div>
-          </div>
+                {error}
+              </div>
+            ) : null}
 
-          {error ? (
-            <div
-              role="alert"
-              className="bg-light-error-container text-light-on-error-container px-3 py-2 rounded font-label text-label-sm flex items-center gap-2"
+            <button
+              type="submit"
+              disabled={submitting}
+              className="kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary py-3 rounded font-label text-label-lg transition-colors disabled:opacity-60"
             >
-              <span className="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">
-                error
+              <span>
+                {submitting
+                  ? 'در حال ارتباط...'
+                  : otpSent
+                    ? 'تایید کد و ورود به پنل'
+                    : 'ارسال کد تایید مدیر'}
               </span>
-              <span>{error}</span>
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <label htmlFor="admin-phone-pass" className="font-label text-label-md text-light-on-surface">
+                شماره موبایل مدیر
+              </label>
+              <input
+                id="admin-phone-pass"
+                type="tel"
+                dir="ltr"
+                required
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (error) setError('');
+                }}
+                placeholder="09120000000"
+                className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-primary"
+              />
             </div>
-          ) : null}
 
+            <div className="flex flex-col gap-gutter-xs">
+              <label htmlFor="admin-password" className="font-label text-label-md text-light-on-surface">
+                رمز عبور
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  dir="ltr"
+                  required
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="••••••••"
+                  className="w-full text-left bg-light-surface border border-light-outline-variant rounded pl-gutter-md pr-10 py-2.5 font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-secondary hover:text-light-on-surface p-1"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {error ? (
+              <div
+                role="alert"
+                className="bg-light-error-container text-light-on-error-container px-3 py-2 rounded font-label text-label-sm"
+              >
+                {error}
+              </div>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary py-3 rounded font-label text-label-lg transition-colors disabled:opacity-60"
+            >
+              <span>{submitting ? 'در حال بررسی...' : 'ورود به پنل مدیریت'}</span>
+            </button>
+          </form>
+        )}
+
+        <div className="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2 text-light-secondary">
           <button
-            type="submit"
-            className="kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary py-3 rounded font-label text-label-lg transition-colors"
+            type="button"
+            onClick={() => {
+              loginDemoAdmin();
+              navigate(redirectTo, { replace: true });
+            }}
+            className="font-label text-label-sm text-light-secondary hover:text-light-primary"
           >
-            <span>ورود به کنسول مدیریت</span>
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              admin_panel_settings
-            </span>
+            پیش‌نمایش آفلاین پنل (بدون سرور)
           </button>
-        </form>
-
-        <div className="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between text-light-secondary">
-          <span className="font-body text-body-sm">نشست مجزا از حساب کاربری مشتریان</span>
           <Link to="/" className="font-label text-label-sm text-light-on-surface hover:text-light-primary">
             بازگشت به فروشگاه
           </Link>

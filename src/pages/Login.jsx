@@ -5,14 +5,19 @@ import { useAuth } from '@/hooks/useAuth';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function Login() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, requestCustomerOtp, loginWithOtp, loginWithPassword, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/profile';
 
-  const [name, setName] = useState('آرمان کریمی');
-  const [phoneOrEmail, setPhoneOrEmail] = useState('09124802210');
-  const [password, setPassword] = useState('••••••••');
+  const [mode, setMode] = useState('otp'); // 'otp' | 'password'
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [infoMsg, setInfoMsg] = useState('');
   const [error, setError] = useState('');
   const pageRef = useRef(null);
   const tagRef = useRef(null);
@@ -58,18 +63,60 @@ export default function Login() {
     }
   }, [isAuthenticated, navigate, redirectTo]);
 
-  const handleSubmit = (e) => {
+  const handleRequestOtp = async (e) => {
     e.preventDefault();
-    if (!phoneOrEmail.trim()) {
-      setError('لطفاً شماره موبایل یا ایمیل خود را وارد کنید.');
+    if (!phone.trim()) {
+      setError('لطفاً شماره موبایل خود را وارد کنید.');
       return;
     }
-    const isEmail = phoneOrEmail.includes('@');
-    login({
-      name: name.trim() || 'آرمان کریمی',
-      phone: isEmail ? '09124802210' : phoneOrEmail.trim(),
-      email: isEmail ? phoneOrEmail.trim() : 'arman@kicklab.ir',
+    setError('');
+    setInfoMsg('');
+    setSubmitting(true);
+    const res = await requestCustomerOtp(phone.trim());
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setOtpSent(true);
+    setInfoMsg('کد تایید پیامکی ارسال شد.');
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!otpCode.trim()) {
+      setError('لطفاً کد تایید را وارد کنید.');
+      return;
+    }
+    setError('');
+    setSubmitting(true);
+    const res = await loginWithOtp({
+      phone: phone.trim(),
+      otpCode: otpCode.trim(),
+      fullName: name.trim(),
     });
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    navigate(redirectTo, { replace: true });
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (!phone.trim() || !password.trim()) {
+      setError('لطفاً شماره موبایل و رمز عبور را وارد کنید.');
+      return;
+    }
+    setError('');
+    setSubmitting(true);
+    const res = await loginWithPassword({ phone: phone.trim(), password });
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
     navigate(redirectTo, { replace: true });
   };
 
@@ -95,74 +142,212 @@ export default function Login() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-            <div className="login-field flex flex-col gap-gutter-xs">
-              <label htmlFor="login-name" className="font-label text-label-md text-light-on-surface">
-                نام و نام خانوادگی
-              </label>
-              <input
-                id="login-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="مثلاً: آرمان کریمی"
-                className="w-full bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
-              />
-            </div>
-
-            <div className="login-field flex flex-col gap-gutter-xs">
-              <label htmlFor="login-phone" className="font-label text-label-md text-light-on-surface">
-                شماره موبایل یا ایمیل
-              </label>
-              <input
-                id="login-phone"
-                type="text"
-                required
-                dir="ltr"
-                value={phoneOrEmail}
-                onChange={(e) => {
-                  setPhoneOrEmail(e.target.value);
-                  if (error) setError('');
-                }}
-                placeholder="09124802210"
-                className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
-              />
-            </div>
-
-            <div className="login-field flex flex-col gap-gutter-xs">
-              <label htmlFor="login-password" className="font-label text-label-md text-light-on-surface">
-                رمز عبور
-              </label>
-              <input
-                id="login-password"
-                type="password"
-                dir="ltr"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
-              />
-            </div>
-
-            {error ? (
-              <p role="alert" className="kl-shake font-label text-label-sm text-light-error">
-                {error}
-              </p>
-            ) : null}
-
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-light-surface-container-low rounded border border-light-outline-variant">
             <button
-              type="submit"
-              className="login-field kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg"
+              type="button"
+              onClick={() => {
+                setMode('otp');
+                setError('');
+                setInfoMsg('');
+              }}
+              className={`py-2 rounded font-label text-label-sm transition-colors ${
+                mode === 'otp'
+                  ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
+                  : 'text-light-secondary hover:text-light-on-surface'
+              }`}
             >
-              <span>ورود به کیک‌لب</span>
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                login
-              </span>
+              کد یک‌بارمصرف (OTP)
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('password');
+                setError('');
+                setInfoMsg('');
+              }}
+              className={`py-2 rounded font-label text-label-sm transition-colors ${
+                mode === 'password'
+                  ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
+                  : 'text-light-secondary hover:text-light-on-surface'
+              }`}
+            >
+              شماره و رمز عبور
+            </button>
+          </div>
+
+          {mode === 'otp' ? (
+            <form
+              onSubmit={otpSent ? handleVerifyOtp : handleRequestOtp}
+              className="flex flex-col gap-gutter-md"
+            >
+              <div className="login-field flex flex-col gap-gutter-xs">
+                <label htmlFor="login-phone" className="font-label text-label-md text-light-on-surface">
+                  شماره موبایل
+                </label>
+                <input
+                  id="login-phone"
+                  type="tel"
+                  required
+                  dir="ltr"
+                  disabled={otpSent}
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="09124802210"
+                  className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface disabled:opacity-60 focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
+                />
+              </div>
+
+              {otpSent ? (
+                <>
+                  <div className="login-field flex flex-col gap-gutter-xs">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="login-otp" className="font-label text-label-md text-light-on-surface">
+                        کد تایید پیامکی
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtpSent(false);
+                          setOtpCode('');
+                          setInfoMsg('');
+                        }}
+                        className="font-label text-label-sm text-light-primary hover:underline"
+                      >
+                        تغییر شماره
+                      </button>
+                    </div>
+                    <input
+                      id="login-otp"
+                      type="text"
+                      inputMode="numeric"
+                      dir="ltr"
+                      required
+                      value={otpCode}
+                      onChange={(e) => {
+                        setOtpCode(e.target.value);
+                        if (error) setError('');
+                      }}
+                      placeholder="123456"
+                      className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
+                    />
+                  </div>
+
+                  <div className="login-field flex flex-col gap-gutter-xs">
+                    <label htmlFor="login-name" className="font-label text-label-md text-light-on-surface">
+                      نام و نام خانوادگی (اختیاری)
+                    </label>
+                    <input
+                      id="login-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="مثلاً: آرمان کریمی"
+                      className="w-full bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-secondary focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
+                    />
+                  </div>
+                </>
+              ) : null}
+
+              {infoMsg ? (
+                <p className="font-label text-label-sm text-success">{infoMsg}</p>
+              ) : null}
+
+              {error ? (
+                <p role="alert" className="kl-shake font-label text-label-sm text-light-error">
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="login-field kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg disabled:opacity-60"
+              >
+                <span>
+                  {submitting
+                    ? 'لطفاً صبر کنید...'
+                    : otpSent
+                      ? 'تایید و ورود به کیک‌لب'
+                      : 'ارسال کد تایید'}
+                </span>
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  login
+                </span>
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-gutter-md">
+              <div className="login-field flex flex-col gap-gutter-xs">
+                <label htmlFor="login-phone-pw" className="font-label text-label-md text-light-on-surface">
+                  شماره موبایل
+                </label>
+                <input
+                  id="login-phone-pw"
+                  type="tel"
+                  required
+                  dir="ltr"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="09124802210"
+                  className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
+                />
+              </div>
+
+              <div className="login-field flex flex-col gap-gutter-xs">
+                <label htmlFor="login-password" className="font-label text-label-md text-light-on-surface">
+                  رمز عبور
+                </label>
+                <input
+                  id="login-password"
+                  type="password"
+                  required
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="••••••••"
+                  className="w-full text-left bg-light-surface border border-light-outline-variant rounded px-gutter-md py-2.5 font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-on-surface focus-visible:ring-2 focus-visible:ring-light-primary"
+                />
+              </div>
+
+              {error ? (
+                <p role="alert" className="kl-shake font-label text-label-sm text-light-error">
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="login-field kl-press w-full inline-flex items-center justify-center gap-gutter-xs bg-light-primary text-light-on-primary hover:bg-light-primary-container py-3 rounded font-label text-label-lg disabled:opacity-60"
+              >
+                <span>{submitting ? 'در حال ورود...' : 'ورود به کیک‌لب'}</span>
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  login
+                </span>
+              </button>
+            </form>
+          )}
 
           <div className="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between text-light-secondary">
-            <span className="font-body text-body-sm">عضویت جدید با اولین ورود فعال می‌شود</span>
+            <button
+              type="button"
+              onClick={() => {
+                login({ name: 'آرمان کریمی', phone: '09124802210' });
+                navigate(redirectTo, { replace: true });
+              }}
+              className="font-label text-label-sm text-light-secondary hover:text-light-primary"
+            >
+              ورود مهمان (دمو)
+            </button>
             <Link to="/" className="font-label text-label-sm text-light-on-surface hover:text-light-primary">
               بازگشت به فروشگاه
             </Link>

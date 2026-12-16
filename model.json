@@ -1,0 +1,1229 @@
+[
+  {
+    "name": "brand",
+    "schemaDefinition": {
+      "label": "برندها",
+      "description": "برندهای مجاز و عرضه‌شده در فروشگاه کیک‌لب",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "label": "نام برند",
+          "description": "نام رسمی برند به انگلیسی (مثلاً NIKE، JORDAN، ADIDAS)",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "label": "شناسه برند",
+          "description": "شناسه یکتای URL برند"
+        },
+        "isAuthorized": {
+          "type": "boolean",
+          "label": "تامین مستقیم مجاز",
+          "description": "نمایش در لیست برندهای منتخب صفحه اصلی",
+          "default": true
+        }
+      }
+    }
+  },
+  {
+    "name": "category",
+    "schemaDefinition": {
+      "label": "دسته‌بندی‌ها",
+      "description": "دسته‌بندی‌های تخصصی کفش و اسنیکر (روزمره، رانینگ، بسکتبال، تمرینی)",
+      "required": [
+        "slug",
+        "titleDesktop"
+      ],
+      "properties": {
+        "num": {
+          "type": "string",
+          "label": "شماره شاخص",
+          "description": "شماره نمایشی دو رقمی دسته (مثلاً 01)"
+        },
+        "slug": {
+          "type": "string",
+          "label": "شناسه یکتا (Slug)",
+          "description": "شناسه انگلیسی دسته برای فیلتر و آدرس",
+          "minLength": 1
+        },
+        "titleDesktop": {
+          "type": "string",
+          "label": "عنوان دسکتاپ",
+          "description": "عنوان کامل دسته‌بندی در نمایش دسکتاپ",
+          "minLength": 1
+        },
+        "titleMobile": {
+          "type": "string",
+          "label": "عنوان موبایل",
+          "description": "عنوان کوتاه دسته‌بندی در نمایش موبایل"
+        },
+        "monoDesktop": {
+          "type": "string",
+          "label": "برچسب مونو دسکتاپ",
+          "description": "متن انگلیسی و تعداد مدل‌ها (مثلاً LIFESTYLE • ۵۴ مدل)"
+        },
+        "countMobile": {
+          "type": "string",
+          "label": "تعداد نمایشی موبایل",
+          "description": "متن تعداد مدل‌ها در موبایل (مثلاً ۵۴ مدل)"
+        },
+        "description": {
+          "type": "string",
+          "label": "توضیحات",
+          "description": "توضیح کوتاه درباره محصولات این دسته"
+        }
+      }
+    }
+  },
+  {
+    "name": "product",
+    "schemaDefinition": {
+      "label": "محصولات",
+      "description": "کاتالوگ کامل کتونی‌ها، مشخصات فنی، گالری تصاویر و برچسب‌ها",
+      "required": [
+        "title",
+        "sku",
+        "priceNumeric"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "label": "نام مدل",
+          "description": "عنوان کامل کتونی",
+          "minLength": 1
+        },
+        "sku": {
+          "type": "string",
+          "label": "کد محصول (SKU)",
+          "description": "کد کارخانه‌ای اصالت کالا",
+          "minLength": 1
+        },
+        "brandId": {
+          "type": "objectId",
+          "relationTarget": "brand",
+          "label": "برند",
+          "description": "برند سازنده محصول"
+        },
+        "brand": {
+          "type": "string",
+          "label": "کد برند",
+          "description": "نام کوتاه برند برای فیلتر سریع"
+        },
+        "primaryCategoryId": {
+          "type": "objectId",
+          "relationTarget": "category",
+          "label": "دسته‌بندی اصلی",
+          "description": "دسته‌بندی اصلی محصول"
+        },
+        "categories": {
+          "type": "array",
+          "label": "شناسه‌های دسته‌بندی",
+          "description": "لیست اسلاگ دسته‌بندی‌های مرتبط با محصول"
+        },
+        "gender": {
+          "type": "array",
+          "label": "جنسیت",
+          "description": "مناسب برای آقایان یا بانوان (men / women)"
+        },
+        "priceNumeric": {
+          "type": "number",
+          "label": "قیمت (تومان)",
+          "description": "قیمت عددی محصول به تومان"
+        },
+        "price": {
+          "type": "string",
+          "label": "متن قیمت",
+          "description": "قیمت فرمت‌شده فارسی به همراه واحد تومان"
+        },
+        "brandRange": {
+          "type": "string",
+          "label": "بازه برند و سایز",
+          "description": "متن خلاصه برند و بازه سایز (مثلاً JORDAN • EU 40–45)"
+        },
+        "description": {
+          "type": "string",
+          "label": "توضیح کوتاه",
+          "description": "توضیح خلاصه کارت محصول"
+        },
+        "img": {
+          "type": "string",
+          "label": "تصویر اصلی",
+          "description": "آدرس یا داده تصویر اصلی محصول"
+        },
+        "alt": {
+          "type": "string",
+          "label": "متن جایگزین تصویر",
+          "description": "توضیح تصویر برای دسترسی‌پذیری"
+        },
+        "gallery": {
+          "type": "array",
+          "label": "گالری تصاویر",
+          "description": "تصاویر زوایای مختلف محصول"
+        },
+        "badge": {
+          "type": "string",
+          "label": "برچسب کارت",
+          "description": "برچسب نمایشی روی تصویر (مثلاً دراپ جدید، پرفروش)"
+        },
+        "badgeMobile": {
+          "type": "string",
+          "label": "برچسب کوتاه موبایل",
+          "description": "برچسب کوتاه کارت در موبایل"
+        },
+        "badgeVariant": {
+          "type": "string",
+          "label": "رنگ برچسب",
+          "description": "سبک رنگی برچسب کارت",
+          "enum": [
+            "primary",
+            "inverse",
+            "neutral"
+          ],
+          "enumLabels": {
+            "primary": "قرمز اصلی",
+            "inverse": "تیره",
+            "neutral": "خنثی"
+          },
+          "default": "neutral"
+        },
+        "inStock": {
+          "type": "boolean",
+          "label": "وضعیت موجودی",
+          "description": "آیا محصول در حال حاضر قابل خرید است؟",
+          "default": true
+        },
+        "isExtra": {
+          "type": "boolean",
+          "label": "محصول اختصاصی ویترین",
+          "description": "نمایش فقط در بخش‌های ادیتوریال و دراپ‌ها بدون لیست کاتالوگ عمومی",
+          "default": false
+        },
+        "popular": {
+          "type": "number",
+          "label": "امتیاز محبوبیت",
+          "description": "عدد مرتب‌سازی بر اساس پرفروش‌ترین"
+        },
+        "newest": {
+          "type": "number",
+          "label": "ترتیب تازگی",
+          "description": "عدد مرتب‌سازی بر اساس جدیدترین"
+        },
+        "rating": {
+          "type": "string",
+          "label": "میانگین امتیاز",
+          "description": "امتیاز کل از ۵"
+        },
+        "reviewCount": {
+          "type": "string",
+          "label": "تعداد دیدگاه‌ها",
+          "description": "تعداد نظرات ثبت‌شده برای محصول"
+        },
+        "overviewLead": {
+          "type": "string",
+          "label": "پاراگراف اول بررسی تخصصی",
+          "description": "متن معرفی ابتدایی در صفحه محصول"
+        },
+        "overviewBody": {
+          "type": "string",
+          "label": "متن کامل بررسی تخصصی",
+          "description": "توضیحات تکمیلی متریال و زیره"
+        },
+        "highlights": {
+          "type": "array",
+          "label": "ویژگی‌های کلیدی",
+          "description": "لیست ویژگی‌های برجسته محصول"
+        },
+        "specs": {
+          "type": "array",
+          "label": "جدول مشخصات فنی",
+          "description": "ردیف‌های مشخصات فنی محصول"
+        }
+      }
+    }
+  },
+  {
+    "name": "product_variant",
+    "schemaDefinition": {
+      "label": "تنوع‌ها و موجودی سایز",
+      "description": "تنوع رنگ‌بندی، سایز EU، معادل سانتی‌متر و موجودی دقیق انبار برای هر محصول",
+      "required": [
+        "productId",
+        "colorShortLabel",
+        "sizeEu",
+        "stock"
+      ],
+      "properties": {
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول",
+          "description": "محصول مرتبط با این تنوع و سایز"
+        },
+        "colorId": {
+          "type": "string",
+          "label": "شناسه رنگ",
+          "description": "شناسه یکتای رنگ‌بندی"
+        },
+        "colorLabel": {
+          "type": "string",
+          "label": "نام کامل رنگ",
+          "description": "نام کامل رنگ‌بندی (مثلاً قرمز و مشکی Reversed Bred)"
+        },
+        "colorShortLabel": {
+          "type": "string",
+          "label": "نام کوتاه رنگ",
+          "description": "نام کوتاه رنگ‌بندی برای دکمه انتخاب",
+          "minLength": 1
+        },
+        "swatchClass": {
+          "type": "string",
+          "label": "کلاس رنگ (Swatch)",
+          "description": "کلاس یا کد رنگ دایره نمایشی"
+        },
+        "sizeEu": {
+          "type": "string",
+          "label": "سایز (EU)",
+          "description": "سایز اروپایی (مثلاً 42)",
+          "minLength": 1
+        },
+        "sizeCm": {
+          "type": "string",
+          "label": "طول پا (CM)",
+          "description": "معادل سانتی‌متر (مثلاً 26.5)"
+        },
+        "stock": {
+          "type": "number",
+          "label": "تعداد موجودی انبار",
+          "description": "تعداد جفت موجود از این رنگ و سایز",
+          "default": 0
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "label": "فعال برای فروش",
+          "description": "آیا این تنوع در ویترین فعال است؟",
+          "default": true
+        }
+      }
+    }
+  },
+  {
+    "name": "product_review",
+    "schemaDefinition": {
+      "label": "دیدگاه خریداران",
+      "description": "نظرات و امتیازهای خریداران تاییدشده برای هر محصول",
+      "required": [
+        "productId",
+        "author",
+        "body"
+      ],
+      "properties": {
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول",
+          "description": "محصول مورد نظر"
+        },
+        "customerId": {
+          "type": "objectId",
+          "relationTarget": "customer",
+          "label": "مشتری",
+          "description": "خریدار ثبت‌کننده دیدگاه"
+        },
+        "author": {
+          "type": "string",
+          "label": "نام نویسنده",
+          "description": "نام نمایشی خریدار",
+          "minLength": 1
+        },
+        "verified": {
+          "type": "boolean",
+          "label": "خریدار تاییدشده",
+          "description": "نشان تایید خرید واقعی",
+          "default": true
+        },
+        "rating": {
+          "type": "number",
+          "label": "امتیاز",
+          "description": "امتیاز بین ۱ تا ۵"
+        },
+        "meta": {
+          "type": "string",
+          "label": "اطلاعات سایز و رنگ",
+          "description": "مشخصات خرید (مثلاً سایز EU 42 • قرمز/مشکی)"
+        },
+        "body": {
+          "type": "string",
+          "label": "متن دیدگاه",
+          "description": "نظر خریدار درباره کیفیت و سایز",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "product_qa",
+    "schemaDefinition": {
+      "label": "پرسش و پاسخ محصولات",
+      "description": "پرسش‌های متداول تخصصی در صفحه هر محصول",
+      "required": [
+        "productId",
+        "question"
+      ],
+      "properties": {
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول",
+          "description": "محصول مرتبط با پرسش"
+        },
+        "question": {
+          "type": "string",
+          "label": "متن پرسش",
+          "description": "سوال خریدار درباره قالب یا اقلام همراه",
+          "minLength": 1
+        },
+        "answer": {
+          "type": "string",
+          "label": "پاسخ کارشناس",
+          "description": "پاسخ رسمی تیم کیک‌لب"
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "label": "باز بودن پیش‌فرض",
+          "description": "آیا به‌صورت پیش‌فرض باز نمایش داده شود؟",
+          "default": false
+        }
+      }
+    }
+  },
+  {
+    "name": "rare_collection_item",
+    "schemaDefinition": {
+      "label": "کالکشن کمیاب‌ها (Vault)",
+      "description": "آیتم‌های آرشیو کمیاب، همکاری‌های کلکسیونی و نسخه‌های پرفورمنس",
+      "required": [
+        "title",
+        "cat",
+        "priceNumeric"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "label": "نام مدل کمیاب",
+          "description": "عنوان کامل نسخه کلکسیونی",
+          "minLength": 1
+        },
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول متصل",
+          "description": "ارتباط با رکورد محصول در کاتالوگ (در صورت وجود)"
+        },
+        "cat": {
+          "type": "string",
+          "label": "دسته آرشیو",
+          "description": "همکاری کلکسیونی یا پرفورمنس بسکتبال",
+          "enum": [
+            "collab",
+            "performance"
+          ],
+          "enumLabels": {
+            "collab": "همکاری کلکسیونی",
+            "performance": "پرفورمنس و بسکتبال"
+          },
+          "default": "collab"
+        },
+        "codeBadge": {
+          "type": "string",
+          "label": "کد آرشیو",
+          "description": "کد شناسایی والْت (مثلاً KL-V01 • DS)"
+        },
+        "stockBadge": {
+          "type": "string",
+          "label": "برچسب موجودی",
+          "description": "متن موجودی محدود (مثلاً فقط ۱ جفت موجود)"
+        },
+        "metaDesktop": {
+          "type": "string",
+          "label": "اطلاعات فنی کوتاه",
+          "description": "متای دسکتاپ (برند و سایز)"
+        },
+        "priceNumeric": {
+          "type": "number",
+          "label": "قیمت (تومان)",
+          "description": "قیمت عددی نسخه کلکسیونی"
+        },
+        "price": {
+          "type": "string",
+          "label": "متن قیمت",
+          "description": "قیمت فرمت‌شده فارسی"
+        },
+        "size": {
+          "type": "string",
+          "label": "سایز موجود (EU)",
+          "description": "سایز موجود جفت کلکسیونی"
+        },
+        "descDesktop": {
+          "type": "string",
+          "label": "توضیحات کلکسیونی",
+          "description": "شرح متریال و جزئیات خاص نسخه"
+        },
+        "img": {
+          "type": "string",
+          "label": "تصویر",
+          "description": "آدرس یا داده تصویر محصول کمیاب"
+        },
+        "mobileVisible": {
+          "type": "boolean",
+          "label": "نمایش در موبایل",
+          "description": "نمایش کارت در نمای فشرده موبایل",
+          "default": true
+        }
+      }
+    }
+  },
+  {
+    "name": "vault_material",
+    "schemaDefinition": {
+      "label": "استانداردهای متریال والْت",
+      "description": "کارت‌های توضیح کیفیت ساخت، فیبرکربن و گواهی Deadstock در صفحه کالکشن کمیاب‌ها",
+      "required": [
+        "title",
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "label": "کد بخش",
+          "description": "کد عنوان بخش (مثلاً 01 // NUBUCK & SUEDE)"
+        },
+        "icon": {
+          "type": "string",
+          "label": "نام آیکون",
+          "description": "نام آیکون متریال"
+        },
+        "title": {
+          "type": "string",
+          "label": "عنوان",
+          "description": "عنوان کارت استاندارد متریال",
+          "minLength": 1
+        },
+        "descDesktop": {
+          "type": "string",
+          "label": "شرح کامل",
+          "description": "توضیح تخصصی متریال و کنترل اصالت"
+        }
+      }
+    }
+  },
+  {
+    "name": "drop",
+    "schemaDefinition": {
+      "label": "دراپ‌های هفتگی و پیش‌رو",
+      "description": "مدیریت دراپ‌های فعال و زمان‌بندی انتشار دراپ‌های آینده",
+      "required": [
+        "title",
+        "status"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "label": "عنوان مدل دراپ",
+          "description": "نام کتونی در دراپ",
+          "minLength": 1
+        },
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول مرتبط",
+          "description": "اتصال به صفحه محصول در فروشگاه"
+        },
+        "brandKey": {
+          "type": "string",
+          "label": "کلید فیلتر برند",
+          "description": "گروه فیلتر دراپ",
+          "enum": [
+            "jordan",
+            "nb",
+            "adidas",
+            "asics",
+            "nike"
+          ],
+          "enumLabels": {
+            "jordan": "جردن و نایکی",
+            "nb": "نیوبالانس و سالومون",
+            "adidas": "آدیداس کلاسیک",
+            "asics": "اسیکس",
+            "nike": "نایکی"
+          },
+          "default": "jordan"
+        },
+        "status": {
+          "type": "string",
+          "label": "وضعیت دراپ",
+          "description": "دراپ فعال یا پیش‌رو",
+          "enum": [
+            "active",
+            "upcoming",
+            "ended"
+          ],
+          "enumLabels": {
+            "active": "فعال",
+            "upcoming": "در انتظار انتشار",
+            "ended": "پایان‌یافته"
+          },
+          "default": "active"
+        },
+        "tier": {
+          "type": "string",
+          "label": "چیدمان کارت",
+          "description": "نوع نمایش کارت در بنتو دراپ",
+          "enum": [
+            "feature",
+            "studio",
+            "studio-wide-mobile"
+          ],
+          "enumLabels": {
+            "feature": "ویژه بزرگ",
+            "studio": "استودیویی",
+            "studio-wide-mobile": "استودیویی عریض در موبایل"
+          },
+          "default": "studio"
+        },
+        "badgePrimary": {
+          "type": "string",
+          "label": "برچسب اصلی",
+          "description": "برچسب بالای کارت (مثلاً انتخاب سردبیر)"
+        },
+        "stockLabel": {
+          "type": "string",
+          "label": "متن موجودی",
+          "description": "تعداد جفت باقی‌مانده"
+        },
+        "desc": {
+          "type": "string",
+          "label": "توضیحات",
+          "description": "توضیح کوتاه متریال دراپ"
+        },
+        "priceNumeric": {
+          "type": "number",
+          "label": "قیمت (تومان)",
+          "description": "قیمت عددی دراپ"
+        },
+        "price": {
+          "type": "string",
+          "label": "متن قیمت",
+          "description": "قیمت فرمت‌شده فارسی"
+        },
+        "sizes": {
+          "type": "array",
+          "label": "سایزهای موجود",
+          "description": "لیست سایزهای قابل انتخاب در کارت دراپ"
+        },
+        "defaultSize": {
+          "type": "string",
+          "label": "سایز پیش‌فرض",
+          "description": "سایز انتخاب‌شده اولیه"
+        },
+        "dropDate": {
+          "type": "string",
+          "label": "تاریخ انتشار",
+          "description": "تاریخ شمسی دراپ پیش‌رو"
+        },
+        "dropTime": {
+          "type": "string",
+          "label": "ساعت انتشار",
+          "description": "روز و ساعت شروع دراپ"
+        },
+        "img": {
+          "type": "string",
+          "label": "تصویر",
+          "description": "تصویر مدل دراپ"
+        }
+      }
+    }
+  },
+  {
+    "name": "hero_spotlight",
+    "schemaDefinition": {
+      "label": "ویترین اصلی صفحه خانه",
+      "description": "مدل‌های قابل سوئیچ در بخش اول صفحه اصلی فروشگاه",
+      "required": [
+        "title",
+        "shortName"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "label": "عنوان کامل مدل",
+          "description": "نام کامل کتونی در نوار مشخصات هیرو",
+          "minLength": 1
+        },
+        "shortName": {
+          "type": "string",
+          "label": "نام کوتاه دکمه",
+          "description": "نام کوتاه روی دکمه سوئیچر (مثلاً AJ1 Low)",
+          "minLength": 1
+        },
+        "shortPrice": {
+          "type": "string",
+          "label": "قیمت کوتاه",
+          "description": "قیمت خلاصه روی دکمه سوئیچر (مثلاً ۲۹.۹M)"
+        },
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول متصل",
+          "description": "محصولی که کلیک روی تصویر به صفحه آن هدایت می‌شود"
+        },
+        "brand": {
+          "type": "string",
+          "label": "برچسب برند",
+          "description": "متن بالای کادر تصویر (مثلاً NIKE // AIR JORDAN)"
+        },
+        "sku": {
+          "type": "string",
+          "label": "کد SKU",
+          "description": "کد محصول نمایشی در نوار بالا"
+        },
+        "stockDesktop": {
+          "type": "string",
+          "label": "وضعیت موجودی",
+          "description": "متن موجودی انبار تهران"
+        },
+        "materialDesktop": {
+          "type": "string",
+          "label": "توضیح متریال و سایز",
+          "description": "مشخصات کوتاه زیر عنوان"
+        },
+        "priceNumeric": {
+          "type": "number",
+          "label": "قیمت (تومان)",
+          "description": "قیمت عددی محصول"
+        },
+        "price": {
+          "type": "string",
+          "label": "متن قیمت",
+          "description": "قیمت فرمت‌شده فارسی"
+        },
+        "img": {
+          "type": "string",
+          "label": "تصویر",
+          "description": "تصویر اصلی ویترین"
+        },
+        "sizes": {
+          "type": "array",
+          "label": "سایزها",
+          "description": "سایزهای مرتبط با مدل"
+        },
+        "sortOrder": {
+          "type": "number",
+          "label": "ترتیب نمایش",
+          "description": "شماره ترتیب در ویترین",
+          "default": 1
+        }
+      }
+    }
+  },
+  {
+    "name": "lookbook_item",
+    "schemaDefinition": {
+      "label": "لوک‌بوک استایل خیابانی",
+      "description": "کارت‌های الهام استایل و ست پوشاک با کتونی در صفحه اصلی",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "label": "عنوان مدل",
+          "description": "نام کتونی در استایل",
+          "minLength": 1
+        },
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول متصل",
+          "description": "محصولی که کلیک روی کارت به آن لینک می‌شود"
+        },
+        "subtitleDesktop": {
+          "type": "string",
+          "label": "توضیح ست استایل",
+          "description": "متن ترکیب پوشاک و کتونی"
+        },
+        "priceNumeric": {
+          "type": "number",
+          "label": "قیمت (تومان)",
+          "description": "قیمت عددی مدل"
+        },
+        "price": {
+          "type": "string",
+          "label": "متن قیمت",
+          "description": "قیمت فرمت‌شده فارسی"
+        },
+        "img": {
+          "type": "string",
+          "label": "تصویر استایل",
+          "description": "عکس لوک‌بوک"
+        },
+        "alt": {
+          "type": "string",
+          "label": "متن جایگزین",
+          "description": "توضیح تصویر"
+        }
+      }
+    }
+  },
+  {
+    "name": "journal_article",
+    "schemaDefinition": {
+      "label": "مقالات مجله تخصصی",
+      "description": "پرونده‌های آموزشی تشخیص اصالت، راهنمای سایز، نگهداری و استریت‌ویر",
+      "required": [
+        "slug",
+        "title"
+      ],
+      "properties": {
+        "num": {
+          "type": "string",
+          "label": "شماره مقاله",
+          "description": "شماره دو رقمی (مثلاً 01)"
+        },
+        "slug": {
+          "type": "string",
+          "label": "شناسه (Slug)",
+          "description": "آدرس یکتای مقاله در مسیر /journal/:slug",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "label": "عنوان مقاله",
+          "description": "تیتر اصلی مقاله",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "label": "دسته‌بندی موضوعی",
+          "description": "موضوع مقاله (اصالت‌سنجی، استایل خیابانی، راهنمای سایز...)"
+        },
+        "categoryCode": {
+          "type": "string",
+          "label": "کد انگلیسی دسته",
+          "description": "کد بالای تیتر (مثلاً AUTHENTICITY)"
+        },
+        "readTime": {
+          "type": "string",
+          "label": "زمان مطالعه",
+          "description": "مدت تقریبی مطالعه"
+        },
+        "date": {
+          "type": "string",
+          "label": "تاریخ انتشار",
+          "description": "تاریخ شمسی انتشار مقاله"
+        },
+        "author": {
+          "type": "string",
+          "label": "نویسنده / واحد",
+          "description": "نام نویسنده یا تیم کارشناسی"
+        },
+        "coverImg": {
+          "type": "string",
+          "label": "تصویر کاور",
+          "description": "عکس اصلی مقاله"
+        },
+        "featured": {
+          "type": "boolean",
+          "label": "گزارش ویژه شماره",
+          "description": "نمایش به عنوان پرونده اصلی در بالای صفحه مجله",
+          "default": false
+        },
+        "summaryDesktop": {
+          "type": "string",
+          "label": "خلاصه مقاله",
+          "description": "چکیده نمایشی در فهرست مقالات"
+        },
+        "pullQuote": {
+          "type": "string",
+          "label": "نقل‌قول برجسته",
+          "description": "جمله کلیدی نمایشی در متن مقاله"
+        },
+        "figCaption": {
+          "type": "string",
+          "label": "زیرنویس تصویر",
+          "description": "توضیح فنی زیر تصویر مقاله"
+        },
+        "takeaways": {
+          "type": "array",
+          "label": "نکات کلیدی",
+          "description": "لیست نکات خلاصه پرونده"
+        },
+        "sections": {
+          "type": "array",
+          "label": "بخش‌های متن مقاله",
+          "description": "تیتر و متن هر بخش مقاله"
+        },
+        "relatedProductIds": {
+          "type": "array",
+          "label": "شناسه‌های محصولات مرتبط",
+          "description": "لیست شناسه‌های محصولاتی که در مقاله معرفی شده‌اند"
+        }
+      }
+    }
+  },
+  {
+    "name": "faq_item",
+    "schemaDefinition": {
+      "label": "سوالات متداول",
+      "description": "پرسش و پاسخ‌های پرتکرار خریداران درباره اصالت، ارسال و تعویض سایز",
+      "required": [
+        "questionDesktop",
+        "answerDesktop"
+      ],
+      "properties": {
+        "questionDesktop": {
+          "type": "string",
+          "label": "متن پرسش",
+          "description": "سوال اصلی خریدار",
+          "minLength": 1
+        },
+        "questionMobile": {
+          "type": "string",
+          "label": "پرسش کوتاه موبایل",
+          "description": "نسخه کوتاه پرسش برای موبایل"
+        },
+        "answerDesktop": {
+          "type": "string",
+          "label": "پاسخ کامل",
+          "description": "پاسخ کامل پرسش",
+          "minLength": 1
+        },
+        "answerMobile": {
+          "type": "string",
+          "label": "پاسخ کوتاه موبایل",
+          "description": "نسخه خلاصه پاسخ برای موبایل"
+        },
+        "category": {
+          "type": "string",
+          "label": "گروه موضوعی",
+          "description": "دسته‌بندی پرسش در صفحه تماس",
+          "enum": [
+            "general",
+            "auth",
+            "size",
+            "ship"
+          ],
+          "enumLabels": {
+            "general": "عمومی",
+            "auth": "اصالت و پلمپ",
+            "size": "سایز و تعویض",
+            "ship": "ارسال و پرداخت"
+          },
+          "default": "general"
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "label": "باز بودن پیش‌فرض",
+          "description": "آیا در بارگذاری صفحه باز باشد؟",
+          "default": false
+        }
+      }
+    }
+  },
+  {
+    "name": "customer",
+    "schemaDefinition": {
+      "label": "مشتریان",
+      "description": "اطلاعات پروفایل و حساب کاربری مشتریان فروشگاه",
+      "required": [
+        "fullName",
+        "phone"
+      ],
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "label": "نام و نام خانوادگی",
+          "description": "نام کامل مشتری",
+          "minLength": 1
+        },
+        "phone": {
+          "type": "string",
+          "label": "شماره موبایل",
+          "description": "شماره تماس اصلی مشتری",
+          "minLength": 1
+        },
+        "email": {
+          "type": "string",
+          "label": "ایمیل",
+          "description": "نشانی ایمیل مشتری"
+        },
+        "memberSince": {
+          "type": "string",
+          "label": "تاریخ عضویت",
+          "description": "زمان عضویت در باشگاه مشتریان کیک‌لب"
+        }
+      }
+    }
+  },
+  {
+    "name": "customer_address",
+    "schemaDefinition": {
+      "label": "آدرس‌های مشتریان",
+      "description": "آدرس‌های تحویل سفارش ثبت‌شده در پروفایل هر مشتری",
+      "required": [
+        "customerId",
+        "title",
+        "recipient",
+        "phone",
+        "city",
+        "addressLine"
+      ],
+      "properties": {
+        "customerId": {
+          "type": "objectId",
+          "relationTarget": "customer",
+          "label": "مشتری",
+          "description": "مشتری صاحب آدرس"
+        },
+        "title": {
+          "type": "string",
+          "label": "عنوان آدرس",
+          "description": "مثلاً منزل یا محل کار",
+          "minLength": 1
+        },
+        "recipient": {
+          "type": "string",
+          "label": "نام تحویل‌گیرنده",
+          "description": "نام فرد دریافت‌کننده مرسوله",
+          "minLength": 1
+        },
+        "phone": {
+          "type": "string",
+          "label": "تلفن تماس",
+          "description": "شماره تماس برای هماهنگی پیک",
+          "minLength": 1
+        },
+        "city": {
+          "type": "string",
+          "label": "شهر",
+          "description": "شهر مقصد ارسال",
+          "default": "تهران"
+        },
+        "addressLine": {
+          "type": "string",
+          "label": "نشانی پستی کامل",
+          "description": "آدرس دقیق خیابان، پلاک و واحد",
+          "minLength": 1
+        },
+        "postalCode": {
+          "type": "string",
+          "label": "کد پستی",
+          "description": "کد پستی ۱۰ رقمی"
+        },
+        "isDefault": {
+          "type": "boolean",
+          "label": "آدرس پیش‌فرض",
+          "description": "آیا برای سفارش‌های جدید به‌صورت پیش‌فرض انتخاب شود؟",
+          "default": false
+        }
+      }
+    }
+  },
+  {
+    "name": "order",
+    "schemaDefinition": {
+      "label": "سفارش‌ها",
+      "description": "سفارش‌های ثبت‌شده از سبد خرید و وضعیت کارشناسی و ارسال آن‌ها",
+      "required": [
+        "orderNumber",
+        "customerId",
+        "totalNumeric",
+        "status"
+      ],
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "label": "شماره سفارش",
+          "description": "کد پیگیری یکتا (مثلاً KL-1405-8904)",
+          "minLength": 1
+        },
+        "customerId": {
+          "type": "objectId",
+          "relationTarget": "customer",
+          "label": "مشتری",
+          "description": "مشتری ثبت‌کننده سفارش"
+        },
+        "addressId": {
+          "type": "objectId",
+          "relationTarget": "customer_address",
+          "label": "آدرس تحویل",
+          "description": "آدرس انتخاب‌شده برای ارسال سفارش"
+        },
+        "dateLabel": {
+          "type": "string",
+          "label": "تاریخ سفارش",
+          "description": "تاریخ شمسی ثبت سفارش"
+        },
+        "status": {
+          "type": "string",
+          "label": "وضعیت سفارش",
+          "description": "مرحله فعلی پردازش سفارش",
+          "enum": [
+            "pending",
+            "inspecting",
+            "shipped",
+            "delivered",
+            "cancelled"
+          ],
+          "enumLabels": {
+            "pending": "ثبت اولیه",
+            "inspecting": "در حال کارشناسی و ارسال",
+            "shipped": "ارسال‌شده",
+            "delivered": "تحویل‌شده",
+            "cancelled": "لغوشده"
+          },
+          "default": "pending"
+        },
+        "totalNumeric": {
+          "type": "number",
+          "label": "مبلغ کل (تومان)",
+          "description": "جمع مبلغ قابل پرداخت سفارش"
+        },
+        "total": {
+          "type": "string",
+          "label": "متن مبلغ کل",
+          "description": "مبلغ فرمت‌شده فارسی"
+        },
+        "items": {
+          "type": "array",
+          "label": "اقلام سفارش",
+          "description": "لیست کتونی‌ها، سایز و تعداد هر قلم در سفارش"
+        },
+        "notes": {
+          "type": "string",
+          "label": "یادداشت سفارش",
+          "description": "توضیحات مشتری یا کارشناس انبار"
+        }
+      }
+    }
+  },
+  {
+    "name": "drop_alert_subscription",
+    "schemaDefinition": {
+      "label": "اعلان‌های دراپ و سورسینگ",
+      "description": "ثبت‌نام باشگاه دراپ، یادآوری انتشار مدل آینده و درخواست تامین مدل‌های کمیاب",
+      "required": [
+        "contact",
+        "subscriptionType"
+      ],
+      "properties": {
+        "contact": {
+          "type": "string",
+          "label": "موبایل یا ایمیل",
+          "description": "راه ارتباطی برای اطلاع‌رسانی فوری",
+          "minLength": 1
+        },
+        "subscriptionType": {
+          "type": "string",
+          "label": "نوع درخواست",
+          "description": "باشگاه دراپ، یادآوری محصول یا تامین مدل خاص",
+          "enum": [
+            "drop_club",
+            "drop_reminder",
+            "rare_sourcing"
+          ],
+          "enumLabels": {
+            "drop_club": "عضویت باشگاه دراپ",
+            "drop_reminder": "یادآوری انتشار دراپ",
+            "rare_sourcing": "درخواست تامین مدل کمیاب"
+          },
+          "default": "drop_club"
+        },
+        "productId": {
+          "type": "objectId",
+          "relationTarget": "product",
+          "label": "محصول مرتبط",
+          "description": "محصول مورد نظر در صورت یادآوری مدل خاص"
+        },
+        "requestedModel": {
+          "type": "string",
+          "label": "مدل و سایز درخواستی",
+          "description": "متن جستجو و سایز درخواستی مشتری برای تامین اختصاصی"
+        },
+        "status": {
+          "type": "string",
+          "label": "وضعیت پیگیری",
+          "description": "وضعیت اطلاع‌رسانی",
+          "enum": [
+            "active",
+            "notified",
+            "closed"
+          ],
+          "enumLabels": {
+            "active": "فعال",
+            "notified": "اطلاع‌رسانی‌شده",
+            "closed": "بسته‌شده"
+          },
+          "default": "active"
+        }
+      }
+    }
+  },
+  {
+    "name": "contact_inquiry",
+    "schemaDefinition": {
+      "label": "پیام‌ها و درخواست‌های پشتیبانی",
+      "description": "فرم تماس با کیک‌لب و درخواست مشاوره سایز یا پیگیری سفارش",
+      "required": [
+        "fullName",
+        "phone",
+        "topic",
+        "message"
+      ],
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "label": "نام و نام خانوادگی",
+          "description": "نام ارسال‌کننده پیام",
+          "minLength": 1
+        },
+        "phone": {
+          "type": "string",
+          "label": "شماره تماس",
+          "description": "شماره موبایل برای پاسخگویی",
+          "minLength": 1
+        },
+        "topic": {
+          "type": "string",
+          "label": "موضوع پیام",
+          "description": "دسته موضوعی پیام (پیگیری سفارش، مشاوره سایز، تامین مدل...)",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "label": "متن پیام",
+          "description": "شرح کامل درخواست یا پیام مشتری",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "label": "وضعیت پاسخگویی",
+          "description": "وضعیت بررسی توسط تیم پشتیبانی",
+          "enum": [
+            "new",
+            "in_progress",
+            "resolved"
+          ],
+          "enumLabels": {
+            "new": "جدید",
+            "in_progress": "در حال بررسی",
+            "resolved": "پاسخ‌داده‌شده"
+          },
+          "default": "new"
+        }
+      }
+    }
+  }
+]

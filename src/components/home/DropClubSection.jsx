@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function DropClubSection() {
+  const { submitDropAlert } = useStoreData();
   const [contact, setContact] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const sectionRef = useRef(null);
@@ -37,9 +39,10 @@ export default function DropClubSection() {
     { scope: sectionRef },
   );
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (!contact.trim()) return;
+    await submitDropAlert({ contact: contact.trim(), subscriptionType: 'drop_club' });
     setSubmitted(true);
     setContact('');
   }

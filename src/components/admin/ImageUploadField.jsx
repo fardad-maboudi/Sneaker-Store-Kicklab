@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { IMAGE_PRESETS } from '@/components/admin/adminConstants';
+import { joorchinAdminClient } from '@/lib/joorchin';
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -77,6 +78,21 @@ export default function ImageUploadField({
     setError('');
     setUploading(true);
     try {
+      if (joorchinAdminClient.auth.getSession()?.access_token) {
+        try {
+          const uploaded = await joorchinAdminClient.backoffice.media.uploadAsset(
+            file,
+            label || file.name,
+          );
+          if (uploaded?.url) {
+            onChange(uploaded.url);
+            setShowGallery(false);
+            return;
+          }
+        } catch {
+          // Fall back to compressed local data URL if media upload endpoint rejects
+        }
+      }
       const dataUrl = await compressImageToDataUrl(file);
       onChange(dataUrl);
       setShowGallery(false);

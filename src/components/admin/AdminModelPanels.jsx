@@ -613,6 +613,9 @@ export function EditorialSettingsPanel() {
   const {
     journalArticles,
     faqItems,
+    backendStatus,
+    syncFromBackend,
+    seedBackendDefaults,
     createJournalArticle,
     updateJournalArticle,
     deleteJournalArticle,
@@ -826,6 +829,38 @@ export function EditorialSettingsPanel() {
               </button>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Joorchin Server Sync */}
+      <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h3 className="font-title text-title-md text-light-on-surface">
+            همگام‌سازی با سرور جورچین
+          </h3>
+          <p className="font-body text-body-sm text-light-secondary">
+            {backendStatus.connected
+              ? `متصل به سرور • آخرین بروزرسانی: ${backendStatus.lastSyncedAt || 'هم‌اکنون'}`
+              : 'در حال استفاده از حافظه محلی مرورگر'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={backendStatus.syncing}
+            onClick={syncFromBackend}
+            className="px-4 py-2 rounded border border-light-outline-variant hover:border-light-on-surface font-label text-label-sm disabled:opacity-50"
+          >
+            دریافت از سرور
+          </button>
+          <button
+            type="button"
+            disabled={backendStatus.syncing}
+            onClick={seedBackendDefaults}
+            className="kl-press px-4 py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary font-label text-label-sm disabled:opacity-50"
+          >
+            ارسال داده‌های اولیه به سرور
+          </button>
         </div>
       </div>
 
