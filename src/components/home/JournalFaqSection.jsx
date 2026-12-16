@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import FaqAccordionItem from '@/components/FaqAccordionItem';
-import { FAQ_ITEMS, JOURNAL_ARTICLES } from '@/data/kicklab';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function JournalFaqSection() {
+  const { journalArticles, faqItems } = useStoreData();
+  const visibleArticles = journalArticles.slice(0, 3);
   const [selectedArticle, setSelectedArticle] = useState(null);
   const desktopRef = useRef(null);
   const journalTagRef = useRef(null);
@@ -96,7 +98,7 @@ export default function JournalFaqSection() {
             </div>
 
             <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
-              {JOURNAL_ARTICLES.map((article) => (
+              {visibleArticles.map((article) => (
                 <article
                   key={article.num}
                   className="journal-row py-gutter-lg flex flex-row items-start justify-between gap-gutter-md"
@@ -150,7 +152,7 @@ export default function JournalFaqSection() {
             </div>
 
             <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
-              {FAQ_ITEMS.map((item) => (
+              {faqItems.map((item) => (
                 <FaqAccordionItem
                   key={item.questionDesktop}
                   defaultOpen={item.defaultOpen}
@@ -179,7 +181,7 @@ export default function JournalFaqSection() {
           </div>
 
           <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
-            {JOURNAL_ARTICLES.map((article) => (
+            {visibleArticles.map((article) => (
               <article
                 key={article.num}
                 onClick={() => setSelectedArticle(article)}
@@ -215,7 +217,7 @@ export default function JournalFaqSection() {
           </div>
 
           <div className="divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
-            {FAQ_ITEMS.map((item) => (
+            {faqItems.map((item) => (
               <FaqAccordionItem
                 key={item.questionMobile}
                 defaultOpen={item.defaultOpen}

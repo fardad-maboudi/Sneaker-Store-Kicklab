@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import UIkit from 'uikit';
 import { siteConfig } from '@/config/site';
-import { CATALOG_PRODUCTS, HERO_MODELS } from '@/data/kicklab';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, ScrollTrigger } from '@/lib/motion';
 
 function formatToman(amount) {
@@ -180,6 +180,7 @@ function CartDrawer() {
 
 function SearchModal() {
   const { searchOpen, setSearchOpen, addToCart, setDrawerOpen } = useCart();
+  const { catalogProducts, heroModels } = useStoreData();
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
 
@@ -199,8 +200,8 @@ function SearchModal() {
   if (!searchOpen) return null;
 
   const allModels = [
-    ...HERO_MODELS.map((m) => ({
-      id: m.id,
+    ...heroModels.map((m) => ({
+      id: m.productId || m.id,
       title: m.title,
       brand: m.brand,
       price: m.price,
@@ -208,7 +209,7 @@ function SearchModal() {
       img: m.img,
       size: m.sizes[0],
     })),
-    ...CATALOG_PRODUCTS.map((p) => ({
+    ...catalogProducts.map((p) => ({
       id: p.id,
       title: p.title,
       brand: p.brandRange,

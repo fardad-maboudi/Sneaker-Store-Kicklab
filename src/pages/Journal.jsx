@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
-import { CATALOG_PRODUCTS, EU_CM_MAP, JOURNAL_ARCHIVE_ARTICLES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement, ScrollTrigger } from '@/lib/motion';
 
 const JOURNAL_CATEGORIES = [
@@ -114,6 +114,7 @@ function formatShortTitle(title) {
 
 function ArticleReader({ article }) {
   const { addToCart } = useCart();
+  const { catalogProducts, euCmMap, journalArticles } = useStoreData();
   const [selectedEu, setSelectedEu] = useState('42');
   const [scrollProgress, setScrollProgress] = useState(0);
   const readerRef = useRef(null);
@@ -170,22 +171,22 @@ function ArticleReader({ article }) {
     return () => window.removeEventListener('scroll', updateProgress);
   }, [article.slug]);
 
-  const currentIndex = JOURNAL_ARCHIVE_ARTICLES.findIndex((item) => item.slug === article.slug);
-  const prevArticle = currentIndex > 0 ? JOURNAL_ARCHIVE_ARTICLES[currentIndex - 1] : null;
+  const currentIndex = journalArticles.findIndex((item) => item.slug === article.slug);
+  const prevArticle = currentIndex > 0 ? journalArticles[currentIndex - 1] : null;
   const nextArticle =
-    currentIndex >= 0 && currentIndex < JOURNAL_ARCHIVE_ARTICLES.length - 1
-      ? JOURNAL_ARCHIVE_ARTICLES[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < journalArticles.length - 1
+      ? journalArticles[currentIndex + 1]
       : null;
 
   const relatedProducts = useMemo(
     () =>
       (article.relatedProductIds || [])
-        .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+        .map((id) => catalogProducts.find((p) => p.id === id))
         .filter(Boolean),
-    [article.relatedProductIds],
+    [article.relatedProductIds, catalogProducts],
   );
 
-  const sizeInfo = EU_CM_MAP[selectedEu] || EU_CM_MAP['42'];
+  const sizeInfo = euCmMap[selectedEu] || euCmMap['42'];
 
   return (
     <div ref={readerRef}>
@@ -535,6 +536,7 @@ function ArticleReader({ article }) {
 export default function Journal() {
   const { slug } = useParams();
   const { addToCart } = useCart();
+  const { catalogProducts, euCmMap, journalArticles } = useStoreData();
   const [activeCategory, setActiveCategory] = useState('همه مطالب');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedSlug, setExpandedSlug] = useState(null);
@@ -549,34 +551,34 @@ export default function Journal() {
   const hasEuSwitchedRef = useRef(false);
 
   const activeArticle = useMemo(
-    () => (slug ? JOURNAL_ARCHIVE_ARTICLES.find((item) => item.slug === slug) : null),
-    [slug],
+    () => (slug ? journalArticles.find((item) => item.slug === slug) : null),
+    [journalArticles, slug],
   );
 
   const featuredArticle = useMemo(
-    () => JOURNAL_ARCHIVE_ARTICLES.find((item) => item.featured) || JOURNAL_ARCHIVE_ARTICLES[0],
-    [],
+    () => journalArticles.find((item) => item.featured) || journalArticles[0],
+    [journalArticles],
   );
 
   const categoryCounts = useMemo(() => {
-    const counts = { 'همه مطالب': JOURNAL_ARCHIVE_ARTICLES.length };
-    for (const item of JOURNAL_ARCHIVE_ARTICLES) {
+    const counts = { 'همه مطالب': journalArticles.length };
+    for (const item of journalArticles) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [journalArticles]);
 
   const filteredArchive = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const isDefault = activeCategory === 'همه مطالب' && !q;
-    return JOURNAL_ARCHIVE_ARTICLES.filter((item) => {
+    return journalArticles.filter((item) => {
       if (isDefault && item.slug === featuredArticle.slug) return false;
       const matchCategory = activeCategory === 'همه مطالب' || item.category === activeCategory;
       const hay = `${item.title} ${item.summaryDesktop} ${item.category} ${item.categoryCode}`.toLowerCase();
       const matchSearch = !q || hay.includes(q);
       return matchCategory && matchSearch;
     });
-  }, [activeCategory, searchQuery, featuredArticle.slug]);
+  }, [activeCategory, searchQuery, featuredArticle.slug, journalArticles]);
 
   const leadSpread = useMemo(() => filteredArchive.slice(0, 2), [filteredArchive]);
   const ledgerSpread = useMemo(() => filteredArchive.slice(2), [filteredArchive]);
@@ -586,14 +588,14 @@ export default function Journal() {
     [activeProtocolId],
   );
 
-  const workbenchSizeInfo = EU_CM_MAP[workbenchEu] || EU_CM_MAP['42'];
+  const workbenchSizeInfo = euCmMap[workbenchEu] || euCmMap['42'];
 
   const featuredPairs = useMemo(
     () =>
-      ISSUE_FEATURED_PAIR_IDS.map((id) => CATALOG_PRODUCTS.find((p) => p.id === id)).filter(
+      ISSUE_FEATURED_PAIR_IDS.map((id) => catalogProducts.find((p) => p.id === id)).filter(
         Boolean,
       ),
-    [],
+    [catalogProducts],
   );
 
   useGSAP(
@@ -802,7 +804,7 @@ export default function Journal() {
                     DISPATCHES
                   </span>
                   <span className="font-mono text-headline-sm text-light-on-surface tabular-nums">
-                    0{JOURNAL_ARCHIVE_ARTICLES.length} پرونده
+                    0{journalArticles.length} پرونده
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { IMAGES, VAULT_ITEMS, VAULT_MATERIALS } from '@/data/kicklab';
+import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement, ScrollTrigger } from '@/lib/motion';
 
 function formatCountdown(totalSeconds) {
@@ -20,6 +21,7 @@ const FILTER_OPTIONS = [
 
 export default function RareCollections() {
   const { addToCart } = useCart();
+  const { vaultItems, vaultMaterials } = useStoreData();
   const [secondsLeft, setSecondsLeft] = useState(4 * 3600 + 18 * 60 + 32);
   const [activeFilter, setActiveFilter] = useState('all');
   const [sourcingQuery, setSourcingQuery] = useState('');
@@ -210,9 +212,9 @@ export default function RareCollections() {
   const timerText = formatCountdown(secondsLeft);
 
   const filteredItems = useMemo(() => {
-    if (activeFilter === 'all') return VAULT_ITEMS;
-    return VAULT_ITEMS.filter((item) => item.cat === activeFilter);
-  }, [activeFilter]);
+    if (activeFilter === 'all') return vaultItems;
+    return vaultItems.filter((item) => item.cat === activeFilter);
+  }, [activeFilter, vaultItems]);
 
   const handleSourcingSubmit = (e) => {
     e.preventDefault();
@@ -378,7 +380,7 @@ export default function RareCollections() {
 
           {/* Desktop 3-Column Architectural Hairline Material Specs */}
           <div className="hidden md:grid grid-cols-3 divide-x divide-x-reverse divide-dark-outline-variant border-y border-dark-outline-variant">
-            {VAULT_MATERIALS.map((mat) => (
+            {vaultMaterials.map((mat) => (
               <div key={mat.code} className="rv-material-card py-gutter-lg px-gutter-lg flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-mono-md text-dark-primary">{mat.code}</span>
@@ -396,7 +398,7 @@ export default function RareCollections() {
 
           {/* Mobile Divided Material List */}
           <div className="md:hidden divide-y divide-dark-outline-variant border-t border-b border-dark-outline-variant">
-            {VAULT_MATERIALS.map((mat) => (
+            {vaultMaterials.map((mat) => (
               <div key={mat.code} className="py-gutter-md flex items-start gap-gutter-sm">
                 <span
                   className="material-symbols-outlined text-dark-primary text-title-lg shrink-0"

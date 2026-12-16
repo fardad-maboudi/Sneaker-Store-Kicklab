@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
-import { CATEGORIES } from '@/data/kicklab';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function CategoriesIndex({ onSelectCategory }) {
+  const { categories } = useStoreData();
   const sectionRef = useRef(null);
   const indexTagRef = useRef(null);
 
@@ -93,7 +94,7 @@ export default function CategoriesIndex({ onSelectCategory }) {
 
         {/* Desktop 4-Column Hairline Index */}
         <div className="cat-desktop-grid hidden lg:grid grid-cols-4 divide-x divide-x-reverse divide-light-outline-variant border-t border-light-outline-variant">
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <a
               key={cat.num}
               href="#catalog-matrix"
@@ -128,7 +129,7 @@ export default function CategoriesIndex({ onSelectCategory }) {
 
         {/* Mobile 2x2 Architectural Hairline Grid */}
         <div className="cat-mobile-grid grid lg:hidden grid-cols-2 border-t border-light-outline-variant">
-          {CATEGORIES.map((cat, idx) => {
+          {categories.map((cat, idx) => {
             const isTopRow = idx < 2;
             const isStartCol = idx % 2 === 0;
             const borderClasses = [

@@ -38,6 +38,7 @@ export const HERO_MODELS = [
   },
   {
     id: 'nb-9060-grey-matter',
+    productId: 'nb-9060',
     shortName: 'NB 9060',
     shortPrice: '۲۸.۹M',
     brand: 'NEW BALANCE // LIFESTYLE',
@@ -56,6 +57,7 @@ export const HERO_MODELS = [
   },
   {
     id: 'adidas-samba-og',
+    productId: 'adidas-samba',
     shortName: 'Samba OG',
     shortPrice: '۱۹.۹M',
     brand: 'ADIDAS ORIGINALS // CLASSIC',
@@ -469,6 +471,7 @@ export const TRUST_GUARANTEES = [
 export const LOOKBOOK_ITEMS = [
   {
     id: 'lookbook-nb',
+    productId: 'nb-9060',
     title: 'New Balance 9060',
     subtitleDesktop: 'ست با شلوار جین واید',
     subtitleMobile: 'ست با شلوار جین واید',
@@ -479,6 +482,7 @@ export const LOOKBOOK_ITEMS = [
   },
   {
     id: 'lookbook-samba',
+    productId: 'adidas-samba',
     title: 'Adidas Samba OG',
     subtitleDesktop: 'ست مینیمال مشکی و سفید',
     subtitleMobile: 'ست مینیمال مشکی',
@@ -489,6 +493,7 @@ export const LOOKBOOK_ITEMS = [
   },
   {
     id: 'lookbook-asics',
+    productId: 'asics-gel-nyc',
     title: 'Asics GEL-NYC',
     subtitleDesktop: 'ست اسپرت و رانینگ شهری',
     subtitleMobile: 'ست اسپرت شهری',
@@ -767,7 +772,7 @@ export const EU_CM_MAP = {
   '45': { cm: '29.0', stock: 'موجود • ۲ جفت' },
 };
 
-const PRODUCT_DETAILS_BY_ID = {
+export const PRODUCT_DETAILS_BY_ID = {
   'aj1-reversed-bred': {
     breadcrumbCat: 'بسکتبال و روزمره',
     breadcrumbCatMobile: 'بسکتبال',
@@ -876,22 +881,65 @@ const PRODUCT_DETAILS_BY_ID = {
   },
 };
 
-export function getProductDetail(productId) {
-  const base =
-    CATALOG_PRODUCTS.find((p) => p.id === productId) || CATALOG_PRODUCTS[0];
+export const PRODUCT_ID_ALIASES = {
+  'nb-9060-grey-matter': 'nb-9060',
+  'adidas-samba-og': 'adidas-samba',
+  'lookbook-nb': 'nb-9060',
+  'lookbook-samba': 'adidas-samba',
+  'lookbook-asics': 'asics-gel-nyc',
+};
+
+export const EXTRA_PRODUCTS = [
+  {
+    id: 'aj1-bred-toe',
+    title: "Air Jordan 1 Low 'Bred Toe'",
+    brand: 'JORDAN',
+    sku: '553558-161',
+    brandRange: 'JORDAN • EU 41–44',
+    categories: ['casual', 'basketball'],
+    gender: ['men'],
+    sizes: ['41', '42', '43', '44'],
+    price: '۲۸,۹۹۰,۰۰۰ تومان',
+    priceNumeric: 28990000,
+    description: 'چرم طبیعی دانه کامل • سفید، مشکی و قرمز • موجودی: ۴ جفت',
+    badge: 'انتخاب سردبیر',
+    badgeMobile: 'منتخب',
+    badgeVariant: 'primary',
+    inStock: true,
+    img: IMAGES.bentoJordanBredToe,
+    alt: "Air Jordan 1 Low 'Bred Toe'",
+  },
+];
+
+export function getProductDetail(productId, overrideProducts = null) {
+  const resolvedId = PRODUCT_ID_ALIASES[productId] || productId;
+  const allProducts = overrideProducts || [...CATALOG_PRODUCTS, ...EXTRA_PRODUCTS];
+  const base = allProducts.find((p) => p.id === resolvedId) || allProducts[0] || CATALOG_PRODUCTS[0];
   const custom = PRODUCT_DETAILS_BY_ID[base.id];
   if (custom) {
+    const resolvedGallery = base.gallery?.length
+      ? base.gallery
+      : [
+          { ...custom.gallery[0], img: base.img || custom.gallery[0].img },
+          ...custom.gallery.slice(1),
+        ];
     return {
-      ...base,
       ...custom,
+      ...base,
       priceValue: base.price.replace(' تومان', ''),
+      gallery: resolvedGallery,
+      colorways: base.colorways?.length ? base.colorways : custom.colorways,
+      sizes: base.sizes?.length ? base.sizes : custom.sizes,
+      highlights: base.highlights?.length ? base.highlights : custom.highlights,
+      specs: base.specs?.length ? base.specs : custom.specs,
     };
   }
 
   const defaultDetail = PRODUCT_DETAILS_BY_ID['aj1-reversed-bred'];
+  const cats = base.categories || [];
   return {
-    ...base,
     ...defaultDetail,
+    ...base,
     id: base.id,
     title: base.title,
     sku: base.sku,
@@ -899,12 +947,12 @@ export function getProductDetail(productId) {
     price: base.price,
     priceNumeric: base.priceNumeric,
     priceValue: base.price.replace(' تومان', ''),
-    breadcrumbCat: base.categories.includes('running')
+    breadcrumbCat: cats.includes('running')
       ? 'رانینگ و پیاده‌روی'
-      : base.categories.includes('basketball')
+      : cats.includes('basketball')
         ? 'بسکتبال و روزمره'
         : 'کتونی روزمره',
-    breadcrumbCatMobile: base.categories.includes('running') ? 'رانینگ' : 'کتونی',
+    breadcrumbCatMobile: cats.includes('running') ? 'رانینگ' : 'کتونی',
     shortBreadcrumbTitle: base.title.split('—')[0].trim(),
     heroCategoryTag: `${base.brand} • ORIGINAL EDITION`,
     heroCategoryTagMobile: `${base.brand} • LIFESTYLE`,
@@ -914,19 +962,25 @@ export function getProductDetail(productId) {
     subtitleMobile: base.description,
     badgeDesktop: base.badge ? `${base.badge} • اورجینال` : 'اورجینال',
     badgeMobile: base.badgeMobile || base.badge || 'اورجینال',
-    gallery: [
-      { img: base.img, alt: `${base.title} — نمای پروفیل`, altMobile: 'نمای پروفیل' },
-      { img: IMAGES.anatomyMacro, alt: 'نمای جزئیات رویه و دوخت', altMobile: 'نمای رویه' },
-      { img: IMAGES.lookbookNb9060, alt: 'نمای استایل خیابانی', altMobile: 'استایل' },
-      { img: IMAGES.vaultBasketballPro, alt: 'نمای پاشنه و زیره', altMobile: 'نمای پاشنه' },
-    ],
-    sizes: base.sizes,
-    defaultSize: base.sizes.includes('42') ? '42' : base.sizes[0],
-    specs: [
-      { label: 'برند و مدل', value: `${base.brand} — ${base.title}` },
-      { label: 'کد محصول (SKU)', value: base.sku, isMono: true },
-      ...defaultDetail.specs.slice(2),
-    ],
+    gallery: base.gallery?.length
+      ? base.gallery
+      : [
+          { img: base.img, alt: `${base.title} — نمای پروفیل`, altMobile: 'نمای پروفیل' },
+          { img: IMAGES.anatomyMacro, alt: 'نمای جزئیات رویه و دوخت', altMobile: 'نمای رویه' },
+          { img: IMAGES.lookbookNb9060, alt: 'نمای استایل خیابانی', altMobile: 'استایل' },
+          { img: IMAGES.vaultBasketballPro, alt: 'نمای پاشنه و زیره', altMobile: 'نمای پاشنه' },
+        ],
+    colorways: base.colorways?.length ? base.colorways : defaultDetail.colorways,
+    sizes: base.sizes?.length ? base.sizes : defaultDetail.sizes,
+    defaultSize: base.sizes?.includes('42') ? '42' : (base.sizes?.[0] || '42'),
+    highlights: base.highlights?.length ? base.highlights : defaultDetail.highlights,
+    specs: base.specs?.length
+      ? base.specs
+      : [
+          { label: 'برند و مدل', value: `${base.brand} — ${base.title}` },
+          { label: 'کد محصول (SKU)', value: base.sku, isMono: true },
+          ...defaultDetail.specs.slice(2),
+        ],
   };
 }
 

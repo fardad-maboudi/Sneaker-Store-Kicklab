@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
-import { HERO_MODELS } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import {
   bindStudioStagePointer,
   gsap,
@@ -13,7 +14,9 @@ import {
 export default function HeroSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const { addToCart } = useCart();
-  const current = HERO_MODELS[activeIdx] || HERO_MODELS[0];
+  const { heroModels } = useStoreData();
+  const current = heroModels[activeIdx] || heroModels[0];
+  const productPath = `/product/${current.productId || current.id}`;
 
   const sectionRef = useRef(null);
   const stageFrameRef = useRef(null);
@@ -253,11 +256,11 @@ export default function HeroSection() {
                   تغییر مدل در ویترین اصلی
                 </span>
                 <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
-                  0{activeIdx + 1} — 0{HERO_MODELS.length}
+                  0{activeIdx + 1} — 0{heroModels.length}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-gutter-sm">
-                {HERO_MODELS.map((model, idx) => {
+                {heroModels.map((model, idx) => {
                   const isActive = idx === activeIdx;
                   return (
                     <button
@@ -316,9 +319,11 @@ export default function HeroSection() {
             </div>
 
             {/* Main Sneaker Image Stage */}
-            <div
+            <Link
               ref={stageFrameRef}
-              className="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container-low"
+              to={productPath}
+              aria-label={`مشاهده محصول ${current.title}`}
+              className="relative aspect-[4/3] w-full overflow-hidden bg-light-surface-container-low block"
             >
               <img
                 ref={stageImgRef}
@@ -326,7 +331,7 @@ export default function HeroSection() {
                 alt={current.alt}
                 className="hero-stage-img w-full h-full object-cover will-change-transform"
               />
-            </div>
+            </Link>
 
             {/* Bottom Technical Spec & Instant Buy Bar */}
             <div
@@ -335,7 +340,12 @@ export default function HeroSection() {
             >
               <div className="lg:col-span-7 flex flex-col gap-gutter-xs">
                 <h2 className="font-title lg:font-headline text-title-lg lg:text-headline-sm text-light-on-surface">
-                  <bdi dir="ltr">{current.title}</bdi>
+                  <Link
+                    to={productPath}
+                    className="hover:text-light-primary transition-colors duration-state-change"
+                  >
+                    <bdi dir="ltr">{current.title}</bdi>
+                  </Link>
                 </h2>
                 <p className="lg:hidden font-body text-body-sm text-light-secondary">
                   {current.materialMobile}
@@ -381,11 +391,11 @@ export default function HeroSection() {
             <div className="flex items-center justify-between">
               <span className="font-label text-label-sm text-light-on-surface">تغییر مدل ویترین</span>
               <span className="font-mono text-mono-sm text-light-secondary tabular-nums">
-                0{activeIdx + 1} — 0{HERO_MODELS.length}
+                0{activeIdx + 1} — 0{heroModels.length}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-gutter-xs">
-              {HERO_MODELS.map((model, idx) => {
+              {heroModels.map((model, idx) => {
                 const isActive = idx === activeIdx;
                 return (
                   <button

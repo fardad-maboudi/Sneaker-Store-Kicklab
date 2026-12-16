@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
@@ -123,7 +124,10 @@ export default function DropBentoSection() {
         <div className="bento-grid grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-lg items-stretch">
           {/* Start Tall Editorial Lookbook Feature (6 cols) */}
           <article className="bento-lead kl-card-interactive lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col justify-between h-full">
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-light-surface-container-low">
+            <Link
+              to="/product/aj1-bred-toe"
+              className="relative aspect-[3/4] w-full overflow-hidden bg-light-surface-container-low block"
+            >
               <img
                 src={IMAGES.bentoJordanBredToe}
                 alt="استایل خیابانی با کتونی Air Jordan 1 Low"
@@ -132,7 +136,7 @@ export default function DropBentoSection() {
               <span className="absolute top-3 right-3 lg:top-4 lg:right-4 font-label text-label-sm bg-light-primary text-light-on-primary px-2.5 py-1 lg:px-3 rounded-sm">
                 انتخاب سردبیر
               </span>
-            </div>
+            </Link>
 
             <div className="p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-sm lg:gap-gutter-md bg-light-surface-container-lowest border-t border-light-outline-variant">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-gutter-xs lg:gap-gutter-md">
@@ -144,7 +148,12 @@ export default function DropBentoSection() {
                     STREETWEAR ICON • JORDAN BRAND
                   </span>
                   <h3 className="font-headline text-headline-sm lg:text-headline-md text-light-on-surface">
-                    <bdi dir="ltr">Air Jordan 1 Low &apos;Bred Toe&apos;</bdi>
+                    <Link
+                      to="/product/aj1-bred-toe"
+                      className="hover:text-light-primary transition-colors duration-state-change"
+                    >
+                      <bdi dir="ltr">Air Jordan 1 Low &apos;Bred Toe&apos;</bdi>
+                    </Link>
                   </h3>
                 </div>
                 <span className="hidden lg:inline font-title text-title-lg text-light-on-surface tabular-nums shrink-0">
@@ -205,13 +214,16 @@ export default function DropBentoSection() {
           <div className="lg:col-span-6 flex flex-col gap-gutter-md lg:gap-gutter-lg h-full">
             {/* Top Wide Horizontal Card */}
             <article className="bento-secondary kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
-              <div className="sm:col-span-6 bg-light-surface-container-low aspect-[4/3] sm:aspect-auto overflow-hidden">
+              <Link
+                to="/product/nb-9060"
+                className="sm:col-span-6 bg-light-surface-container-low aspect-[4/3] sm:aspect-auto overflow-hidden block"
+              >
                 <img
                   src={IMAGES.nb9060}
                   alt="New Balance 9060 Grey Matter"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter ease-surface-enter"
                 />
-              </div>
+              </Link>
               <div className="sm:col-span-6 p-gutter-md lg:p-gutter-lg flex flex-col justify-between gap-gutter-sm lg:gap-gutter-md border-t sm:border-t-0 border-light-outline-variant">
                 <div className="flex flex-col gap-gutter-xs">
                   <div className="flex items-center justify-between">
@@ -221,7 +233,12 @@ export default function DropBentoSection() {
                     </span>
                   </div>
                   <h3 className="font-title lg:font-headline text-title-lg lg:text-headline-sm text-light-on-surface">
-                    New Balance 9060 — Grey Matter
+                    <Link
+                      to="/product/nb-9060"
+                      className="hover:text-light-primary transition-colors duration-state-change"
+                    >
+                      New Balance 9060 — Grey Matter
+                    </Link>
                   </h3>
                   <p className="hidden sm:block font-body text-body-sm text-light-secondary">
                     جیر طبیعی و مش تنفس‌پذیر با کفی دوگانه ABZORB برای استفاده روزمره.
@@ -254,7 +271,10 @@ export default function DropBentoSection() {
             {/* Bottom 2 Compact Studio Cards */}
             <div className="grid grid-cols-2 gap-gutter-sm sm:gap-gutter-lg flex-1 items-stretch">
               <article className="bento-secondary kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
-                <div className="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                <Link
+                  to="/product/adidas-samba"
+                  className="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative block"
+                >
                   <img
                     src={IMAGES.sambaWhite}
                     alt="Adidas Samba OG"
@@ -263,14 +283,21 @@ export default function DropBentoSection() {
                   <span className="absolute top-2 right-2 sm:top-3 sm:right-3 font-label text-label-sm bg-light-inverse-surface text-light-inverse-on-surface px-1.5 sm:px-2 py-0.5 rounded-sm">
                     پرفروش
                   </span>
-                </div>
+                </Link>
                 <div className="p-3 sm:p-gutter-md flex flex-col flex-1 justify-between gap-gutter-xs sm:gap-gutter-sm">
                   <div className="flex flex-col gap-gutter-xs">
                     <span className="sm:hidden font-mono text-mono-sm text-light-secondary">ADIDAS</span>
                     <span className="hidden sm:inline font-mono text-mono-sm text-light-secondary">
                       ADIDAS • EU 36–44
                     </span>
-                    <h3 className="font-title text-title-md text-light-on-surface">Adidas Samba OG</h3>
+                    <h3 className="font-title text-title-md text-light-on-surface">
+                      <Link
+                        to="/product/adidas-samba"
+                        className="hover:text-light-primary transition-colors duration-state-change"
+                      >
+                        Adidas Samba OG
+                      </Link>
+                    </h3>
                   </div>
                   <div className="flex items-center justify-between pt-2 sm:pt-gutter-xs border-t border-light-outline-variant">
                     <span className="font-label text-label-md sm:text-label-lg text-light-on-surface tabular-nums">
@@ -297,7 +324,10 @@ export default function DropBentoSection() {
               </article>
 
               <article className="bento-secondary kl-card-interactive group bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-on-surface rounded-md overflow-hidden flex flex-col h-full">
-                <div className="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative">
+                <Link
+                  to="/product/asics-gel-nyc"
+                  className="bg-light-surface-container-low aspect-[4/3] overflow-hidden relative block"
+                >
                   <img
                     src={IMAGES.asicsGelNyc}
                     alt="Asics GEL-NYC"
@@ -306,7 +336,7 @@ export default function DropBentoSection() {
                   <span className="absolute top-2 right-2 sm:top-3 sm:right-3 font-label text-label-sm bg-light-primary-container text-light-on-primary-container px-1.5 sm:px-2 py-0.5 rounded-sm">
                     رانینگ
                   </span>
-                </div>
+                </Link>
                 <div className="p-3 sm:p-gutter-md flex flex-col flex-1 justify-between gap-gutter-xs sm:gap-gutter-sm">
                   <div className="flex flex-col gap-gutter-xs">
                     <span className="sm:hidden font-mono text-mono-sm text-light-secondary">ASICS</span>
@@ -314,8 +344,13 @@ export default function DropBentoSection() {
                       ASICS • EU 39–45
                     </span>
                     <h3 className="font-title text-title-md text-light-on-surface">
-                      <span className="sm:hidden">Asics GEL-NYC</span>
-                      <span className="hidden sm:inline">Asics GEL-NYC Silver</span>
+                      <Link
+                        to="/product/asics-gel-nyc"
+                        className="hover:text-light-primary transition-colors duration-state-change"
+                      >
+                        <span className="sm:hidden">Asics GEL-NYC</span>
+                        <span className="hidden sm:inline">Asics GEL-NYC Silver</span>
+                      </Link>
                     </h3>
                   </div>
                   <div className="flex items-center justify-between pt-2 sm:pt-gutter-xs border-t border-light-outline-variant">

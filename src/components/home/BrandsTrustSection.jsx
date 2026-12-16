@@ -1,9 +1,11 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
-import { BRANDS_ROSTER, TRUST_GUARANTEES } from '@/data/kicklab';
+import { TRUST_GUARANTEES } from '@/data/kicklab';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 export default function BrandsTrustSection() {
+  const { brands } = useStoreData();
   const sectionRef = useRef(null);
   const tagRef = useRef(null);
 
@@ -99,7 +101,7 @@ export default function BrandsTrustSection() {
 
         {/* Brands Roster: 3x2 on mobile, 6-col hairline on desktop */}
         <div className="grid grid-cols-3 lg:grid-cols-6 gap-gutter-sm lg:gap-0 lg:divide-x lg:divide-x-reverse lg:divide-light-on-primary/20 border-y border-light-on-primary/20 py-gutter-md lg:py-gutter-lg text-center items-center">
-          {BRANDS_ROSTER.map((brand) => (
+          {brands.map((brand) => (
             <span
               key={brand}
               className="brand-roster-word font-mono text-mono-sm lg:text-title-md text-light-on-primary lg:py-2"

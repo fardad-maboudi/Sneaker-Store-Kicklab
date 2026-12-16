@@ -2,8 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import FaqAccordionItem from '@/components/FaqAccordionItem';
-import { CATALOG_PRODUCTS, EU_CM_MAP, getProductDetail } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import {
   bindStudioStagePointer,
   gsap,
@@ -21,12 +21,14 @@ const ANCHOR_TABS = [
 
 export default function Product() {
   const { id } = useParams();
-  const product = useMemo(() => getProductDetail(id), [id]);
+  const { getProductDetail } = useStoreData();
+  const product = useMemo(() => getProductDetail(id), [getProductDetail, id]);
   return <ProductView key={product.id} product={product} />;
 }
 
 function ProductView({ product }) {
   const { addToCart } = useCart();
+  const { catalogProducts, euCmMap } = useStoreData();
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
@@ -43,13 +45,26 @@ function ProductView({ product }) {
 
   const activeImage = product.gallery[activeImageIdx] || product.gallery[0];
   const selectedColor = product.colorways[selectedColorIdx] || product.colorways[0];
-  const sizeMeta = EU_CM_MAP[selectedSize] || { cm: '26.5', stock: 'موجود در انبار تهران' };
-  const isLowStock = sizeMeta.stock.includes('فقط');
+  const baseSizeMeta = euCmMap[selectedSize] || { cm: '26.5', stock: 'موجود در انبار تهران' };
+  const liveQty = product.sizeStock?.[selectedSize];
+  const sizeMeta =
+    typeof liveQty === 'number'
+      ? {
+          cm: baseSizeMeta.cm,
+          stock:
+            liveQty === 0
+              ? 'اتمام موجودی این سایز'
+              : liveQty === 1
+                ? 'فقط ۱ جفت باقی‌مانده'
+                : `موجود در انبار تهران • ${liveQty} جفت`,
+        }
+      : baseSizeMeta;
+  const isLowStock = sizeMeta.stock.includes('فقط') || sizeMeta.stock.includes('اتمام');
   const cmRatio = Math.min(1, Math.max(0.25, (parseFloat(sizeMeta.cm) - 21.5) / 8.5));
 
   const relatedProducts = useMemo(
-    () => CATALOG_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4),
-    [product.id],
+    () => catalogProducts.filter((p) => p.id !== product.id).slice(0, 4),
+    [catalogProducts, product.id],
   );
 
   useGSAP(

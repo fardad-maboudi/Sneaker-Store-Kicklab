@@ -2,12 +2,10 @@ import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import {
-  BRANDS_ROSTER,
-  CATALOG_PRODUCTS,
-  CATEGORY_CHIPS,
   SIZE_CHIPS,
 } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, REDUCED_MOTION_QUERY, scrambleMonoElement, ScrollTrigger } from '@/lib/motion';
 
 export default function CatalogMatrixSection({
@@ -19,14 +17,27 @@ export default function CatalogMatrixSection({
   onSizeChange,
 }) {
   const { addToCart } = useCart();
+  const { catalogProducts, brands, categories } = useStoreData();
   const sectionRef = useRef(null);
   const tagRef = useRef(null);
   const gridRef = useRef(null);
   const hasFilteredRef = useRef(false);
 
+  const categoryChips = useMemo(
+    () => [
+      { id: 'all', desktopLabel: 'همه مدل‌ها', mobileLabel: 'همه' },
+      ...categories.map((c) => ({
+        id: c.slug,
+        desktopLabel: c.titleDesktop,
+        mobileLabel: c.titleMobile,
+      })),
+    ],
+    [categories],
+  );
+
   const filteredProducts = useMemo(
     () =>
-      CATALOG_PRODUCTS.filter((product) => {
+      catalogProducts.filter((product) => {
         const matchCat =
           activeCategory === 'all' || product.categories.includes(activeCategory);
         const matchBrand =
@@ -35,7 +46,7 @@ export default function CatalogMatrixSection({
           activeSize === 'all' || product.sizes.includes(activeSize);
         return matchCat && matchBrand && matchSize;
       }),
-    [activeCategory, activeBrand, activeSize],
+    [catalogProducts, activeCategory, activeBrand, activeSize],
   );
 
   useGSAP(
@@ -136,7 +147,7 @@ export default function CatalogMatrixSection({
 
           {/* Category Chips */}
           <div className="flex flex-wrap items-center gap-gutter-xs lg:gap-gutter-sm" id="category-chips">
-            {CATEGORY_CHIPS.map((chip) => {
+            {categoryChips.map((chip) => {
               const isSelected = activeCategory === chip.id;
               return (
                 <button
@@ -180,7 +191,7 @@ export default function CatalogMatrixSection({
             >
               <span>همه برندها</span>
             </button>
-            {BRANDS_ROSTER.map((brand) => {
+            {brands.map((brand) => {
               const isSelected = activeBrand === brand;
               return (
                 <button

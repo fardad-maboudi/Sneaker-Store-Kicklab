@@ -1,17 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
-import { BRANDS_ROSTER, CATALOG_PRODUCTS, SIZE_CHIPS } from '@/data/kicklab';
+import { SIZE_CHIPS } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
+import { useStoreData } from '@/hooks/useStoreData';
 import { gsap, isReducedMotion, REDUCED_MOTION_QUERY } from '@/lib/motion';
-
-const CATEGORY_OPTIONS = [
-  { id: 'all', label: 'همه' },
-  { id: 'casual', label: 'روزمره' },
-  { id: 'running', label: 'رانینگ' },
-  { id: 'basketball', label: 'بسکتبال' },
-  { id: 'training', label: 'ورزشی' },
-];
 
 const GENDER_OPTIONS = [
   { id: 'all', label: 'همه' },
@@ -44,12 +37,20 @@ function badgeClass(variant) {
 }
 
 export default function Category() {
+  const { catalogProducts, brands, categories } = useStoreData();
+  const categoryOptions = useMemo(
+    () => [
+      { id: 'all', label: 'همه' },
+      ...categories.map((c) => ({ id: c.slug, label: c.titleMobile || c.titleDesktop })),
+    ],
+    [categories],
+  );
   const [searchParams] = useSearchParams();
   const initialCat = searchParams.get('cat') || 'all';
 
   const [search, setSearch] = useState('');
   const [cat, setCat] = useState(
-    CATEGORY_OPTIONS.some((c) => c.id === initialCat) ? initialCat : 'all',
+    categoryOptions.some((c) => c.id === initialCat) ? initialCat : 'all',
   );
   const [gender, setGender] = useState('all');
   const [size, setSize] = useState('all');
@@ -83,7 +84,7 @@ export default function Category() {
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
 
-    const filtered = CATALOG_PRODUCTS.filter((product) => {
+    const filtered = catalogProducts.filter((product) => {
       const hay = `${product.title} ${product.brand} ${product.sku}`.toLowerCase();
       const matchSearch = !q || hay.includes(q);
       const matchCat = cat === 'all' || product.categories.includes(cat);
@@ -101,7 +102,7 @@ export default function Category() {
       if (sort === 'popular') return b.popular - a.popular;
       return b.newest - a.newest;
     });
-  }, [search, cat, gender, size, selectedBrands, stockOnly, sort]);
+  }, [catalogProducts, search, cat, gender, size, selectedBrands, stockOnly, sort]);
 
   const activeChips = useMemo(() => {
     const chips = [];
@@ -113,7 +114,7 @@ export default function Category() {
     return chips;
   }, [cat, gender, size, selectedBrands, stockOnly]);
 
-  const totalCount = CATALOG_PRODUCTS.length;
+  const totalCount = catalogProducts.length;
   const visibleCount = filteredProducts.length;
 
   useGSAP(
@@ -268,7 +269,7 @@ export default function Category() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {CATEGORY_OPTIONS.map((opt) => {
+          {categoryOptions.map((opt) => {
             const active = cat === opt.id;
             return (
               <button
@@ -430,7 +431,7 @@ export default function Category() {
             <div className="flex flex-col gap-1.5">
               <span className="font-label text-label-sm text-light-secondary">برند</span>
               <div className="flex flex-wrap gap-1.5">
-                {BRANDS_ROSTER.map((brand) => {
+                {brands.map((brand) => {
                   const active = selectedBrands.includes(brand);
                   return (
                     <button
@@ -530,7 +531,7 @@ export default function Category() {
             <div className="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
               <h3 className="font-label text-label-lg text-light-on-surface">دسته‌بندی</h3>
               <div className="flex flex-wrap gap-gutter-xs">
-                {CATEGORY_OPTIONS.map((opt) => {
+                {categoryOptions.map((opt) => {
                   const active = cat === opt.id;
                   return (
                     <button
@@ -580,7 +581,7 @@ export default function Category() {
             <div className="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
               <h3 className="font-label text-label-lg text-light-on-surface">برند</h3>
               <div className="flex flex-col gap-2">
-                {BRANDS_ROSTER.map((brand) => (
+                {brands.map((brand) => (
                   <label key={brand} className="flex items-center gap-gutter-sm cursor-pointer">
                     <input
                       type="checkbox"

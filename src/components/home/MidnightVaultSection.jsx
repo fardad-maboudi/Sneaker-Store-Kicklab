@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import { IMAGES } from '@/data/kicklab';
 import { useCart } from '@/hooks/useCart';
@@ -183,13 +184,17 @@ export default function MidnightVaultSection() {
         {/* Vault Hero Feature */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-center">
           <div className="lg:col-span-7">
-            <div className="vault-media aspect-video w-full rounded-md overflow-hidden border border-dark-outline-variant">
+            <Link
+              to="/product/vault-basketball-pro"
+              aria-label="مشاهده Vault Basketball Pro"
+              className="vault-media block aspect-video w-full rounded-md overflow-hidden border border-dark-outline-variant hover:border-light-primary transition-colors duration-state-change"
+            >
               <img
                 src={IMAGES.vaultBasketballPro}
                 alt="کتونی بسکتبال مشکی و قرمز نسخه محدود"
                 className="vault-img w-full h-full object-cover will-change-transform"
               />
-            </div>
+            </Link>
           </div>
 
           <div className="lg:col-span-5 flex flex-col items-start gap-gutter-md lg:gap-gutter-lg">
@@ -198,7 +203,12 @@ export default function MidnightVaultSection() {
             </span>
 
             <h3 className="vault-copy-item font-headline text-headline-sm lg:text-headline-lg text-light-inverse-on-surface">
-              نسخه‌های پرفورمنس و سالن برای بازی بی‌نقص
+              <Link
+                to="/product/vault-basketball-pro"
+                className="hover:text-light-inverse-primary transition-colors duration-state-change"
+              >
+                نسخه‌های پرفورمنس و سالن برای بازی بی‌نقص
+              </Link>
             </h3>
 
             <p className="vault-copy-item lg:hidden font-body text-body-md text-dark-secondary text-pretty">
@@ -208,7 +218,7 @@ export default function MidnightVaultSection() {
               طراحی‌شده برای شتاب ناگهانی، حمایت کامل از مچ پا و کنترل کامل در تغییر جهت‌های سریع زمین بسکتبال.
             </p>
 
-            <div className="vault-copy-item w-full lg:w-auto flex flex-wrap items-center gap-gutter-md">
+            <div className="vault-copy-item w-full lg:w-auto flex flex-wrap items-center gap-gutter-sm lg:gap-gutter-md">
               <button
                 type="button"
                 onClick={() =>
@@ -228,6 +238,12 @@ export default function MidnightVaultSection() {
                   arrow_back
                 </span>
               </button>
+              <Link
+                to="/product/vault-basketball-pro"
+                className="kl-press w-full lg:w-auto inline-flex items-center justify-center gap-gutter-xs border border-dark-outline-variant hover:border-light-inverse-primary text-light-inverse-on-surface px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-state-change"
+              >
+                <span>مشاهده محصول</span>
+              </Link>
             </div>
           </div>
         </div>
