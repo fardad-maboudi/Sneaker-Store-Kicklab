@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGSAP } from '@gsap/react';
 import CheckoutStepper from '@/components/checkout/CheckoutStepper';
@@ -10,14 +10,17 @@ import {
   getShippingMethod,
   SHIPPING_METHODS,
 } from '@/lib/joorchin-payment';
+import { getRecordId } from '@/lib/joorchin';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 function matchStoreProduct(item, products) {
   if (!Array.isArray(products) || products.length === 0) return null;
   const rawId = String(item.productId || item.id || '');
+  const ecomId = String(item.ecommerceId || '');
   return (
     products.find(
       (p) =>
+        (ecomId && String(p.ecommerceId) === ecomId) ||
         String(p._id) === rawId ||
         String(p.id) === rawId ||
         rawId.startsWith(`${p.id}-`) ||
@@ -31,23 +34,56 @@ export default function Cart() {
     items,
     totalCount,
     totalPrice,
+    serverCart,
+    cartSyncState,
     checkoutDraft,
     updateCheckoutDraft,
+    refreshCart,
+    applyCoupon,
+    removeCoupon,
     updateQty,
     updateItemSize,
     removeFromCart,
     clearCart,
     addToCart,
   } = useCart();
-  const { products, catalogProducts, backendStatus } = useStoreData();
+  const { products, catalogProducts, backendStatus, storefrontConfig } = useStoreData();
   const navigate = useNavigate();
+
+  const [couponInput, setCouponInput] = useState('');
+  const [couponStatus, setCouponStatus] = useState({ loading: false, error: '', okMsg: '' });
 
   const pageRef = useRef(null);
   const markerRef = useRef(null);
 
-  const selectedShipping = getShippingMethod(checkoutDraft.shippingMethod);
-  const shippingCost = computeShippingCost(selectedShipping.id, totalPrice);
-  const payableTotal = totalPrice + shippingCost;
+  useEffect(() => {
+    refreshCart();
+  }, [refreshCart]);
+
+  const serverShippingMethods = useMemo(
+    () => storefrontConfig?.shippingMethods || [],
+    [storefrontConfig?.shippingMethods],
+  );
+
+  const availableShippingOptions = useMemo(() => {
+    if (serverShippingMethods.length > 0) {
+      return serverShippingMethods.map((m) => getShippingMethod(getRecordId(m), serverShippingMethods));
+    }
+    return SHIPPING_METHODS;
+  }, [serverShippingMethods]);
+
+  const selectedShipping = useMemo(() => {
+    const matched = availableShippingOptions.find((m) => m.id === checkoutDraft.shippingMethod);
+    return matched || availableShippingOptions[0] || SHIPPING_METHODS[0];
+  }, [availableShippingOptions, checkoutDraft.shippingMethod]);
+
+  const discountNumeric = Number(serverCart?.discount || 0);
+  const shippingCost = computeShippingCost(
+    selectedShipping.id,
+    Math.max(0, totalPrice - discountNumeric),
+    serverShippingMethods,
+  );
+  const payableTotal = Math.max(0, totalPrice - discountNumeric) + shippingCost;
 
   const enrichedItems = useMemo(
     () =>
@@ -109,6 +145,28 @@ export default function Cart() {
     [catalogProducts],
   );
 
+  const handleApplyCoupon = async (e) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    setCouponStatus({ loading: true, error: '', okMsg: '' });
+    const res = await applyCoupon(couponInput.trim());
+    if (!res.ok) {
+      setCouponStatus({ loading: false, error: res.error, okMsg: '' });
+    } else {
+      setCouponStatus({ loading: false, error: '', okMsg: 'کد تخفیف با موفقیت اعمال شد.' });
+    }
+  };
+
+  const handleRemoveCoupon = async () => {
+    setCouponStatus({ loading: true, error: '', okMsg: '' });
+    const res = await removeCoupon();
+    setCouponStatus({
+      loading: false,
+      error: res.ok ? '' : res.error,
+      okMsg: res.ok ? 'کد تخفیف حذف شد.' : '',
+    });
+  };
+
   return (
     <div ref={pageRef} className="bg-light-surface-container-low min-h-[calc(100vh-14rem)] pb-24 lg:pb-section">
       <CheckoutStepper currentStep={1} canNavigateBack={false} />
@@ -124,25 +182,35 @@ export default function Cart() {
               سبد خرید و بررسی موجودی انبار
             </h1>
             <p className="font-body text-body-sm text-light-secondary">
-              موجودی سایزها و قیمت‌ها به‌صورت لحظه‌ای از سرور کیک‌لب استعلام می‌شوند.
+              موجودی سایزها و وضعیت سبد خرید به‌صورت مستقیم با پلاگین فروشگاهی جورچین همگام‌سازی می‌شود.
             </p>
           </div>
 
-          <div className="flex items-center gap-gutter-sm shrink-0">
+          <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-label text-label-sm bg-light-surface-container-lowest ${
-                backendStatus.connected
+                cartSyncState.synced && !cartSyncState.needsMigration
                   ? 'border-light-outline-variant text-success'
                   : 'border-light-outline-variant text-light-secondary'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  backendStatus.connected ? 'bg-success' : 'bg-warning'
+                  cartSyncState.synced && !cartSyncState.needsMigration
+                    ? 'bg-success'
+                    : backendStatus.connected
+                      ? 'bg-warning'
+                      : 'bg-light-secondary'
                 }`}
               />
               <span>
-                {backendStatus.connected ? 'همگام با موجودی انبار جورچین' : 'استعلام محلی'}
+                {cartSyncState.loading
+                  ? 'در حال همگام‌سازی سبد...'
+                  : cartSyncState.needsMigration
+                    ? 'محصولات در پلاگین فروشگاهی همگام نشده‌اند'
+                    : cartSyncState.synced
+                      ? 'متصل به سبد خرید جورچین'
+                      : 'ذخیره محلی'}
               </span>
             </span>
 
@@ -248,6 +316,7 @@ export default function Cart() {
                               addToCart({
                                 id: prod.id,
                                 _id: prod._id,
+                                ecommerceId: prod.ecommerceId,
                                 productId: prod._id || prod.id,
                                 sku: prod.sku,
                                 title: prod.title,
@@ -455,9 +524,9 @@ export default function Cart() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
-                  {SHIPPING_METHODS.map((method) => {
+                  {availableShippingOptions.map((method) => {
                     const isSelected = selectedShipping.id === method.id;
-                    const cost = computeShippingCost(method.id, totalPrice);
+                    const cost = computeShippingCost(method.id, totalPrice, serverShippingMethods);
                     return (
                       <button
                         key={method.id}
@@ -502,13 +571,64 @@ export default function Cart() {
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-gutter-sm text-body-md">
+                {/* Coupon Code Box */}
+                <form onSubmit={handleApplyCoupon} className="flex flex-col gap-1.5">
+                  <label htmlFor="cart-coupon" className="font-label text-label-sm text-light-secondary">
+                    کد تخفیف (جورچین)
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="cart-coupon"
+                      type="text"
+                      dir="ltr"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      placeholder="KICKLAB10"
+                      className="flex-1 text-left bg-light-surface border border-light-outline-variant rounded px-3 py-2 font-mono text-mono-sm focus:outline-none focus:border-light-on-surface"
+                    />
+                    <button
+                      type="submit"
+                      disabled={couponStatus.loading}
+                      className="bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary px-3 py-2 rounded font-label text-label-sm transition-colors disabled:opacity-50"
+                    >
+                      اعمال
+                    </button>
+                  </div>
+                  {couponStatus.error ? (
+                    <span className="font-label text-label-sm text-light-error">{couponStatus.error}</span>
+                  ) : null}
+                  {couponStatus.okMsg ? (
+                    <div className="flex items-center justify-between">
+                      <span className="font-label text-label-sm text-success">{couponStatus.okMsg}</span>
+                      {discountNumeric > 0 ? (
+                        <button
+                          type="button"
+                          onClick={handleRemoveCoupon}
+                          className="font-label text-label-sm text-light-error hover:underline"
+                        >
+                          حذف کد
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </form>
+
+                <div className="flex flex-col gap-gutter-sm text-body-md pt-1 border-t border-light-outline-variant">
                   <div className="flex items-center justify-between">
                     <span className="font-body text-light-secondary">جمع کل کالاها ({totalCount} جفت)</span>
                     <span className="font-label text-label-lg text-light-on-surface tabular-nums">
                       {formatToman(totalPrice)}
                     </span>
                   </div>
+
+                  {discountNumeric > 0 ? (
+                    <div className="flex items-center justify-between">
+                      <span className="font-body text-success">تخفیف اعمال‌شده</span>
+                      <span className="font-label text-label-lg text-success tabular-nums">
+                        − {formatToman(discountNumeric)}
+                      </span>
+                    </div>
+                  ) : null}
 
                   <div className="flex items-center justify-between">
                     <span className="font-body text-light-secondary">هزینه ارسال ({selectedShipping.title.split('(')[0].trim()})</span>

@@ -34,6 +34,7 @@ export default function AdminDashboard() {
     activityLog,
     backendStatus,
     syncFromBackend,
+    syncProductsToEcommercePlugin,
     seedBackendDefaults,
     euCmMap,
     createProduct,
@@ -340,6 +341,30 @@ export default function AdminDashboard() {
                   className="kl-press px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md shrink-0 disabled:opacity-50"
                 >
                   {backendStatus.syncing ? 'در حال ارسال...' : 'ارسال داده‌های اولیه به سرور'}
+                </button>
+              </div>
+            ) : null}
+
+            {isServerAuthenticated &&
+            backendStatus.connected &&
+            products.length > 0 &&
+            (backendStatus.counts?.ecommerce_product ?? 0) < products.length ? (
+              <div className="bg-light-surface-container-lowest border border-warning rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div>
+                  <h2 className="font-title text-title-md text-light-on-surface">
+                    همگام‌سازی محصولات با پلاگین فروشگاهی (سبد خرید و پرداخت)
+                  </h2>
+                  <p className="font-body text-body-sm text-light-secondary">
+                    در حال حاضر {backendStatus.counts?.ecommerce_product ?? 0} از {products.length} محصول در پلاگین فروشگاهی جورچین ثبت شده‌اند. برای فعال‌سازی سبد خرید و پرداخت آنلاین، محصولات را منتقل کنید.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={backendStatus.syncing}
+                  onClick={syncProductsToEcommercePlugin}
+                  className="kl-press px-4 py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary font-label text-label-md shrink-0 disabled:opacity-50"
+                >
+                  {backendStatus.syncing ? 'در حال انتقال...' : 'انتقال محصولات به پلاگین فروشگاهی'}
                 </button>
               </div>
             ) : null}

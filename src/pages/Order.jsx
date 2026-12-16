@@ -5,6 +5,7 @@ import CheckoutStepper from '@/components/checkout/CheckoutStepper';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import { useStoreData } from '@/hooks/useStoreData';
+import { getRecordId } from '@/lib/joorchin';
 import {
   computeShippingCost,
   formatToman,
@@ -38,17 +39,18 @@ export default function Order() {
     updateAddress,
     deleteAddress,
     setDefaultAddress,
-    placeOrder,
   } = useAuth();
   const {
     items,
     totalCount,
     totalPrice,
+    serverCart,
     checkoutDraft,
     updateCheckoutDraft,
     setActiveOrder,
+    syncCartWithServer,
   } = useCart();
-  const { products } = useStoreData();
+  const { products, storefrontConfig } = useStoreData();
   const navigate = useNavigate();
 
   const pageRef = useRef(null);
@@ -117,6 +119,7 @@ export default function Order() {
         return {
           ...item,
           _id: match?._id || item._id,
+          ecommerceId: match?.ecommerceId || item.ecommerceId,
           productId: match?._id || item.productId || item.id,
           sku: match?.sku || item.sku || '',
           priceNumeric: match?.priceNumeric ?? item.priceNumeric ?? 0,
@@ -130,9 +133,30 @@ export default function Order() {
     [orderItems, totalPrice],
   );
 
-  const selectedShipping = getShippingMethod(checkoutDraft.shippingMethod);
-  const shippingCost = computeShippingCost(selectedShipping.id, itemsSubtotal);
-  const payableTotal = itemsSubtotal + shippingCost;
+  const serverShippingMethods = useMemo(
+    () => storefrontConfig?.shippingMethods || [],
+    [storefrontConfig?.shippingMethods],
+  );
+
+  const availableShippingOptions = useMemo(() => {
+    if (serverShippingMethods.length > 0) {
+      return serverShippingMethods.map((m) => getShippingMethod(getRecordId(m), serverShippingMethods));
+    }
+    return SHIPPING_METHODS;
+  }, [serverShippingMethods]);
+
+  const selectedShipping = useMemo(() => {
+    const matched = availableShippingOptions.find((m) => m.id === checkoutDraft.shippingMethod);
+    return matched || availableShippingOptions[0] || SHIPPING_METHODS[0];
+  }, [availableShippingOptions, checkoutDraft.shippingMethod]);
+
+  const discountNumeric = Number(serverCart?.discount || 0);
+  const shippingCost = computeShippingCost(
+    selectedShipping.id,
+    Math.max(0, itemsSubtotal - discountNumeric),
+    serverShippingMethods,
+  );
+  const payableTotal = Math.max(0, itemsSubtotal - discountNumeric) + shippingCost;
 
   useGSAP(
     () => {
@@ -277,11 +301,19 @@ export default function Order() {
     setSubmitError('');
 
     if (!isAuthenticated || !user) {
-      setSubmitError('لطفاً ابتدا وارد حساب کاربری خود شوید تا سفارش به نام شما ثبت شود.');
+      setSubmitError('لطفاً ابتدا با شماره موبایل خود وارد شوید تا سفارش در حساب جورچین ثبت شود.');
       return;
     }
 
-    if (selectedShipping.id !== 'pickup' && !selectedAddress) {
+    if (!user.isServerSession) {
+      setSubmitError(
+        'برای ثبت نهایی سفارش در سرور جورچین و انتقال به پرداخت، لطفاً با کد پیامکی (OTP) یا رمز عبور وارد حساب کاربری شوید.',
+      );
+      return;
+    }
+
+    const isPickup = selectedShipping.kind === 'pickup' || selectedShipping.id === 'pickup';
+    if (!isPickup && !selectedAddress) {
       setSubmitError('لطفاً یک آدرس تحویل انتخاب یا ثبت کنید.');
       setAddrFormOpen(true);
       return;
@@ -289,12 +321,32 @@ export default function Order() {
 
     setSubmittingOrder(true);
 
-    const addressSummaryText =
-      selectedShipping.id === 'pickup'
-        ? 'تحویل حضوری از شوروم تهران (خیابان فرشته)'
-        : `${selectedAddress.city} — ${selectedAddress.addressLine} | گیرنده: ${selectedAddress.recipient} (${selectedAddress.phone})${
-            selectedAddress.postalCode ? ` | کد پستی: ${selectedAddress.postalCode}` : ''
-          }`;
+    const syncRes = await syncCartWithServer();
+    if (!syncRes.ok) {
+      setSubmittingOrder(false);
+      setSubmitError(
+        syncRes.missingCount > 0
+          ? 'برخی از محصولات سبد خرید هنوز به کاتالوگ پلاگین فروشگاهی (ecommerce) منتقل نشده‌اند. ابتدا از پنل مدیریت یا migrate.mjs محصولات را همگام‌سازی کنید.'
+          : syncRes.error || 'همگام‌سازی سبد خرید با سرور جورچین انجام نشد.',
+      );
+      return;
+    }
+
+    const addressSnapshot = isPickup
+      ? {
+          title: 'شوروم کیک‌لب',
+          city: 'تهران',
+          addressLine: 'تهران، خیابان فرشته، شوروم تخصصی کیک‌لب',
+          recipient: user.name,
+          phone: user.phone,
+        }
+      : selectedAddress;
+
+    const addressSummaryText = isPickup
+      ? 'تحویل حضوری از شوروم تهران (خیابان فرشته)'
+      : `${selectedAddress.city} — ${selectedAddress.addressLine} | گیرنده: ${selectedAddress.recipient} (${selectedAddress.phone})${
+          selectedAddress.postalCode ? ` | کد پستی: ${selectedAddress.postalCode}` : ''
+        }`;
 
     const combinedNotes = [
       `شیوه ارسال: ${selectedShipping.title}`,
@@ -304,31 +356,18 @@ export default function Order() {
       .filter(Boolean)
       .join(' | ');
 
-    const savedOrder = await placeOrder({
+    const pendingCheckout = {
+      id: 'NEW-CHECKOUT',
+      orderNumber: 'در انتظار انتخاب روش پرداخت',
       items: orderItems,
-      totalNumeric: payableTotal,
-      totalFormatted: formatToman(payableTotal),
-      addressId: selectedAddress?._id || selectedAddress?.id || null,
-      addressSnapshot:
-        selectedShipping.id === 'pickup'
-          ? {
-              title: 'شوروم کیک‌لب',
-              city: 'تهران',
-              addressLine: 'تهران، خیابان فرشته، شوروم تخصصی کیک‌لب',
-              recipient: user.name,
-              phone: user.phone,
-            }
-          : selectedAddress,
-      shippingMethod: selectedShipping.id,
-      notes: combinedNotes,
-      status: 'pending',
-    });
-
-    setActiveOrder({
-      ...savedOrder,
       subtotalNumeric: itemsSubtotal,
+      discountNumeric,
       shippingCostNumeric: shippingCost,
+      totalNumeric: payableTotal,
+      total: formatToman(payableTotal),
       shippingMethod: selectedShipping.id,
+      shippingMethodId: selectedShipping.isServerMethod ? selectedShipping.id : undefined,
+      pickupLocationId: selectedShipping.pickupLocationId || undefined,
       shippingTitle: selectedShipping.title,
       customerSnapshot: {
         id: user.id,
@@ -337,22 +376,15 @@ export default function Order() {
         phone: user.phone,
         email: user.email,
       },
-      addressSnapshot:
-        selectedShipping.id === 'pickup'
-          ? {
-              title: 'تحویل حضوری شوروم',
-              city: 'تهران',
-              addressLine: 'تهران، خیابان فرشته، شوروم کیک‌لب',
-              recipient: user.name,
-              phone: user.phone,
-            }
-          : selectedAddress,
+      addressSnapshot,
+      notes: combinedNotes,
       userNotes: checkoutDraft.notes?.trim() || '',
-    });
+      isDraftCheckout: true,
+    };
 
+    setActiveOrder(pendingCheckout);
     setSubmittingOrder(false);
-    const targetId = savedOrder._id || savedOrder.id;
-    navigate(targetId ? `/payment/${encodeURIComponent(targetId)}` : '/payment');
+    navigate('/payment');
   };
 
   if (items.length === 0) {
@@ -1029,9 +1061,13 @@ export default function Order() {
               </div>
 
               <div className="flex flex-col gap-gutter-sm">
-                {SHIPPING_METHODS.map((method) => {
+                {availableShippingOptions.map((method) => {
                   const isSelected = selectedShipping.id === method.id;
-                  const cost = computeShippingCost(method.id, itemsSubtotal);
+                  const cost = computeShippingCost(
+                    method.id,
+                    Math.max(0, itemsSubtotal - discountNumeric),
+                    serverShippingMethods,
+                  );
                   return (
                     <button
                       key={method.id}

@@ -646,6 +646,203 @@ async function syncEntityCollection({
   );
 }
 
+async function loadProductsForMigration(client, urlMap) {
+  const localCombined = [
+    ...CATALOG_PRODUCTS.map((p) => ({ ...p, isExtra: false })),
+    ...EXTRA_PRODUCTS.map((p) => ({ ...p, isExtra: true })),
+  ];
+  if (localCombined.length > 0) {
+    return buildNormalizedProducts(urlMap);
+  }
+
+  // Fallback: hydrate from existing Joorchin entities.product + product_variant
+  const remoteProducts = await listAllEntityRows(client.entities.product);
+  const remoteVariants = await listAllEntityRows(client.entities.product_variant);
+  const variantsByPid = new Map();
+  for (const v of remoteVariants) {
+    const pid = typeof v.productId === 'object' ? getRecordId(v.productId) : v.productId;
+    if (!pid) continue;
+    if (!variantsByPid.has(pid)) variantsByPid.set(pid, []);
+    variantsByPid.get(pid).push(v);
+  }
+
+  return remoteProducts.map((rec) => {
+    const pid = getRecordId(rec);
+    const vars = variantsByPid.get(pid) || [];
+    const sizeSet = new Set();
+    const sizeStock = {};
+    const colorMap = new Map();
+    for (const v of vars) {
+      const sz = String(v.sizeEu || '').trim();
+      if (sz) {
+        sizeSet.add(sz);
+        sizeStock[sz] = Math.max(Number(sizeStock[sz] || 0), Number(v.stock || 0));
+      }
+      const cKey = v.colorId || v.colorShortLabel;
+      if (cKey && !colorMap.has(cKey)) {
+        colorMap.set(cKey, {
+          id: cKey,
+          label: v.colorLabel || v.colorShortLabel,
+          shortLabel: v.colorShortLabel,
+          swatchClass: v.swatchClass || 'bg-light-primary',
+        });
+      }
+    }
+    const sizes = sizeSet.size ? [...sizeSet].sort((a, b) => Number(a) - Number(b)) : ['40', '41', '42', '43'];
+    const colorways = colorMap.size
+      ? [...colorMap.values()]
+      : [{ id: 'default', label: 'اصلی', shortLabel: 'اصلی', swatchClass: 'bg-light-primary' }];
+    return {
+      localId: rec.sku || pid,
+      remoteEntityId: pid,
+      sizes,
+      sizeStock: Object.keys(sizeStock).length ? sizeStock : defaultSizeStockFor(sizes, rec.inStock !== false),
+      colorways,
+      reviews: [],
+      qa: [],
+      record: {
+        ...rec,
+        priceNumeric: Number(rec.priceNumeric || 0),
+        gallery: Array.isArray(rec.gallery) ? rec.gallery : [rec.img].filter(Boolean),
+      },
+    };
+  });
+}
+
+async function syncEcommercePluginCatalog(client, normalizedProducts, { updateExisting, dryRun }) {
+  console.log(`\n[15/15] Migrating products into plugins/ecommerce (${normalizedProducts.length} item(s))...`);
+  const ecomCategories = await listAllEntityRows(client.backoffice.plugin('ecommerce').records('category'));
+  const ecomCatIdBySlug = new Map();
+  for (const c of ecomCategories) {
+    if (c.slug) ecomCatIdBySlug.set(c.slug, getRecordId(c));
+  }
+
+  for (const cat of CATEGORIES) {
+    if (!ecomCatIdBySlug.has(cat.slug)) {
+      if (dryRun) {
+        console.log(`  [dry]    Would create ecommerce category: ${cat.titleDesktop}`);
+      } else {
+        try {
+          const created = unwrapRecord(
+            await client.backoffice.plugin('ecommerce').records('category').create({
+              name: cat.titleDesktop,
+              slug: cat.slug,
+              order: Number(cat.num || 0),
+            }),
+          );
+          if (created) ecomCatIdBySlug.set(cat.slug, getRecordId(created));
+        } catch {
+          // ignore if plugin category schema rejects extra fields
+        }
+      }
+    }
+  }
+
+  const existingEcomProducts = unwrapRows(await client.backoffice.ecommerce.listCatalogProducts({ limit: 200 }));
+  let createdCount = 0;
+  let updatedCount = 0;
+  let skippedCount = 0;
+
+  for (const prod of normalizedProducts) {
+    const rec = prod.record;
+    const totalStock = (prod.sizes || []).reduce(
+      (sum, sz) => sum + Number(prod.sizeStock?.[sz] ?? 0),
+      0,
+    );
+    const slugBase = String(rec.sku || prod.localId || rec.title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const variants = [];
+    for (const cw of prod.colorways || []) {
+      for (const sz of prod.sizes || []) {
+        const qty = Number(prod.sizeStock?.[sz] ?? 0);
+        variants.push({
+          sku: `${rec.sku || slugBase}-${cw.id}-${sz}`,
+          title: `${cw.shortLabel || cw.label || 'اصلی'} — EU ${sz}`,
+          size: sz,
+          color: cw.shortLabel || cw.label || 'اصلی',
+          price: Number(rec.priceNumeric || 0),
+          stock: qty,
+        });
+      }
+    }
+
+    const firstCatSlug = rec.categories?.[0];
+    const categoryId = ecomCatIdBySlug.get(firstCatSlug) || ecomCategories[0]?._id;
+
+    const ecomPayload = sanitizePayload({
+      title: rec.title,
+      titleEn: rec.title,
+      slug: slugBase,
+      sku: rec.sku,
+      description: rec.overviewLead || rec.description || rec.title,
+      price: Number(rec.priceNumeric || 0),
+      stock: rec.inStock === false ? 0 : Math.max(1, totalStock),
+      status: rec.inStock === false ? 'UNMARKETABLE' : 'MARKETABLE',
+      productType: 'PRODUCT',
+      image: rec.img,
+      img: rec.img,
+      images: {
+        main: rec.img,
+        gallery: Array.isArray(rec.gallery) ? rec.gallery : [rec.img].filter(Boolean),
+      },
+      brand: rec.brand,
+      ...(categoryId ? { categoryId } : {}),
+      variants,
+    });
+
+    const found = existingEcomProducts.find(
+      (row) =>
+        (rec.sku && row.sku === rec.sku) ||
+        (slugBase && row.slug === slugBase) ||
+        row.title === rec.title,
+    );
+
+    if (found) {
+      const existingId = getRecordId(found);
+      if (updateExisting) {
+        if (dryRun) {
+          console.log(`  [dry]    Would update ecommerce product: ${rec.title}`);
+        } else {
+          await client.backoffice.ecommerce.saveProduct({ _id: existingId, ...ecomPayload });
+          updatedCount++;
+        }
+      } else {
+        skippedCount++;
+      }
+      continue;
+    }
+
+    if (dryRun) {
+      console.log(`  [dry]    Would create ecommerce product: ${rec.title}`);
+      createdCount++;
+      continue;
+    }
+
+    try {
+      await client.backoffice.ecommerce.saveProduct(ecomPayload);
+      createdCount++;
+    } catch {
+      // Fallback with minimal ecommerce plugin fields if schema is strict
+      const minimalPayload = {
+        title: rec.title,
+        slug: slugBase,
+        description: rec.description || rec.title,
+        price: Number(rec.priceNumeric || 0),
+        stock: rec.inStock === false ? 0 : Math.max(1, totalStock),
+        ...(rec.img ? { image: rec.img } : {}),
+      };
+      await client.backoffice.ecommerce.saveProduct(minimalPayload);
+      createdCount++;
+    }
+  }
+
+  console.log(
+    `  [done]   ecommerce.product: ${createdCount} created, ${updatedCount} updated, ${skippedCount} skipped`,
+  );
+}
+
 function buildNormalizedProducts(urlMap) {
   const defaultDetail = PRODUCT_DETAILS_BY_ID['aj1-reversed-bred'];
   const combined = [
@@ -822,10 +1019,10 @@ async function main() {
   });
 
   // 4. Products
-  const normalizedProducts = buildNormalizedProducts(urlMap);
+  const normalizedProducts = await loadProductsForMigration(client, urlMap);
   const productIdByLocalId = new Map();
   await syncEntityCollection({
-    stepLabel: '[4/14]',
+    stepLabel: '[4/15]',
     entityName: 'product',
     handler: client.entities.product,
     items: normalizedProducts,
@@ -1121,7 +1318,7 @@ async function main() {
   // 14. FAQ Items
   const faqCategoryByIndex = ['auth', 'size', 'ship'];
   await syncEntityCollection({
-    stepLabel: '[14/14]',
+    stepLabel: '[14/15]',
     entityName: 'faq_item',
     handler: client.entities.faq_item,
     items: FAQ_ITEMS.map((f, idx) => ({
@@ -1137,6 +1334,12 @@ async function main() {
       category: item.category,
       defaultOpen: Boolean(item.defaultOpen),
     }),
+    updateExisting: opts.update,
+    dryRun: opts.dryRun,
+  });
+
+  // 15. Sync Products into Joorchin Ecommerce Plugin
+  await syncEcommercePluginCatalog(client, normalizedProducts, {
     updateExisting: opts.update,
     dryRun: opts.dryRun,
   });

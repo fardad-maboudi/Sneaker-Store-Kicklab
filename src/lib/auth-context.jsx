@@ -9,6 +9,13 @@ import {
   unwrapRecord,
   unwrapRows,
 } from '@/lib/joorchin';
+import {
+  checkoutEcommerceOrder,
+  fetchEcommerceOrder,
+  fetchEcommerceOrders,
+  formatToman,
+  payEcommerceOrder,
+} from '@/lib/joorchin-payment';
 
 const STORAGE_KEY = 'kicklab_user_session';
 const ADDRESSES_STORAGE_KEY = 'kicklab_user_addresses';
@@ -51,11 +58,16 @@ const DEFAULT_ADDRESSES = [];
 const DEFAULT_ORDERS = [];
 
 const ORDER_STATUS_LABELS = {
-  pending: { label: 'ثبت اولیه', tone: 'primary' },
+  pending: { label: 'در انتظار پرداخت', tone: 'primary' },
+  awaiting_manual_approval: { label: 'در انتظار تایید فیش', tone: 'primary' },
+  paid: { label: 'پرداخت‌شده', tone: 'success' },
+  processing: { label: 'در حال پردازش و ارسال', tone: 'primary' },
   inspecting: { label: 'در حال کارشناسی و ارسال', tone: 'primary' },
   shipped: { label: 'ارسال‌شده', tone: 'primary' },
   delivered: { label: 'تحویل‌شده', tone: 'success' },
   cancelled: { label: 'لغوشده', tone: 'error' },
+  canceled: { label: 'لغوشده', tone: 'error' },
+  failed: { label: 'ناموفق', tone: 'error' },
 };
 
 function readJson(key, fallback) {
@@ -80,23 +92,60 @@ function writeJson(key, value) {
 }
 
 function mapOrderRecord(rec, extra = {}) {
-  const statusInfo = ORDER_STATUS_LABELS[rec.status] || { label: rec.status || 'ثبت اولیه', tone: 'primary' };
+  const rawStatus = String(rec.status || rec.paymentStatus || rec.fulfillmentStatus || 'pending').toLowerCase();
+  const statusInfo = ORDER_STATUS_LABELS[rawStatus] || { label: rec.status || 'ثبت اولیه', tone: 'primary' };
   const recId = getRecordId(rec);
+  const numericAmount = Number(rec.total ?? rec.totalNumeric ?? rec.amount ?? 0);
+  const formattedTotal =
+    typeof rec.total === 'string' && rec.total.includes('تومان')
+      ? rec.total
+      : formatToman(numericAmount);
+  const rawItems = Array.isArray(rec.items)
+    ? rec.items
+    : Array.isArray(rec.orderProducts)
+      ? rec.orderProducts
+      : [];
+  const mappedItems = rawItems.map((it) => ({
+    ...it,
+    title: it.title || it.product?.title || it.name || 'محصول کیک‌لب',
+    size: it.size || it.variant?.size || '42',
+    qty: Number(it.qty ?? it.quantity ?? 1),
+    priceNumeric: Number(it.priceNumeric ?? it.price ?? it.unitPrice ?? 0),
+    img:
+      it.img ||
+      it.image ||
+      it.product?.images?.main ||
+      it.product?.image ||
+      '/images/hero_jordan_bred.jpg',
+  }));
+  const createdRaw = rec.created_at || rec.createdAt;
+  const dateLabel =
+    rec.dateLabel ||
+    (createdRaw
+      ? new Intl.DateTimeFormat('fa-IR', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }).format(new Date(createdRaw))
+      : 'امروز');
+
   return {
     _id: recId,
-    id: rec.orderNumber || recId || `KL-${Date.now().toString().slice(-4)}`,
-    orderNumber: rec.orderNumber || recId || '',
+    id: rec.orderNumber || rec.orderCode || recId || `KL-${Date.now().toString().slice(-4)}`,
+    orderNumber: rec.orderNumber || rec.orderCode || recId || '',
     customerId: typeof rec.customerId === 'object' ? getRecordId(rec.customerId) : rec.customerId,
     addressId: typeof rec.addressId === 'object' ? getRecordId(rec.addressId) : rec.addressId,
-    date: rec.dateLabel || 'امروز',
+    date: dateLabel,
     status: statusInfo.label,
-    statusCode: rec.status || 'pending',
+    statusCode: rawStatus,
     statusTone: statusInfo.tone,
-    total: rec.total || `${new Intl.NumberFormat('fa-IR').format(rec.totalNumeric || 0)} تومان`,
-    totalNumeric: Number(rec.totalNumeric || 0),
-    items: Array.isArray(rec.items) ? rec.items : [],
+    paymentStatus: String(rec.paymentStatus || '').toLowerCase(),
+    total: formattedTotal,
+    totalNumeric: numericAmount,
+    items: mappedItems,
     notes: rec.notes || '',
-    createdAt: rec.created_at || rec.createdAt || new Date().toISOString(),
+    addressSnapshot: extra.addressSnapshot || rec.shippingAddress || rec.address || null,
+    createdAt: createdRaw || new Date().toISOString(),
     ...extra,
   };
 }
@@ -178,11 +227,9 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const orderRows = unwrapRows(
-          await joorchinClient.entities.order.filter({ customerId }, '-created_at'),
-        );
+        const orderRows = await fetchEcommerceOrders();
         if (orderRows.length > 0) {
-          persistOrders(orderRows.map(mapOrderRecord));
+          persistOrders(orderRows.map((o) => mapOrderRecord(o, { syncedToServer: true })));
         }
       } catch {
         // ignore if empty or offline
@@ -480,125 +527,136 @@ export function AuthProvider({ children }) {
     }
   }, [syncCustomerRelations, user]);
 
+  const refreshCustomerOrders = useCallback(async () => {
+    try {
+      const orderRows = await fetchEcommerceOrders();
+      const mapped = orderRows.map((o) => mapOrderRecord(o, { syncedToServer: true }));
+      persistOrders(mapped);
+      return mapped;
+    } catch {
+      return orders;
+    }
+  }, [orders, persistOrders]);
+
   const placeOrder = useCallback(
     async ({
-      items,
-      totalNumeric,
-      totalFormatted,
-      addressId = null,
+      shippingMethodId,
+      pickupLocationId,
       addressSnapshot = null,
       shippingMethod = 'courier_tehran',
-      paymentMethod = 'online',
+      paymentMethod = 'cardtocard',
+      gateway = 'cardtocard',
+      callbackUrl = '',
       notes = '',
-      status = 'pending',
+      trackingCode = '',
+      cardLast4 = '',
     }) => {
-      const orderNumber = `KL-1405-${Math.floor(1000 + Math.random() * 9000)}`;
-      const chosenAddr =
-        addresses.find((a) => a.id === addressId || a._id === addressId) ||
-        addresses.find((a) => a.isDefault) ||
-        addresses[0];
-      const resolvedAddressId = chosenAddr?._id || chosenAddr?.id;
       const customerId = await ensureCustomerId();
+      const chosenAddr =
+        addressSnapshot ||
+        addresses.find((a) => a.isDefault) ||
+        addresses[0] ||
+        null;
 
       const payload = {
-        orderNumber,
-        ...(customerId && isObjectIdLike(customerId) ? { customerId } : {}),
-        ...(resolvedAddressId && isObjectIdLike(resolvedAddressId)
-          ? { addressId: resolvedAddressId }
+        ...(shippingMethodId ? { shippingMethodId } : {}),
+        ...(pickupLocationId ? { pickupLocationId } : {}),
+        paymentMethod,
+        gateway,
+        ...(callbackUrl ? { callbackUrl } : {}),
+        ...(notes ? { notes } : {}),
+        ...(trackingCode ? { trackingCode, referenceCode: trackingCode } : {}),
+        ...(cardLast4 ? { cardLast4 } : {}),
+        ...(chosenAddr
+          ? {
+              shippingAddress: {
+                title: chosenAddr.title || 'آدرس ارسال',
+                recipient: chosenAddr.recipient || user?.name || '',
+                phone: chosenAddr.phone || user?.phone || '',
+                city: chosenAddr.city || 'تهران',
+                addressLine: chosenAddr.addressLine || '',
+                postalCode: chosenAddr.postalCode || '',
+              },
+            }
           : {}),
-        dateLabel: new Intl.DateTimeFormat('fa-IR', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }).format(new Date()),
-        status,
-        totalNumeric: Number(totalNumeric) || 0,
-        total: totalFormatted,
-        items: items.map((item) => ({
-          productId: item._id || item.productId || item.id,
-          sku: item.sku || '',
-          title: item.title,
-          size: item.size || '42',
-          qty: item.qty || 1,
-          priceNumeric: item.priceNumeric || 0,
-          img: item.img,
-        })),
-        notes,
+        customer: {
+          ...(customerId ? { customerId } : {}),
+          fullName: user?.name || chosenAddr?.recipient || '',
+          phone: user?.phone || chosenAddr?.phone || '',
+          email: user?.email || '',
+        },
       };
 
-      let savedOrder = mapOrderRecord(payload, {
-        syncedToServer: false,
-        addressSnapshot: addressSnapshot || chosenAddr || null,
+      const res = await checkoutEcommerceOrder(payload);
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: res.error,
+          data: res.data,
+        };
+      }
+
+      const rawOrder = res.data?.order || res.data;
+      const mapped = mapOrderRecord(rawOrder || {}, {
+        syncedToServer: true,
+        addressSnapshot: chosenAddr,
         shippingMethod,
         paymentMethod,
       });
 
-      try {
-        const res = unwrapRecord(await joorchinClient.entities.order.create(payload));
-        if (res) {
-          savedOrder = mapOrderRecord(res, {
-            syncedToServer: true,
-            addressSnapshot: addressSnapshot || chosenAddr || null,
-            shippingMethod,
-            paymentMethod,
-          });
-        }
-      } catch (err) {
-        savedOrder = {
-          ...savedOrder,
-          syncError: extractJoorchinError(err, 'سفارش به صورت موقت ذخیره شد.'),
-        };
-      }
-
-      persistOrders([savedOrder, ...orders.filter((o) => o.id !== savedOrder.id)]);
-      return savedOrder;
+      persistOrders([mapped, ...orders.filter((o) => o._id !== mapped._id && o.id !== mapped.id)]);
+      return {
+        ok: true,
+        order: mapped,
+        payment: res.data?.payment || null,
+        checkoutUrl: res.data?.checkoutUrl || res.data?.paymentUrl || null,
+        redirect: res.data?.redirect || res.data?.payment?.redirect || null,
+        raw: res.data,
+      };
     },
-    [addresses, ensureCustomerId, orders, persistOrders],
+    [addresses, ensureCustomerId, orders, persistOrders, user],
+  );
+
+  const payExistingOrder = useCallback(
+    async (orderId, payload = {}) => {
+      const res = await payEcommerceOrder(orderId, payload);
+      if (!res.ok) {
+        return res;
+      }
+      const rawOrder = res.data?.order;
+      if (rawOrder) {
+        const mapped = mapOrderRecord(rawOrder, { syncedToServer: true });
+        persistOrders([mapped, ...orders.filter((o) => o._id !== mapped._id && o.id !== mapped.id)]);
+      }
+      return {
+        ok: true,
+        order: rawOrder ? mapOrderRecord(rawOrder, { syncedToServer: true }) : null,
+        payment: res.data?.payment || null,
+        checkoutUrl: res.data?.checkoutUrl || res.data?.paymentUrl || null,
+        redirect: res.data?.redirect || res.data?.payment?.redirect || null,
+        raw: res.data,
+      };
+    },
+    [orders, persistOrders],
   );
 
   const updateOrderStatus = useCallback(
     async (orderIdOrNumber, patch) => {
-      const target = orders.find(
-        (o) =>
-          o._id === orderIdOrNumber ||
-          o.id === orderIdOrNumber ||
-          o.orderNumber === orderIdOrNumber,
-      );
-      const remoteId = target?._id || (isObjectIdLike(orderIdOrNumber) ? orderIdOrNumber : null);
-      let updatedFromServer = null;
-
-      if (remoteId && isObjectIdLike(remoteId)) {
-        try {
-          const res = unwrapRecord(await joorchinClient.entities.order.update(remoteId, patch));
-          if (res) updatedFromServer = mapOrderRecord(res);
-        } catch {
-          // keep local update if server update is restricted
-        }
-      }
-
       const nextOrders = orders.map((o) => {
         const isMatch =
           o._id === orderIdOrNumber ||
           o.id === orderIdOrNumber ||
           o.orderNumber === orderIdOrNumber;
         if (!isMatch) return o;
-        if (updatedFromServer) {
-          return {
-            ...o,
-            ...updatedFromServer,
-            addressSnapshot: o.addressSnapshot,
-            shippingMethod: o.shippingMethod,
-            paymentMethod: patch.paymentMethod || o.paymentMethod,
-            syncedToServer: true,
-          };
-        }
-        const statusInfo = patch.status
-          ? ORDER_STATUS_LABELS[patch.status] || { label: patch.status, tone: 'primary' }
-          : null;
+        const statusKey = String(patch.status || o.statusCode || 'pending').toLowerCase();
+        const statusInfo = ORDER_STATUS_LABELS[statusKey] || { label: patch.status, tone: 'primary' };
         return {
           ...o,
           ...patch,
-          ...(statusInfo ? { status: statusInfo.label, statusCode: patch.status, statusTone: statusInfo.tone } : {}),
+          status: statusInfo.label,
+          statusCode: statusKey,
+          statusTone: statusInfo.tone,
         };
       });
       persistOrders(nextOrders);
@@ -609,7 +667,7 @@ export function AuthProvider({ children }) {
             o._id === orderIdOrNumber ||
             o.id === orderIdOrNumber ||
             o.orderNumber === orderIdOrNumber,
-        ) || updatedFromServer
+        ) || null
       );
     },
     [orders, persistOrders],
@@ -628,17 +686,21 @@ export function AuthProvider({ children }) {
       try {
         let serverRecord = null;
         if (isObjectIdLike(orderIdOrNumber)) {
-          serverRecord = unwrapRecord(await joorchinClient.entities.order.get(orderIdOrNumber));
+          serverRecord = await fetchEcommerceOrder(orderIdOrNumber);
         } else {
-          const rows = unwrapRows(
-            await joorchinClient.entities.order.filter({ orderNumber: orderIdOrNumber }),
-          );
-          serverRecord = rows[0] || null;
+          const allOrders = await fetchEcommerceOrders();
+          serverRecord =
+            allOrders.find(
+              (o) =>
+                getRecordId(o) === orderIdOrNumber ||
+                o.orderNumber === orderIdOrNumber ||
+                o.orderCode === orderIdOrNumber,
+            ) || null;
         }
         if (serverRecord) {
           const mapped = mapOrderRecord(serverRecord, {
             syncedToServer: true,
-            addressSnapshot: localMatch?.addressSnapshot || null,
+            addressSnapshot: localMatch?.addressSnapshot || serverRecord.shippingAddress || null,
             shippingMethod: localMatch?.shippingMethod,
             paymentMethod: localMatch?.paymentMethod,
           });
@@ -651,7 +713,7 @@ export function AuthProvider({ children }) {
           return mapped;
         }
       } catch {
-        // fallback to local cache
+        // fallback to local cache if offline
       }
 
       return localMatch || null;
@@ -672,11 +734,13 @@ export function AuthProvider({ children }) {
       logout,
       updateProfile,
       refreshCustomerData,
+      refreshCustomerOrders,
       addAddress,
       updateAddress,
       deleteAddress,
       setDefaultAddress,
       placeOrder,
+      payExistingOrder,
       updateOrderStatus,
       fetchOrderById,
     }),
@@ -691,11 +755,13 @@ export function AuthProvider({ children }) {
       logout,
       updateProfile,
       refreshCustomerData,
+      refreshCustomerOrders,
       addAddress,
       updateAddress,
       deleteAddress,
       setDefaultAddress,
       placeOrder,
+      payExistingOrder,
       updateOrderStatus,
       fetchOrderById,
     ],

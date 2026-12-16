@@ -6,23 +6,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import {
   DESTINATION_BANK_INFO,
-  fetchPaymentGateways,
+  ECOMMERCE_GATEWAYS,
   formatToman,
-  initiateAppPayment,
   submitGatewayRedirect,
 } from '@/lib/joorchin-payment';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
-
-const FEATURED_ONLINE_IDS = new Set([
-  'zarinpal',
-  'zibal',
-  'saman',
-  'mellat',
-  'idpay',
-  'snapppay',
-  'payping',
-  'nextpay',
-]);
 
 export default function Payment() {
   const { orderId: paramOrderId } = useParams();
@@ -30,8 +18,21 @@ export default function Payment() {
   const queryOrderId = searchParams.get('orderId');
   const requestedOrderId = paramOrderId || queryOrderId;
 
-  const { user, orders, fetchOrderById, updateOrderStatus } = useAuth();
-  const { checkoutDraft, setActiveOrder, setLastPaymentResult, clearCart } = useCart();
+  const {
+    user,
+    orders,
+    fetchOrderById,
+    placeOrder,
+    payExistingOrder,
+    updateOrderStatus,
+  } = useAuth();
+  const {
+    checkoutDraft,
+    setActiveOrder,
+    setLastPaymentResult,
+    clearCart,
+    syncCartWithServer,
+  } = useCart();
   const navigate = useNavigate();
 
   const pageRef = useRef(null);
@@ -40,9 +41,6 @@ export default function Payment() {
   const [order, setOrder] = useState(() => checkoutDraft.activeOrder || null);
   const [loadingOrder, setLoadingOrder] = useState(Boolean(requestedOrderId));
 
-  const [gateways, setGateways] = useState([]);
-  const [loadingGateways, setLoadingGateways] = useState(true);
-  const [gatewayFetchError, setGatewayFetchError] = useState('');
   const [selectedGatewayId, setSelectedGatewayId] = useState('cardtocard');
 
   const [trackingCode, setTrackingCode] = useState('');
@@ -52,7 +50,7 @@ export default function Payment() {
   const [submitting, setSubmitting] = useState(false);
   const [paymentError, setPaymentError] = useState('');
 
-  // Load order from Joorchin if orderId is in URL, else fallback to draft/orders
+  // Load existing order from Joorchin plugins/ecommerce/orders/:id if orderId is in URL
   useEffect(() => {
     let cancelled = false;
     async function resolveOrder() {
@@ -64,6 +62,7 @@ export default function Payment() {
             setOrder((prev) => ({
               ...(prev && (prev._id === fetched._id || prev.id === fetched.id) ? prev : {}),
               ...fetched,
+              isDraftCheckout: false,
             }));
           }
           setLoadingOrder(false);
@@ -84,48 +83,19 @@ export default function Payment() {
     };
   }, [requestedOrderId, checkoutDraft.activeOrder, fetchOrderById, orders]);
 
-  // Fetch Joorchin gateways
-  useEffect(() => {
-    let cancelled = false;
-    async function loadGateways() {
-      setLoadingGateways(true);
-      const res = await fetchPaymentGateways();
-      if (cancelled) return;
-      if (res.ok) {
-        setGateways(res.gateways);
-        const liveOnline = res.gateways.find((g) => g.live && g.kind !== 'manual');
-        if (liveOnline) {
-          setSelectedGatewayId(liveOnline.id);
-        } else if (res.gateways.some((g) => g.id === 'cardtocard')) {
-          setSelectedGatewayId('cardtocard');
-        } else if (res.gateways[0]) {
-          setSelectedGatewayId(res.gateways[0].id);
-        }
-      } else {
-        setGatewayFetchError(res.error || '');
-      }
-      setLoadingGateways(false);
-    }
-    loadGateways();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const manualGateways = useMemo(
-    () => gateways.filter((g) => g.kind === 'manual' || g.type === 'manual'),
-    [gateways],
+    () => ECOMMERCE_GATEWAYS.filter((g) => g.kind === 'manual'),
+    [],
   );
 
-  const onlineGateways = useMemo(() => {
-    const nonManual = gateways.filter((g) => g.kind !== 'manual' && g.type !== 'manual');
-    const featured = nonManual.filter((g) => FEATURED_ONLINE_IDS.has(g.id) || g.live);
-    return featured.length > 0 ? featured : nonManual;
-  }, [gateways]);
+  const onlineGateways = useMemo(
+    () => ECOMMERCE_GATEWAYS.filter((g) => g.kind !== 'manual'),
+    [],
+  );
 
   const selectedGateway = useMemo(
-    () => gateways.find((g) => g.id === selectedGatewayId) || null,
-    [gateways, selectedGatewayId],
+    () => ECOMMERCE_GATEWAYS.find((g) => g.id === selectedGatewayId) || ECOMMERCE_GATEWAYS[0],
+    [selectedGatewayId],
   );
 
   useGSAP(
@@ -166,146 +136,134 @@ export default function Payment() {
     if (!order) return;
 
     setPaymentError('');
-    const orderKey = order._id || order.orderNumber || order.id;
 
-    // 1. Manual: Card to Card
-    if (selectedGatewayId === 'cardtocard') {
-      if (!trackingCode.trim() || trackingCode.trim().length < 4) {
-        setPaymentError('لطفاً شماره پیگیری یا مرجع تراکنش کارت‌به‌کارت را (حداقل ۴ رقم) وارد کنید.');
-        return;
-      }
-      setSubmitting(true);
-      const updatedNotes = [
-        order.notes,
-        `روش پرداخت: کارت به کارت | کد پیگیری: ${trackingCode.trim()}${
-          cardLast4.trim() ? ` | ۴ رقم کارت: ${cardLast4.trim()}` : ''
-        }`,
-      ]
-        .filter(Boolean)
-        .join(' | ');
-
-      const updatedOrder = await updateOrderStatus(orderKey, {
-        status: 'inspecting',
-        notes: updatedNotes,
-        paymentMethod: 'cardtocard',
-      });
-
-      const finalOrder = updatedOrder || { ...order, statusCode: 'inspecting', notes: updatedNotes };
-      setActiveOrder(finalOrder);
-      setLastPaymentResult({
-        outcome: 'awaiting_approval',
-        method: 'cardtocard',
-        gatewayId: 'cardtocard',
-        gatewayNameFa: 'کارت به کارت بانکی',
-        trackingCode: trackingCode.trim(),
-        cardPan: cardLast4.trim() ? `****-****-****-${cardLast4.trim()}` : undefined,
-        amount: order.totalNumeric,
-        totalFormatted: order.total || formatToman(order.totalNumeric),
-        order: finalOrder,
-        timestamp: new Date().toISOString(),
-      });
-      clearCart();
-      setSubmitting(false);
-      navigate(
-        `/payment/result?orderId=${encodeURIComponent(orderKey)}&method=cardtocard&status=pending`,
-      );
+    if (selectedGatewayId === 'cardtocard' && (!trackingCode.trim() || trackingCode.trim().length < 4)) {
+      setPaymentError('لطفاً شماره پیگیری یا مرجع تراکنش کارت‌به‌کارت را (حداقل ۴ رقم) وارد کنید.');
       return;
     }
 
-    // 2. Manual: Cash on Delivery
-    if (selectedGatewayId === 'cod') {
-      setSubmitting(true);
-      const updatedNotes = [
-        order.notes,
-        'روش پرداخت: پرداخت در محل (کارتخوان سیار یا نقد هنگام تحویل)',
-      ]
-        .filter(Boolean)
-        .join(' | ');
-
-      const updatedOrder = await updateOrderStatus(orderKey, {
-        status: 'inspecting',
-        notes: updatedNotes,
-        paymentMethod: 'cod',
-      });
-
-      const finalOrder = updatedOrder || { ...order, statusCode: 'inspecting', notes: updatedNotes };
-      setActiveOrder(finalOrder);
-      setLastPaymentResult({
-        outcome: 'paid_cod',
-        method: 'cod',
-        gatewayId: 'cod',
-        gatewayNameFa: 'پرداخت در محل',
-        amount: order.totalNumeric,
-        totalFormatted: order.total || formatToman(order.totalNumeric),
-        order: finalOrder,
-        timestamp: new Date().toISOString(),
-      });
-      clearCart();
-      setSubmitting(false);
-      navigate(`/payment/result?orderId=${encodeURIComponent(orderKey)}&method=cod&status=OK`);
-      return;
-    }
-
-    // 3. Online Payment Gateway via Joorchin /api/v1/payments/app
     setSubmitting(true);
-    const callbackUrl = `${window.location.origin}/payment/result?orderId=${encodeURIComponent(
-      orderKey,
-    )}&orderNumber=${encodeURIComponent(order.orderNumber || order.id)}&gateway=${encodeURIComponent(
-      selectedGatewayId,
-    )}`;
 
-    const res = await initiateAppPayment({
-      amount: order.totalNumeric,
-      description: `پرداخت سفارش کیک‌لب شماره ${order.orderNumber || order.id}`,
-      callbackUrl,
-      itemId: String(orderKey),
-      itemType: 'order',
-      purpose: 'product',
-      metadata: {
-        orderId: orderKey,
-        orderNumber: order.orderNumber || order.id,
+    const isManual = selectedGatewayId === 'cardtocard' || selectedGatewayId === 'cod';
+    const paymentMethod = isManual ? selectedGatewayId : 'online';
+    const callbackUrl = `${window.location.origin}/payment/result?gateway=${encodeURIComponent(
+      selectedGatewayId,
+    )}&method=${encodeURIComponent(paymentMethod)}`;
+
+    let res;
+    if (order.isDraftCheckout) {
+      await syncCartWithServer();
+      const notesWithPayment = [
+        order.notes,
+        selectedGatewayId === 'cardtocard'
+          ? `روش پرداخت: کارت به کارت | کد پیگیری: ${trackingCode.trim()}${
+              cardLast4.trim() ? ` | ۴ رقم کارت: ${cardLast4.trim()}` : ''
+            }`
+          : selectedGatewayId === 'cod'
+            ? 'روش پرداخت: پرداخت در محل'
+            : `درگاه پرداخت: ${selectedGateway.nameFa}`,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+
+      res = await placeOrder({
+        shippingMethodId: order.shippingMethodId,
+        pickupLocationId: order.pickupLocationId,
+        addressSnapshot: order.addressSnapshot,
+        shippingMethod: order.shippingMethod,
+        paymentMethod,
         gateway: selectedGatewayId,
-        customerId: user?.customerId || order.customerId,
-      },
-    });
+        callbackUrl,
+        notes: notesWithPayment,
+        trackingCode: trackingCode.trim(),
+        cardLast4: cardLast4.trim(),
+      });
+    } else {
+      const existingOrderKey = order._id || order.id;
+      res = await payExistingOrder(existingOrderKey, {
+        paymentMethod,
+        gateway: selectedGatewayId,
+        callbackUrl: `${callbackUrl}&orderId=${encodeURIComponent(existingOrderKey)}`,
+        ...(trackingCode.trim() ? { trackingCode: trackingCode.trim() } : {}),
+        ...(cardLast4.trim() ? { cardLast4: cardLast4.trim() } : {}),
+      });
+    }
 
     if (!res.ok) {
       setSubmitting(false);
       setPaymentError(
         res.error ||
-          'درگاه پرداخت آنلاین برای این فروشگاه هنوز فعال نشده است. می‌توانید از روش «کارت به کارت» یا «پرداخت در محل» استفاده کنید.',
+          'ثبت پرداخت با خطا مواجه شد. لطفاً از فعال بودن حساب کاربری و موجودی محصول در پلاگین فروشگاهی اطمینان حاصل کنید.',
       );
       return;
     }
 
+    const finalOrder = res.order || order;
+    const orderKey = finalOrder._id || finalOrder.orderNumber || finalOrder.id;
+
+    // Online gateway redirect (GET checkoutUrl or POST form)
+    if (res.checkoutUrl || res.redirect) {
+      setActiveOrder(finalOrder);
+      setLastPaymentResult({
+        outcome: 'pending',
+        method: 'online',
+        gatewayId: selectedGatewayId,
+        gatewayNameFa: selectedGateway.nameFa,
+        authority: res.payment?.authority || res.raw?.authority,
+        amount: finalOrder.totalNumeric || order.totalNumeric,
+        totalFormatted: finalOrder.total || order.total,
+        order: finalOrder,
+        timestamp: new Date().toISOString(),
+      });
+
+      const redirected = submitGatewayRedirect(res);
+      if (!redirected) {
+        setSubmitting(false);
+        setPaymentError('نشانی انتقال به درگاه بانکی از سرور دریافت نشد.');
+      }
+      return;
+    }
+
+    // Immediate manual / confirmed checkout outcome
+    const outcome =
+      selectedGatewayId === 'cardtocard'
+        ? 'awaiting_approval'
+        : selectedGatewayId === 'cod'
+          ? 'paid_cod'
+          : 'paid';
+
+    setActiveOrder(finalOrder);
     setLastPaymentResult({
-      outcome: 'pending',
-      method: 'online',
+      outcome,
+      method: paymentMethod,
       gatewayId: selectedGatewayId,
-      gatewayNameFa: selectedGateway?.nameFa || selectedGatewayId,
-      authority: res.data?.authority,
-      amount: order.totalNumeric,
-      totalFormatted: order.total || formatToman(order.totalNumeric),
-      order,
+      gatewayNameFa: selectedGateway.nameFa,
+      trackingCode: trackingCode.trim() || res.payment?.trackingCode || res.payment?.refId,
+      cardPan: cardLast4.trim() ? `****-****-****-${cardLast4.trim()}` : undefined,
+      amount: finalOrder.totalNumeric || order.totalNumeric,
+      totalFormatted: finalOrder.total || order.total || formatToman(order.totalNumeric),
+      order: finalOrder,
       timestamp: new Date().toISOString(),
     });
-
-    const redirected = submitGatewayRedirect(res.data);
-    if (!redirected) {
-      setSubmitting(false);
-      setPaymentError('نشانی انتقال به درگاه بانکی از سرور دریافت نشد.');
-    }
+    await clearCart();
+    setSubmitting(false);
+    navigate(
+      `/payment/result?orderId=${encodeURIComponent(orderKey)}&method=${encodeURIComponent(
+        selectedGatewayId,
+      )}&status=${selectedGatewayId === 'cardtocard' ? 'pending' : 'OK'}`,
+    );
   };
 
   const handleCancelOrder = async () => {
     if (!order) return;
     const orderKey = order._id || order.orderNumber || order.id;
     setSubmitting(true);
-    const updatedOrder = await updateOrderStatus(orderKey, {
-      status: 'cancelled',
-      notes: [order.notes, 'لغو پرداخت توسط خریدار'].filter(Boolean).join(' | '),
-    });
-    const finalOrder = updatedOrder || { ...order, statusCode: 'cancelled' };
+    const updatedOrder = !order.isDraftCheckout
+      ? await updateOrderStatus(orderKey, {
+          status: 'cancelled',
+          notes: [order.notes, 'لغو پرداخت توسط خریدار'].filter(Boolean).join(' | '),
+        })
+      : { ...order, statusCode: 'cancelled' };
     setLastPaymentResult({
       outcome: 'cancelled',
       method: selectedGatewayId,
@@ -313,7 +271,7 @@ export default function Payment() {
       gatewayNameFa: selectedGateway?.nameFa || 'درگاه پرداخت',
       amount: order.totalNumeric,
       totalFormatted: order.total || formatToman(order.totalNumeric),
-      order: finalOrder,
+      order: updatedOrder,
       timestamp: new Date().toISOString(),
     });
     setSubmitting(false);
@@ -330,7 +288,7 @@ export default function Payment() {
         <CheckoutStepper currentStep={3} />
         <div className="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl py-gutter-xl">
           <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl text-center font-body text-body-md text-light-secondary">
-            در حال دریافت اطلاعات سفارش از سرور جورچین...
+            در حال دریافت اطلاعات سفارش از پلاگین فروشگاهی جورچین...
           </div>
         </div>
       </div>
@@ -350,7 +308,7 @@ export default function Payment() {
               سفارش فعالی برای پرداخت یافت نشد
             </h1>
             <p className="font-body text-body-md text-light-secondary max-w-md">
-              ابتدا از سبد خرید وارد صفحه مشخصات و آدرس شوید و سفارش خود را ثبت کنید.
+              ابتدا از سبد خرید وارد صفحه مشخصات و آدرس شوید تا پیش‌فاکتور سفارش آماده پرداخت شود.
             </p>
             <div className="flex flex-wrap gap-gutter-sm">
               <Link
@@ -372,7 +330,7 @@ export default function Payment() {
     );
   }
 
-  const orderDisplayNumber = order.orderNumber || order.id;
+  const orderDisplayNumber = order.isDraftCheckout ? 'CHECKOUT // READY' : order.orderNumber || order.id;
   const orderAmountFormatted = order.total || formatToman(order.totalNumeric);
   const isManual = selectedGatewayId === 'cardtocard' || selectedGatewayId === 'cod';
 
@@ -391,7 +349,7 @@ export default function Payment() {
               انتخاب روش پرداخت و تسویه سفارش
             </h1>
             <p className="font-body text-body-sm text-light-secondary">
-              لیست درگاه‌های پرداخت به‌صورت زنده از سرویس پرداخت جورچین بارگذاری شده است.
+              پرداخت از طریق پلاگین فروشگاهی جورچین با اتصال مستقیم به سفارش ثبت می‌شود.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -404,7 +362,7 @@ export default function Payment() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
           {/* Payment Methods Column */}
           <div className="lg:col-span-8 flex flex-col gap-gutter-lg">
-            {/* Live / Manual Methods */}
+            {/* Direct / Manual Methods */}
             <section className="pay-panel bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between gap-2 border-b border-light-outline-variant pb-gutter-sm">
                 <div className="flex items-center gap-2">
@@ -416,61 +374,49 @@ export default function Payment() {
                   </h2>
                 </div>
                 <span className="font-label text-label-sm bg-light-surface-container text-success px-2 py-0.5 rounded-sm">
-                  فعال در جورچین
+                  فعال در پلاگین فروشگاهی
                 </span>
               </div>
 
-              {loadingGateways ? (
-                <div className="py-6 text-center font-body text-body-sm text-light-secondary">
-                  در حال دریافت درگاه‌های پرداخت از سرور جورچین...
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-                  {(manualGateways.length > 0
-                    ? manualGateways
-                    : [
-                        { id: 'cardtocard', nameFa: 'کارت به کارت', live: true, kind: 'manual' },
-                        { id: 'cod', nameFa: 'پرداخت در محل', live: true, kind: 'manual' },
-                      ]
-                  ).map((gw) => {
-                    const selected = selectedGatewayId === gw.id;
-                    return (
-                      <button
-                        key={gw.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedGatewayId(gw.id);
-                          setPaymentError('');
-                        }}
-                        className={`text-right rounded-md p-gutter-md border flex items-start justify-between gap-gutter-sm transition-colors duration-state-change ease-state-change ${
-                          selected
-                            ? 'border-2 border-light-primary bg-light-surface'
-                            : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-light-on-surface'
-                        }`}
-                      >
-                        <div className="flex items-start gap-gutter-sm">
-                          <span className="material-symbols-outlined text-title-lg text-light-primary mt-0.5" aria-hidden="true">
-                            {gw.id === 'cod' ? 'local_atm' : 'credit_card'}
-                          </span>
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-title text-title-md text-light-on-surface">
-                              {gw.nameFa}
-                            </span>
-                            <span className="font-body text-body-sm text-light-secondary">
-                              {gw.id === 'cod'
-                                ? 'تسویه با کارتخوان سیار یا نقد هنگام تحویل بسته'
-                                : 'انتقال مستقیم کارت‌به‌کارت و ثبت کد پیگیری تراکنش'}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="font-label text-label-sm bg-light-surface-container text-success px-2 py-0.5 rounded-sm shrink-0">
-                          فعال
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                {manualGateways.map((gw) => {
+                  const selected = selectedGatewayId === gw.id;
+                  return (
+                    <button
+                      key={gw.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedGatewayId(gw.id);
+                        setPaymentError('');
+                      }}
+                      className={`text-right rounded-md p-gutter-md border flex items-start justify-between gap-gutter-sm transition-colors duration-state-change ease-state-change ${
+                        selected
+                          ? 'border-2 border-light-primary bg-light-surface'
+                          : 'border-light-outline-variant bg-light-surface-container-lowest hover:border-light-on-surface'
+                      }`}
+                    >
+                      <div className="flex items-start gap-gutter-sm">
+                        <span className="material-symbols-outlined text-title-lg text-light-primary mt-0.5" aria-hidden="true">
+                          {gw.id === 'cod' ? 'local_atm' : 'credit_card'}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-title text-title-md text-light-on-surface">
+                            {gw.nameFa}
+                          </span>
+                          <span className="font-body text-body-sm text-light-secondary">
+                            {gw.id === 'cod'
+                              ? 'تسویه با کارتخوان سیار یا نقد هنگام تحویل بسته'
+                              : 'انتقال مستقیم کارت‌به‌کارت و ثبت کد پیگیری تراکنش'}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="font-label text-label-sm bg-light-surface-container text-success px-2 py-0.5 rounded-sm shrink-0">
+                        فعال
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
               {/* Card-to-card instructions & receipt fields */}
               {selectedGatewayId === 'cardtocard' ? (
@@ -548,7 +494,7 @@ export default function Payment() {
               ) : null}
             </section>
 
-            {/* Online Payment Gateways from Joorchin */}
+            {/* Online Payment Gateways */}
             <section className="pay-panel bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant pb-gutter-sm">
                 <div className="flex items-center gap-2">
@@ -560,13 +506,9 @@ export default function Payment() {
                   </h2>
                 </div>
                 <span dir="ltr" className="font-mono text-mono-sm text-light-secondary">
-                  JOORCHIN PAYMENT GATEWAYS
+                  ECOMMERCE CHECKOUT GATEWAYS
                 </span>
               </div>
-
-              {gatewayFetchError ? (
-                <p className="font-body text-body-sm text-warning">{gatewayFetchError}</p>
-              ) : null}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
                 {onlineGateways.map((gw) => {
@@ -589,19 +531,13 @@ export default function Payment() {
                         <span className="font-title text-title-md text-light-on-surface">
                           {gw.nameFa}
                         </span>
-                        <span
-                          className={`font-label text-label-sm px-2 py-0.5 rounded-sm ${
-                            gw.live
-                              ? 'bg-light-surface-container text-success'
-                              : 'bg-light-surface-container text-light-secondary'
-                          }`}
-                        >
-                          {gw.live ? 'آماده' : 'تنظیم درگاه'}
+                        <span className="font-label text-label-sm px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface">
+                          آنلاین
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <span dir="ltr" className="font-mono text-mono-sm text-light-secondary uppercase">
-                          {gw.id} • {gw.callbackMethod || 'GET'}
+                          {gw.id} • {gw.callbackMethod}
                         </span>
                         {gw.banks?.length > 0 ? (
                           <span className="font-body text-body-sm text-light-secondary truncate">
@@ -613,17 +549,6 @@ export default function Payment() {
                   );
                 })}
               </div>
-
-              {selectedGateway && !isManual && !selectedGateway.live ? (
-                <div className="bg-light-surface border border-light-outline-variant rounded p-3 flex items-start gap-2">
-                  <span className="material-symbols-outlined text-title-md text-warning shrink-0 mt-0.5" aria-hidden="true">
-                    warning
-                  </span>
-                  <p className="font-body text-body-sm text-light-secondary">
-                    درگاه آنلاین <strong className="text-light-on-surface">{selectedGateway.nameFa}</strong> در تنظیمات این فروشگاه روی سرور جورچین هنوز متصل نشده است. در صورت عدم اتصال، می‌توانید از روش <strong className="text-light-on-surface">کارت به کارت</strong> یا <strong className="text-light-on-surface">پرداخت در محل</strong> استفاده کنید.
-                  </p>
-                </div>
-              ) : null}
             </section>
           </div>
 

@@ -21,6 +21,7 @@ export default function Profile() {
     orders,
     addresses,
     updateProfile,
+    refreshCustomerOrders,
     addAddress,
     updateAddress,
     deleteAddress,
@@ -32,6 +33,13 @@ export default function Profile() {
   const tabParam = searchParams.get('tab');
   const activeTab =
     tabParam === 'orders' ? 'orders' : tabParam === 'addresses' ? 'addresses' : 'profile';
+
+  useEffect(() => {
+    if (isAuthenticated && user?.isServerSession && tabParam === 'orders') {
+      refreshCustomerOrders();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, tabParam]);
 
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');

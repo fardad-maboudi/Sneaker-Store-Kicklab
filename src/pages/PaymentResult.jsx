@@ -4,14 +4,14 @@ import { useGSAP } from '@gsap/react';
 import CheckoutStepper from '@/components/checkout/CheckoutStepper';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
-import { formatToman, verifyAppPayment } from '@/lib/joorchin-payment';
+import { formatToman } from '@/lib/joorchin-payment';
 import { gsap, REDUCED_MOTION_QUERY, scrambleMonoElement } from '@/lib/motion';
 
 const OUTCOME_UI = {
   verifying: {
-    code: 'VERIFYING // JOORCHIN GATEWAY',
-    title: 'در حال استعلام و تایید تراکنش...',
-    subtitle: 'لطفاً چند لحظه صبر کنید تا تاییدیه نهایی از سرور پرداخت جورچین دریافت شود.',
+    code: 'VERIFYING // JOORCHIN ECOMMERCE',
+    title: 'در حال استعلام وضعیت سفارش و پرداخت...',
+    subtitle: 'لطفاً چند لحظه صبر کنید تا آخرین وضعیت سفارش از سرور پلاگین فروشگاهی جورچین دریافت شود.',
     icon: 'sync',
     toneClass: 'text-light-primary border-light-outline-variant bg-light-surface-container-low',
     badgeClass: 'bg-light-surface-container text-light-on-surface',
@@ -46,7 +46,7 @@ const OUTCOME_UI = {
   },
   pending: {
     code: 'PAYMENT PENDING // PROCESSING',
-    title: 'تراکنش در انتظار تایید نهایی است',
+    title: 'سفارش در انتظار تایید نهایی پرداخت است',
     subtitle: 'وضعیت پرداخت شما در سرور جورچین ثبت شده و نتیجه نهایی در بخش سفارش‌های پروفایل بروزرسانی می‌شود.',
     icon: 'hourglass_top',
     toneClass: 'text-warning border-warning bg-light-surface-container-low',
@@ -73,9 +73,32 @@ const OUTCOME_UI = {
   },
 };
 
+function resolveOutcomeFromOrder(resolvedOrder, queryStatus, queryMethod, fallbackOutcome) {
+  const statusUpper = String(queryStatus || '').toUpperCase();
+  if (statusUpper === 'NOK' || queryStatus === 'cancelled') return 'cancelled';
+  if (statusUpper === 'FAILED' || queryStatus === 'failed') return 'failed';
+
+  const orderStatus = String(resolvedOrder?.statusCode || '').toLowerCase();
+  const payStatus = String(resolvedOrder?.paymentStatus || '').toLowerCase();
+
+  if (payStatus === 'paid' || orderStatus === 'paid' || orderStatus === 'processing' || orderStatus === 'delivered') {
+    return queryMethod === 'cod' ? 'paid_cod' : 'paid';
+  }
+  if (payStatus === 'awaiting_manual_approval' || orderStatus === 'awaiting_manual_approval') {
+    return 'awaiting_approval';
+  }
+  if (payStatus === 'failed' || orderStatus === 'failed') return 'failed';
+  if (payStatus === 'cancelled' || orderStatus === 'cancelled' || orderStatus === 'canceled') return 'cancelled';
+
+  if (queryMethod === 'cod') return 'paid_cod';
+  if (queryMethod === 'cardtocard') return 'awaiting_approval';
+  if (statusUpper === 'OK' || queryStatus === 'paid') return 'paid';
+  return fallbackOutcome || 'pending';
+}
+
 export default function PaymentResult() {
   const [searchParams] = useSearchParams();
-  const { user, fetchOrderById, updateOrderStatus } = useAuth();
+  const { user, fetchOrderById } = useAuth();
   const { checkoutDraft, setLastPaymentResult, clearCart } = useCart();
 
   const pageRef = useRef(null);
@@ -97,61 +120,32 @@ export default function PaymentResult() {
   const queryMethod = searchParams.get('method') || '';
   const queryGateway = searchParams.get('gateway') || '';
 
-  const needsGatewayVerification = Boolean(authority);
-
   const [state, setState] = useState(() => {
     const draftResult = checkoutDraft.lastPaymentResult;
-    if (needsGatewayVerification) {
-      return {
-        outcome: 'verifying',
-        method: 'online',
-        gatewayId: queryGateway || draftResult?.gatewayId || 'online',
-        gatewayNameFa: draftResult?.gatewayNameFa || queryGateway || 'درگاه پرداخت آنلاین',
-        authority,
-        order: draftResult?.order || checkoutDraft.activeOrder || null,
-      };
-    }
-
-    if (queryStatus.toUpperCase() === 'NOK' || queryStatus === 'cancelled') {
-      return {
-        ...(draftResult || {}),
-        outcome: 'cancelled',
-        order: draftResult?.order || checkoutDraft.activeOrder || null,
-      };
-    }
-
-    if (queryMethod === 'cod' || draftResult?.outcome === 'paid_cod') {
-      return {
-        ...(draftResult || {}),
-        outcome: 'paid_cod',
-        gatewayNameFa: draftResult?.gatewayNameFa || 'پرداخت در محل',
-        order: draftResult?.order || checkoutDraft.activeOrder || null,
-      };
-    }
-
-    if (queryMethod === 'cardtocard' || draftResult?.outcome === 'awaiting_approval') {
-      return {
-        ...(draftResult || {}),
-        outcome: 'awaiting_approval',
-        gatewayNameFa: draftResult?.gatewayNameFa || 'کارت به کارت بانکی',
-        order: draftResult?.order || checkoutDraft.activeOrder || null,
-      };
-    }
-
-    if (draftResult) {
-      return draftResult;
-    }
+    const initialOutcome = authority
+      ? 'verifying'
+      : resolveOutcomeFromOrder(
+          draftResult?.order || checkoutDraft.activeOrder,
+          queryStatus,
+          queryMethod,
+          draftResult?.outcome,
+        );
 
     return {
-      outcome: checkoutDraft.activeOrder ? 'pending' : 'failed',
-      order: checkoutDraft.activeOrder || null,
+      ...(draftResult || {}),
+      outcome: initialOutcome,
+      method: queryMethod || draftResult?.method || 'online',
+      gatewayId: queryGateway || draftResult?.gatewayId || 'online',
+      gatewayNameFa: draftResult?.gatewayNameFa || queryGateway || 'درگاه پرداخت',
+      authority: authority || draftResult?.authority,
+      order: draftResult?.order || checkoutDraft.activeOrder || null,
     };
   });
 
   useEffect(() => {
     let cancelled = false;
 
-    async function verifyAndHydrate() {
+    async function hydrateFromEcommerceOrder() {
       const targetOrderKey =
         queryOrderId ||
         checkoutDraft.lastPaymentResult?.order?._id ||
@@ -159,88 +153,45 @@ export default function PaymentResult() {
         checkoutDraft.activeOrder?._id ||
         checkoutDraft.activeOrder?.id;
 
-      let resolvedOrder = targetOrderKey ? await fetchOrderById(targetOrderKey) : null;
-      if (!resolvedOrder) {
-        resolvedOrder = checkoutDraft.lastPaymentResult?.order || checkoutDraft.activeOrder || null;
+      const resolvedOrder = targetOrderKey ? await fetchOrderById(targetOrderKey) : null;
+      if (cancelled) return;
+
+      const effectiveOrder =
+        resolvedOrder || checkoutDraft.lastPaymentResult?.order || checkoutDraft.activeOrder || null;
+
+      const resolvedOutcome = resolveOutcomeFromOrder(
+        effectiveOrder,
+        queryStatus,
+        queryMethod,
+        checkoutDraft.lastPaymentResult?.outcome,
+      );
+
+      if (resolvedOutcome === 'paid' || resolvedOutcome === 'paid_cod' || resolvedOutcome === 'awaiting_approval') {
+        clearCart();
       }
 
-      if (needsGatewayVerification) {
-        const verifyRes = await verifyAppPayment({
-          authority: searchParams.get('Authority') || searchParams.get('authority') || undefined,
-          trackId: searchParams.get('trackId') || undefined,
-          id: searchParams.get('id') || undefined,
-          token: searchParams.get('token') || undefined,
-          status: queryStatus || undefined,
-          orderId: targetOrderKey || undefined,
-        });
+      const nextState = {
+        ...(checkoutDraft.lastPaymentResult || {}),
+        outcome: resolvedOutcome,
+        method: queryMethod || checkoutDraft.lastPaymentResult?.method || 'online',
+        gatewayId: queryGateway || checkoutDraft.lastPaymentResult?.gatewayId || 'online',
+        gatewayNameFa:
+          checkoutDraft.lastPaymentResult?.gatewayNameFa || queryGateway || 'درگاه پرداخت',
+        authority: authority || checkoutDraft.lastPaymentResult?.authority,
+        amount: effectiveOrder?.totalNumeric || checkoutDraft.lastPaymentResult?.amount,
+        totalFormatted:
+          effectiveOrder?.total ||
+          checkoutDraft.lastPaymentResult?.totalFormatted ||
+          formatToman(effectiveOrder?.totalNumeric || 0),
+        order: effectiveOrder,
+        timestamp: new Date().toISOString(),
+      };
 
-        if (cancelled) return;
-
-        const outcome =
-          verifyRes.outcome === 'paid' || verifyRes.ok
-            ? 'paid'
-            : verifyRes.outcome === 'cancelled' || queryStatus.toUpperCase() === 'NOK'
-              ? 'cancelled'
-              : verifyRes.outcome === 'pending'
-                ? 'pending'
-                : 'failed';
-
-        if (resolvedOrder && (outcome === 'paid' || outcome === 'failed' || outcome === 'cancelled')) {
-          const orderKey = resolvedOrder._id || resolvedOrder.orderNumber || resolvedOrder.id;
-          const nextStatus = outcome === 'paid' ? 'inspecting' : outcome === 'cancelled' ? 'cancelled' : 'pending';
-          const refNote = verifyRes.refId || verifyRes.trackingCode
-            ? `کد مرجع پرداخت: ${verifyRes.refId || verifyRes.trackingCode}`
-            : `وضعیت تراکنش: ${outcome}`;
-          const updated = await updateOrderStatus(orderKey, {
-            status: nextStatus,
-            notes: [resolvedOrder.notes, refNote].filter(Boolean).join(' | '),
-          });
-          if (updated) resolvedOrder = updated;
-        }
-
-        if (outcome === 'paid') {
-          clearCart();
-        }
-
-        const nextState = {
-          outcome,
-          method: 'online',
-          gatewayId: queryGateway || 'online',
-          gatewayNameFa:
-            checkoutDraft.lastPaymentResult?.gatewayNameFa || queryGateway || 'درگاه پرداخت آنلاین',
-          authority,
-          refId: verifyRes.refId,
-          trackingCode: verifyRes.trackingCode,
-          cardPan: verifyRes.cardPan,
-          message: verifyRes.message || verifyRes.error,
-          amount: resolvedOrder?.totalNumeric || checkoutDraft.lastPaymentResult?.amount,
-          totalFormatted:
-            resolvedOrder?.total ||
-            checkoutDraft.lastPaymentResult?.totalFormatted ||
-            formatToman(resolvedOrder?.totalNumeric || 0),
-          order: resolvedOrder,
-          timestamp: new Date().toISOString(),
-        };
-
-        if (!cancelled) {
-          setState(nextState);
-          setLastPaymentResult(nextState);
-        }
-        return;
-      }
-
-      if (!cancelled && resolvedOrder) {
-        setState((prev) => ({
-          ...prev,
-          order: {
-            ...(prev.order || {}),
-            ...resolvedOrder,
-          },
-        }));
-      }
+      setState(nextState);
+      setLastPaymentResult(nextState);
     }
 
-    verifyAndHydrate();
+    hydrateFromEcommerceOrder();
     return () => {
       cancelled = true;
     };
