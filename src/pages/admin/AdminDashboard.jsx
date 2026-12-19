@@ -52,6 +52,7 @@ export default function AdminDashboard() {
   const [expandedStockId, setExpandedStockId] = useState(null);
   const [editorState, setEditorState] = useState({ open: false, product: null });
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+  const [ecomSyncFeedback, setEcomSyncFeedback] = useState(null);
 
   const pageRef = useRef(null);
 
@@ -345,27 +346,53 @@ export default function AdminDashboard() {
               </div>
             ) : null}
 
-            {isServerAuthenticated &&
-            backendStatus.connected &&
+            {backendStatus.connected &&
             products.length > 0 &&
             (backendStatus.counts?.ecommerce_product ?? 0) < products.length ? (
-              <div className="bg-light-surface-container-lowest border border-warning rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-                <div>
-                  <h2 className="font-title text-title-md text-light-on-surface">
-                    همگام‌سازی محصولات با پلاگین فروشگاهی (سبد خرید و پرداخت)
-                  </h2>
-                  <p className="font-body text-body-sm text-light-secondary">
-                    در حال حاضر {backendStatus.counts?.ecommerce_product ?? 0} از {products.length} محصول در پلاگین فروشگاهی جورچین ثبت شده‌اند. برای فعال‌سازی سبد خرید و پرداخت آنلاین، محصولات را منتقل کنید.
-                  </p>
+              <div className="bg-light-surface-container-lowest border border-warning rounded-md p-gutter-md flex flex-col gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                  <div>
+                    <h2 className="font-title text-title-md text-light-on-surface">
+                      همگام‌سازی محصولات با پلاگین فروشگاهی (سبد خرید و پرداخت)
+                    </h2>
+                    <p className="font-body text-body-sm text-light-secondary">
+                      در حال حاضر {backendStatus.counts?.ecommerce_product ?? 0} از {products.length} محصول در پلاگین فروشگاهی جورچین ثبت شده‌اند.
+                      {!isServerAuthenticated
+                        ? ' برای انتقال مستقیم، با حساب مدیر یا مالک جورچین وارد شوید (یا از اسکریپت migrate.mjs استفاده کنید).'
+                        : ' برای فعال‌سازی سبد خرید و پرداخت آنلاین، محصولات را منتقل کنید.'}
+                    </p>
+                  </div>
+                  {isServerAuthenticated ? (
+                    <button
+                      type="button"
+                      disabled={backendStatus.syncing}
+                      onClick={async () => {
+                        setEcomSyncFeedback(null);
+                        const res = await syncProductsToEcommercePlugin();
+                        setEcomSyncFeedback(res);
+                      }}
+                      className="kl-press px-4 py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary font-label text-label-md shrink-0 disabled:opacity-50"
+                    >
+                      {backendStatus.syncing ? 'در حال انتقال...' : 'انتقال محصولات به پلاگین فروشگاهی'}
+                    </button>
+                  ) : (
+                    <Link
+                      to="/admin/login"
+                      className="px-4 py-2 rounded border border-light-outline-variant hover:border-light-on-surface font-label text-label-md shrink-0"
+                    >
+                      ورود با حساب سرور جورچین
+                    </Link>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  disabled={backendStatus.syncing}
-                  onClick={syncProductsToEcommercePlugin}
-                  className="kl-press px-4 py-2 rounded bg-light-inverse-surface text-light-inverse-on-surface hover:bg-light-primary font-label text-label-md shrink-0 disabled:opacity-50"
-                >
-                  {backendStatus.syncing ? 'در حال انتقال...' : 'انتقال محصولات به پلاگین فروشگاهی'}
-                </button>
+                {ecomSyncFeedback?.error ? (
+                  <p role="alert" className="font-label text-label-sm text-light-error bg-light-error-container px-3 py-2 rounded">
+                    {ecomSyncFeedback.error}
+                  </p>
+                ) : ecomSyncFeedback?.ok ? (
+                  <p role="status" className="font-label text-label-sm text-success">
+                    انتقال محصولات با موفقیت انجام شد ({ecomSyncFeedback.created} جدید، {ecomSyncFeedback.updated} بروزرسانی).
+                  </p>
+                ) : null}
               </div>
             ) : null}
 

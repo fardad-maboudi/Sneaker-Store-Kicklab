@@ -113,13 +113,29 @@ export function AdminAuthProvider({ children }) {
 
   const loginAdminWithPassword = useCallback(async (phone, password) => {
     try {
-      const res = await joorchinAdminClient.auth.loginStaffWithPassword(phone, password);
+      let res = null;
+      try {
+        res = await joorchinAdminClient.auth.loginStaffWithPassword(phone, password);
+      } catch (staffErr) {
+        // Fallback to Joorchin Studio owner account login (same as migrate.mjs)
+        const platRes = await joorchinAdminClient.platform.auth.loginWithPassword(phone, password);
+        if (!platRes?.token) {
+          throw staffErr;
+        }
+        joorchinAdminClient.setToken(platRes.token);
+        res = platRes;
+      }
+
       let me = res?.user;
       if (!me) {
         try {
           me = await joorchinAdminClient.auth.me();
         } catch {
-          me = null;
+          try {
+            me = await joorchinAdminClient.platform.auth.getProfile();
+          } catch {
+            me = null;
+          }
         }
       }
       const session = normalizeStaffSession(me, phone);

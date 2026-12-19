@@ -871,33 +871,64 @@ export function StoreProvider({ children }) {
             (prod.ecommerceId && getRecordId(row) === prod.ecommerceId) ||
             (payload.sku && row.sku === payload.sku) ||
             (payload.slug && row.slug === payload.slug) ||
-            row.title === prod.title,
+            row.title === prod.title ||
+            row.name === prod.title,
         );
-        try {
-          if (found) {
-            await joorchinAdminClient.backoffice.ecommerce.saveProduct({
-              _id: getRecordId(found),
-              ...payload,
-            });
-            updated += 1;
-          } else {
-            await joorchinAdminClient.backoffice.ecommerce.saveProduct(payload);
-            created += 1;
-          }
-        } catch {
-          const minimal = {
-            ...(found ? { _id: getRecordId(found) } : {}),
+        const idPatch = found ? { _id: getRecordId(found) } : {};
+        const candidates = [
+          { ...idPatch, ...payload },
+          {
+            ...idPatch,
+            title: payload.title,
+            slug: payload.slug,
+            description: payload.description,
+            price: payload.price,
+            stock: payload.stock,
+            status: payload.status,
+            images: payload.images,
+          },
+          {
+            ...idPatch,
             title: payload.title,
             slug: payload.slug,
             description: payload.description,
             price: payload.price,
             stock: payload.stock,
             ...(payload.image ? { image: payload.image } : {}),
-          };
-          await joorchinAdminClient.backoffice.ecommerce.saveProduct(minimal);
-          if (found) updated += 1;
-          else created += 1;
+          },
+          {
+            ...idPatch,
+            name: payload.title,
+            slug: payload.slug,
+            description: payload.description,
+            price: payload.price,
+            stock: payload.stock,
+            ...(payload.image ? { image: payload.image } : {}),
+          },
+          {
+            ...idPatch,
+            title: payload.title,
+            price: payload.price,
+            stock: payload.stock,
+          },
+        ];
+
+        let saved = false;
+        let lastErr = null;
+        for (const candidate of candidates) {
+          try {
+            await joorchinAdminClient.backoffice.ecommerce.saveProduct(candidate);
+            saved = true;
+            break;
+          } catch (err) {
+            lastErr = err;
+          }
         }
+        if (!saved && lastErr) {
+          throw lastErr;
+        }
+        if (found) updated += 1;
+        else created += 1;
       }
 
       commit(

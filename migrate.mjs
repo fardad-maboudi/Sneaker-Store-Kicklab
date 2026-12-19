@@ -711,7 +711,9 @@ async function loadProductsForMigration(client, urlMap) {
 
 async function syncEcommercePluginCatalog(client, normalizedProducts, { updateExisting, dryRun }) {
   console.log(`\n[15/15] Migrating products into plugins/ecommerce (${normalizedProducts.length} item(s))...`);
-  const ecomCategories = await listAllEntityRows(client.backoffice.plugin('ecommerce').records('category'));
+  const ecomCategories = unwrapRows(
+    await client.backoffice.plugin('ecommerce').records('category').list({ limit: 200 }),
+  );
   const ecomCatIdBySlug = new Map();
   for (const c of ecomCategories) {
     if (c.slug) ecomCatIdBySlug.set(c.slug, getRecordId(c));
@@ -796,46 +798,77 @@ async function syncEcommercePluginCatalog(client, normalizedProducts, { updateEx
       (row) =>
         (rec.sku && row.sku === rec.sku) ||
         (slugBase && row.slug === slugBase) ||
-        row.title === rec.title,
+        row.title === rec.title ||
+        row.name === rec.title,
     );
 
-    if (found) {
-      const existingId = getRecordId(found);
-      if (updateExisting) {
-        if (dryRun) {
-          console.log(`  [dry]    Would update ecommerce product: ${rec.title}`);
-        } else {
-          await client.backoffice.ecommerce.saveProduct({ _id: existingId, ...ecomPayload });
-          updatedCount++;
-        }
-      } else {
-        skippedCount++;
-      }
+    if (found && !updateExisting) {
+      skippedCount++;
       continue;
     }
 
     if (dryRun) {
-      console.log(`  [dry]    Would create ecommerce product: ${rec.title}`);
-      createdCount++;
+      console.log(`  [dry]    Would ${found ? 'update' : 'create'} ecommerce product: ${rec.title}`);
+      if (found) updatedCount++;
+      else createdCount++;
       continue;
     }
 
-    try {
-      await client.backoffice.ecommerce.saveProduct(ecomPayload);
-      createdCount++;
-    } catch {
-      // Fallback with minimal ecommerce plugin fields if schema is strict
-      const minimalPayload = {
-        title: rec.title,
-        slug: slugBase,
-        description: rec.description || rec.title,
-        price: Number(rec.priceNumeric || 0),
-        stock: rec.inStock === false ? 0 : Math.max(1, totalStock),
-        ...(rec.img ? { image: rec.img } : {}),
-      };
-      await client.backoffice.ecommerce.saveProduct(minimalPayload);
-      createdCount++;
+    const idPatch = found ? { _id: getRecordId(found) } : {};
+    const candidates = [
+      { ...idPatch, ...ecomPayload },
+      {
+        ...idPatch,
+        title: ecomPayload.title,
+        slug: ecomPayload.slug,
+        description: ecomPayload.description,
+        price: ecomPayload.price,
+        stock: ecomPayload.stock,
+        status: ecomPayload.status,
+        images: ecomPayload.images,
+      },
+      {
+        ...idPatch,
+        title: ecomPayload.title,
+        slug: ecomPayload.slug,
+        description: ecomPayload.description,
+        price: ecomPayload.price,
+        stock: ecomPayload.stock,
+        ...(ecomPayload.image ? { image: ecomPayload.image } : {}),
+      },
+      {
+        ...idPatch,
+        name: ecomPayload.title,
+        slug: ecomPayload.slug,
+        description: ecomPayload.description,
+        price: ecomPayload.price,
+        stock: ecomPayload.stock,
+        ...(ecomPayload.image ? { image: ecomPayload.image } : {}),
+      },
+      {
+        ...idPatch,
+        title: ecomPayload.title,
+        price: ecomPayload.price,
+        stock: ecomPayload.stock,
+      },
+    ];
+
+    let saved = false;
+    let lastErr = null;
+    for (const candidate of candidates) {
+      try {
+        await client.backoffice.ecommerce.saveProduct(candidate);
+        saved = true;
+        break;
+      } catch (err) {
+        lastErr = err;
+      }
     }
+    if (!saved && lastErr) {
+      throw new Error(`Failed saving "${rec.title}" to ecommerce plugin: ${formatError(lastErr)}`);
+    }
+    if (found) updatedCount++;
+    else createdCount++;
   }
 
   console.log(
